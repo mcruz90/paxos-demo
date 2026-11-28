@@ -21,14 +21,38 @@ class AttachmentRequest(DiscoveryWrite):
     request_id: RecordId
 
 
+EvidenceRole = Literal["patient_evidence", "context_only"]
+SourceCategory = Literal["clinical_note", "document_index", "guideline", "research"]
+
+
+class InvalidEvidenceRole(ValueError):
+    pass
+
+
+def attachment_role(category: SourceCategory, requested: EvidenceRole | None) -> EvidenceRole:
+    if category in ("guideline", "research"):
+        if requested == "patient_evidence":
+            raise InvalidEvidenceRole("Literature may only be attached as context.")
+        return "context_only"
+    return requested or "patient_evidence"
+
+
 class AttachResult(AttachmentRequest):
     result_id: PersistentCaseId
+    role: EvidenceRole = Field(
+        default_factory=lambda: "patient_evidence",
+        description="If omitted, literature defaults to context_only and other sources to patient_evidence.",
+    )
+
+    @property
+    def requested_role(self) -> EvidenceRole | None:
+        return self.role if "role" in self.model_fields_set else None
 
 
 class SourceIdentity(FrozenRecord):
     source_id: RecordId
     source_version_id: RecordId
-    category: Literal["clinical_note", "document_index"]
+    category: SourceCategory
     title: str = Field(min_length=1, max_length=200)
     content_sha256: Digest
 
@@ -67,6 +91,7 @@ class CaseAttachment(FrozenRecord):
     item: DiscoveryItem
     actor_id: RecordId
     attached_at: AwareDatetime
+    role: EvidenceRole
 
 
 class DiscoveryQuerySummary(FrozenRecord):

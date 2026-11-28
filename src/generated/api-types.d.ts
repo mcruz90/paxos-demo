@@ -461,6 +461,12 @@ export interface components {
             request_id: string;
             /** Result Id */
             result_id: string;
+            /**
+             * Role
+             * @description If omitted, literature defaults to context_only and other sources to patient_evidence.
+             * @enum {string}
+             */
+            role?: "patient_evidence" | "context_only";
         };
         /** AttachmentRequest */
         AttachmentRequest: {
@@ -625,6 +631,11 @@ export interface components {
             attachment_id: string;
             /** Item */
             item: components["schemas"]["FullTextResult"] | components["schemas"]["MetadataResult"];
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "patient_evidence" | "context_only";
         };
         /** CaseCreateRequest */
         CaseCreateRequest: {
@@ -1004,7 +1015,7 @@ export interface components {
              * Category
              * @enum {string}
              */
-            category: "clinical_note" | "document_index";
+            category: "clinical_note" | "document_index" | "guideline" | "research";
             /** Content Sha256 */
             content_sha256: string;
             /**
@@ -1172,7 +1183,7 @@ export interface components {
              * Category
              * @enum {string}
              */
-            category: "clinical_note" | "document_index";
+            category: "clinical_note" | "document_index" | "guideline" | "research";
             /** Content Sha256 */
             content_sha256: string;
             /** End */

@@ -15,6 +15,7 @@ from models.discovery import (
     DiscoveryQuerySummary,
     DiscoveryResults,
     DiscoverySearch,
+    attachment_role,
 )
 from models.schemas import CaseAccess
 from storage.case_authorization import CaseAccessDenied
@@ -23,7 +24,7 @@ _ITEM: TypeAdapter[DiscoveryItem] = TypeAdapter(DiscoveryItem)
 _SCOPE = "tenant_id=%s AND patient_ref=%s AND case_id=%s"
 _ATTACHMENT = (
     """
-SELECT attachment_id::text, result_id::text, source, actor_id, attached_at
+SELECT attachment_id::text, result_id::text, source, actor_id, attached_at, requested_role
 FROM discovery_attachments JOIN discovery_results USING (tenant_id,patient_ref,case_id,result_id)
 WHERE """
     + _SCOPE
@@ -37,10 +38,12 @@ def required(row):
 
 
 def attachment(row) -> CaseAttachment:
-    identifier, result_id, source, actor, timestamp = row
+    identifier, result_id, source, actor, timestamp, requested_role = row
+    item = _ITEM.validate_python(source | {"result_id": result_id})
     return CaseAttachment(
         attachment_id=identifier,
-        item=_ITEM.validate_python(source | {"result_id": result_id}),
+        item=item,
+        role=attachment_role(item.category, requested_role),
         actor_id=actor,
         attached_at=timestamp,
     )

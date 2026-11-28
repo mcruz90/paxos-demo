@@ -3,6 +3,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute
 
@@ -21,6 +22,7 @@ from models.discovery import (
     DiscoveryResults,
     DiscoverySearch,
     DiscoveryUnavailable,
+    InvalidEvidenceRole,
 )
 from models.schemas import PatientRef, PersistentCaseId
 from storage.case_service import CaseService
@@ -92,7 +94,12 @@ def attach_result(
     patient_ref: PatientRef, case_id: PersistentCaseId, body: AttachResult, service: Service
 ) -> CaseAttachment:
     with service.discovery(patient_ref, case_id, write=True) as store:
-        return change_attachment(store, body, "attach", body.result_id)
+        try:
+            return change_attachment(store, body, "attach", body.result_id)
+        except InvalidEvidenceRole as exc:
+            raise RequestValidationError(
+                [{"loc": ("body", "role"), "msg": str(exc), "type": "value_error"}]
+            ) from exc
 
 
 @router.delete("/attachments/{attachment_id}")

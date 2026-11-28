@@ -260,6 +260,15 @@
             "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
             "title": "Result Id",
             "type": "string"
+          },
+          "role": {
+            "description": "If omitted, literature defaults to context_only and other sources to patient_evidence.",
+            "enum": [
+              "patient_evidence",
+              "context_only"
+            ],
+            "title": "Role",
+            "type": "string"
           }
         },
         "required": [
@@ -630,13 +639,22 @@
               }
             ],
             "title": "Item"
+          },
+          "role": {
+            "enum": [
+              "patient_evidence",
+              "context_only"
+            ],
+            "title": "Role",
+            "type": "string"
           }
         },
         "required": [
           "attachment_id",
           "item",
           "actor_id",
-          "attached_at"
+          "attached_at",
+          "role"
         ],
         "title": "CaseAttachment",
         "type": "object"
@@ -1479,7 +1497,9 @@
           "category": {
             "enum": [
               "clinical_note",
-              "document_index"
+              "document_index",
+              "guideline",
+              "research"
             ],
             "title": "Category",
             "type": "string"
@@ -1789,7 +1809,9 @@
           "category": {
             "enum": [
               "clinical_note",
-              "document_index"
+              "document_index",
+              "guideline",
+              "research"
             ],
             "title": "Category",
             "type": "string"
