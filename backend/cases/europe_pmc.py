@@ -1,4 +1,4 @@
-"""Keyless Europe PMC REST client (LR5): abstracts first, opt-in short-timeout fullTextXML."""
+"""Keyless Europe PMC REST client (LR5): stateless search, abstracts first, opt-in fullTextXML."""
 
 from __future__ import annotations
 
@@ -15,6 +15,7 @@ from cases.literature_query import LiteratureQuerySpec, build_non_phi_query
 LIVE_LITERATURE_ENV = "CLEARAUTH_DEV_LIVE_LITERATURE"
 EUROPE_PMC_BASE_URL = "https://www.ebi.ac.uk/europepmc/webservices/rest"
 _PMCID_RE = re.compile(r"^PMC\d{1,12}$")
+_ICD10_RE = re.compile(r"\b[A-TV-Z][0-9][0-9AB](?:\.[0-9A-TV-Z]{1,4})?\b", re.IGNORECASE)
 
 
 def live_literature_enabled(env: Mapping[str, str] | None = None) -> bool:
@@ -36,14 +37,84 @@ def _build_query_string(spec: LiteratureQuerySpec) -> str:
     return " AND ".join(f'"{c}"' if " " in c and ":" not in c else c for c in clauses if c)
 
 
-def _is_guideline_row(raw: dict[str, Any]) -> bool:
+def _pub_types(raw: dict[str, Any]) -> list[str]:
     pub_types = raw.get("pubTypeList", {}).get("pubType", [])
     if isinstance(pub_types, str):
-        pub_types = [pub_types]
-    return any("guideline" in str(pt).casefold() for pt in pub_types)
+        return [pub_types]
+    return [str(pt) for pt in pub_types] if isinstance(pub_types, list) else []
 
 
-def _normalize_record(raw: dict[str, Any], *, drug: str, icd10: str) -> dict[str, Any] | None:
+def _classify_pub_types(raw: dict[str, Any]) -> tuple[str | None, int | None]:
+    types_cf = [pt.strip().casefold() for pt in _pub_types(raw) if pt.strip()]
+    if any("guideline" in pt for pt in types_cf):
+        return "guideline", 3
+    if any("randomized controlled trial" in pt or "clinical trial" in pt for pt in types_cf):
+        return "rct", None
+    if any("cohort" in pt for pt in types_cf):
+        return "cohort", None
+    if any("case series" in pt or "case report" in pt for pt in types_cf):
+        return "case_series", None
+    if any(pt == "review" or "systematic review" in pt or "meta-analysis" in pt for pt in types_cf):
+        return "review", None
+    return None, None
+
+
+def _extract_chemicals(raw: dict[str, Any], *, text_blob: str, queried_drug: str) -> list[str]:
+    chem_items = raw.get("chemicalList", {}).get("chemical", [])
+    drugs: list[str] = []
+    seen_cf: set[str] = set()
+    if isinstance(chem_items, list):
+        for entry in chem_items:
+            name = str(entry.get("name") or "").strip() if isinstance(entry, dict) else ""
+            if name and name.casefold() not in seen_cf:
+                seen_cf.add(name.casefold())
+                drugs.append(name)
+    if (
+        queried_drug
+        and queried_drug.casefold() not in seen_cf
+        and re.search(rf"\b{re.escape(queried_drug)}\b", text_blob, re.IGNORECASE)
+    ):
+        drugs.append(queried_drug)
+    return drugs
+
+
+def _extract_mesh_keywords(raw: dict[str, Any]) -> list[str]:
+    headings = raw.get("meshHeadingList", {}).get("meshHeading", [])
+    out: list[str] = []
+    seen_cf: set[str] = set()
+    if isinstance(headings, list):
+        for entry in headings:
+            desc = str(entry.get("descriptorName") or "").strip() if isinstance(entry, dict) else ""
+            if desc and desc.casefold() not in seen_cf:
+                seen_cf.add(desc.casefold())
+                out.append(desc)
+    return out
+
+
+def _extract_icd10_codes(text_blob: str) -> list[str]:
+    codes: list[str] = []
+    seen: set[str] = set()
+    for match in _ICD10_RE.findall(text_blob):
+        code = match.upper()
+        if code not in seen:
+            seen.add(code)
+            codes.append(code)
+    return codes
+
+
+def _count_term_hits(spec: LiteratureQuerySpec, searchable_parts: list[str]) -> int:
+    searchable = " ".join(searchable_parts)
+    terms: list[str] = []
+    seen_cf: set[str] = set()
+    for candidate in (spec.drug, spec.indication_or_icd10, *spec.required_terms):
+        cleaned = candidate.strip()
+        if cleaned and cleaned.casefold() not in seen_cf:
+            seen_cf.add(cleaned.casefold())
+            terms.append(cleaned)
+    return sum(1 for term in terms if re.search(rf"\b{re.escape(term)}\b", searchable, re.I))
+
+
+def _normalize_record(raw: dict[str, Any], *, spec: LiteratureQuerySpec) -> dict[str, Any] | None:
     pmid = str(raw.get("pmid") or raw.get("id") or "").strip()
     if not pmid:
         return None
@@ -59,9 +130,14 @@ def _normalize_record(raw: dict[str, Any], *, drug: str, icd10: str) -> dict[str
         year = int(year_raw)
     except (TypeError, ValueError):
         year = 0
-    is_guideline = _is_guideline_row(raw)
+    study_type, evidence_grade = _classify_pub_types(raw)
+    is_guideline = study_type == "guideline"
     pmcid = str(raw.get("pmcid") or "").strip() or None
-    study_type = "guideline" if is_guideline else "cohort"
+    text_blob = f"{title} {abstract or ''}"
+    drugs = _extract_chemicals(raw, text_blob=text_blob, queried_drug=spec.drug)
+    icd10_codes = _extract_icd10_codes(text_blob)
+    keywords = _extract_mesh_keywords(raw)
+    term_hits = _count_term_hits(spec, [text_blob, *drugs, *icd10_codes, *keywords])
     return {
         "pmid": pmid,
         "pmcid": pmcid,
@@ -73,13 +149,13 @@ def _normalize_record(raw: dict[str, Any], *, drug: str, icd10: str) -> dict[str
         "category": "guideline" if is_guideline else "research",
         "society": None,
         "study_type": study_type,
-        "evidence_grade": 3 if is_guideline else 2,
-        "drugs": [drug] if drug else [],
-        "icd10_codes": [icd10] if icd10 else [],
-        "keywords": [],
+        "evidence_grade": evidence_grade,
+        "drugs": drugs,
+        "icd10_codes": icd10_codes,
+        "keywords": keywords,
         "has_abstract": abstract is not None,
         "is_open_access": str(raw.get("isOpenAccess") or "").upper() == "Y",
-        "term_hits": 1,
+        "term_hits": term_hits,
         "synthetic": False,
     }
 
@@ -95,7 +171,7 @@ class EuropePmcSearchResult:
 
 
 class EuropePmcClient:
-    """Read-only keyless Europe PMC REST client (LR5, zero accounts/keys/emails/NCBI)."""
+    """Stateless read-only keyless Europe PMC REST client (LR5, zero accounts/keys/NCBI)."""
 
     def __init__(
         self,
@@ -113,9 +189,6 @@ class EuropePmcClient:
         self._include_full_text = include_full_text
         self._full_text_timeout = full_text_timeout_seconds
         self._base_url = base_url.rstrip("/")
-        self._by_pmid: dict[str, dict[str, Any]] = {}
-        self.last_search_status: Literal["ok", "source_unavailable"] = "ok"
-        self.last_unavailable_reason: str | None = None
 
     def _can_call_http(self) -> bool:
         return self._transport is not None or self._allow_live
@@ -127,24 +200,18 @@ class EuropePmcClient:
             headers={"User-Agent": "ClearAuth-LocalDev-Literature/1.0"},
         )
 
-    def _unavailable(self, reason: str) -> EuropePmcSearchResult:
-        self.last_search_status = "source_unavailable"
-        self.last_unavailable_reason = reason
-        return EuropePmcSearchResult(records=(), status="source_unavailable", reason=reason)
-
-    def search_with_status(
+    def _execute_query(
         self,
-        spec: LiteratureQuerySpec,
+        epmc_query: str,
         *,
+        spec: LiteratureQuerySpec,
         cursor_mark: str = "*",
         page_size: int = 25,
     ) -> EuropePmcSearchResult:
-        """Query Europe PMC `resultType=core` with explicit timeouts and unavailable status."""
-        self.last_search_status = "ok"
-        self.last_unavailable_reason = None
         if not self._can_call_http():
-            return self._unavailable("live_disabled")
-        epmc_query = _build_query_string(spec)
+            return EuropePmcSearchResult(
+                records=(), status="source_unavailable", reason="live_disabled"
+            )
         if not epmc_query:
             return EuropePmcSearchResult(records=(), status="ok")
         params = {
@@ -158,33 +225,63 @@ class EuropePmcClient:
             with self._http_client(self._search_timeout) as client:
                 response = client.get(f"{self._base_url}/search", params=params)
         except httpx.TimeoutException:
-            return self._unavailable("search_timeout")
+            return EuropePmcSearchResult(
+                records=(), status="source_unavailable", reason="search_timeout"
+            )
         except httpx.HTTPError:
-            return self._unavailable("network_error")
+            return EuropePmcSearchResult(
+                records=(), status="source_unavailable", reason="network_error"
+            )
         if response.status_code != 200:
-            return self._unavailable(f"http_{response.status_code}")
+            return EuropePmcSearchResult(
+                records=(), status="source_unavailable", reason=f"http_{response.status_code}"
+            )
         try:
             payload = response.json()
         except ValueError:
-            return self._unavailable("invalid_response")
+            return EuropePmcSearchResult(
+                records=(), status="source_unavailable", reason="invalid_response"
+            )
         raw_rows = payload.get("resultList", {}).get("result", [])
         if not isinstance(raw_rows, list):
-            return self._unavailable("invalid_response")
-        normalized: list[dict[str, Any]] = []
-        for raw in raw_rows:
-            if not isinstance(raw, dict):
-                continue
-            item = _normalize_record(raw, drug=spec.drug, icd10=spec.indication_or_icd10)
-            if item is None:
-                continue
-            self._by_pmid[item["pmid"]] = item
-            normalized.append(item)
+            return EuropePmcSearchResult(
+                records=(), status="source_unavailable", reason="invalid_response"
+            )
+        normalized = tuple(
+            item
+            for raw in raw_rows
+            if isinstance(raw, dict) and (item := _normalize_record(raw, spec=spec)) is not None
+        )
         cursor_raw = payload.get("nextCursorMark")
         return EuropePmcSearchResult(
-            records=tuple(normalized),
+            records=normalized,
             status="ok",
             next_cursor_mark=str(cursor_raw) if cursor_raw else None,
         )
+
+    def search_with_status(
+        self,
+        spec: LiteratureQuerySpec,
+        *,
+        cursor_mark: str = "*",
+        page_size: int = 25,
+    ) -> EuropePmcSearchResult:
+        """Query Europe PMC `resultType=core` cleanly per call without instance state."""
+        return self._execute_query(
+            _build_query_string(spec),
+            spec=spec,
+            cursor_mark=cursor_mark,
+            page_size=page_size,
+        )
+
+    def enrich_record(self, record: dict[str, Any]) -> dict[str, Any]:
+        """Optionally attach short-timeout OA fullTextXML to a single call's record."""
+        out = dict(record)
+        if self._include_full_text and out.get("is_open_access") and out.get("pmcid"):
+            xml = self.fetch_full_text_xml(str(out["pmcid"]))
+            if xml is not None:
+                out["full_text_xml"] = xml
+        return out
 
     def fetch_full_text_xml(self, pmcid: str) -> str | None:
         """Optionally fetch PMC OA fullTextXML under a strict short timeout."""
@@ -205,23 +302,25 @@ class EuropePmcClient:
     def search_literature(
         self, query: str, *, drug: str = "", icd10: str = "", limit: int = 25
     ) -> list[dict[str, Any]]:
-        """Implement LiteratureClient search strictly via non-PHI query spec."""
+        """Implement LiteratureClient search statelessly via non-PHI query spec."""
         spec = build_non_phi_query({"drug": drug, "diagnosis": icd10}, query=query, top_k=2)
-        result = self.search_with_status(spec, page_size=limit)
-        return list(result.records)
+        return list(self.search_with_status(spec, page_size=limit).records)
 
     def fetch_abstract(self, pmid: str) -> dict[str, Any] | None:
-        """Return cached abstract record; optionally attempt short-timeout OA fullTextXML."""
-        record = self._by_pmid.get(pmid)
-        if record is None:
+        """Stateless single-PMID Europe PMC lookup (`EXT_ID:<pmid>`)."""
+        clean_pmid = re.sub(r"[^A-Za-z0-9_-]+", "", pmid.strip())
+        if not clean_pmid:
             return None
-        out = dict(record)
-        if self._include_full_text and out.get("is_open_access") and out.get("pmcid"):
-            xml = self.fetch_full_text_xml(str(out["pmcid"]))
-            if xml is not None:
-                out["full_text_xml"] = xml
-        return out
+        spec = LiteratureQuerySpec(drug="", indication_or_icd10="", top_k=1)
+        result = self._execute_query(f"EXT_ID:{clean_pmid}", spec=spec, page_size=1)
+        if result.status != "ok" or not result.records:
+            return None
+        return self.enrich_record(result.records[0])
 
     def list_guidelines(self, drug: str = "", icd10: str = "") -> list[dict[str, Any]]:
-        """Return any cached guideline rows from the active search result."""
-        return [dict(rec) for rec in self._by_pmid.values() if rec.get("guideline_id")]
+        """Stateless guideline lookup matching the caller's drug/ICD-10 args only."""
+        spec = build_non_phi_query({"drug": drug, "diagnosis": icd10}, top_k=10)
+        result = self.search_with_status(spec, page_size=25)
+        if result.status != "ok":
+            return []
+        return [dict(rec) for rec in result.records if rec.get("guideline_id")]

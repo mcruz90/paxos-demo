@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from hashlib import sha256
-from typing import Any, Literal
+from typing import Any, Literal, Protocol, runtime_checkable
 
 from cases.assessment_sources import SourceReader
 from cases.discovery import Source
@@ -61,8 +61,8 @@ def _matches_spec(
     if spec.min_year is not None and year < spec.min_year:
         return False
     if spec.study_types:
-        stype = str(candidate.get("study_type") or "cohort")
-        if stype not in spec.study_types:
+        stype = candidate.get("study_type")
+        if not isinstance(stype, str) or stype not in spec.study_types:
             return False
     searchable = f"{_candidate_blob(candidate)} {(abstract_text or '').casefold()}"
     return _terms_match(searchable, spec)
@@ -101,7 +101,8 @@ def _score_candidate(
 ) -> tuple[int, int, int, str]:
     score = _relevance_points(candidate, spec, guideline_pmids)
     year = int(candidate.get("year") or 0)
-    grade = int(candidate.get("evidence_grade") or (3 if candidate.get("guideline_id") else 2))
+    raw_grade = candidate.get("evidence_grade")
+    grade = int(raw_grade) if raw_grade is not None else (3 if candidate.get("guideline_id") else 0)
     pmid = str(candidate.get("pmid") or "")
     if spec.sort_by == "year":
         return (year, score, grade, pmid)
@@ -178,6 +179,13 @@ def _to_verified_source(
     )
 
 
+@runtime_checkable
+class _StatusLiteratureClient(Protocol):
+    def search_with_status(self, spec: LiteratureQuerySpec) -> Any: ...
+
+    def enrich_record(self, record: dict[str, Any]) -> dict[str, Any]: ...
+
+
 @dataclass(frozen=True)
 class LiteratureSearchOutcome:
     """Typed literature discovery outcome preserving explicit availability failures."""
@@ -210,14 +218,14 @@ class LiteratureDiscovery:
         spec = build_non_phi_query(inputs, query=query, top_k=self.top_k)
         return self.search_with_spec_outcome(case, spec)
 
-    def _verify_candidate(
-        self, candidate: dict[str, Any], spec: LiteratureQuerySpec, seen: set[str]
+    def _verify_record(
+        self,
+        candidate: dict[str, Any],
+        record: dict[str, Any] | None,
+        spec: LiteratureQuerySpec,
     ) -> Source | None:
         pmid = str(candidate.get("pmid") or "")
-        if not pmid or pmid in seen:
-            return None
-        record = self.client.fetch_abstract(pmid)
-        if record is None or not _matches_spec(candidate, record.get("abstract"), spec):
+        if not pmid or record is None or not _matches_spec(candidate, record.get("abstract"), spec):
             return None
         return _to_verified_source(record, pmid, spec.max_excerpt_chars)
 
@@ -227,21 +235,28 @@ class LiteratureDiscovery:
     def search_with_spec_outcome(
         self, _case: CaseRecord, spec: LiteratureQuerySpec
     ) -> LiteratureSearchOutcome:
-        query_text = " ".join(
-            part for part in (spec.drug, spec.indication_or_icd10, *spec.required_terms) if part
-        )
-        candidates = self.client.search_literature(
-            query_text, drug=spec.drug, icd10=spec.indication_or_icd10, limit=25
-        )
-        if getattr(self.client, "last_search_status", "ok") == "source_unavailable":
-            return LiteratureSearchOutcome(
-                sources=(),
-                status="source_unavailable",
-                reason=getattr(self.client, "last_unavailable_reason", None)
-                or "source_unavailable",
+        status_client = self.client if isinstance(self.client, _StatusLiteratureClient) else None
+        if status_client is not None:
+            result = status_client.search_with_status(spec)
+            if result.status == "source_unavailable":
+                return LiteratureSearchOutcome(
+                    sources=(),
+                    status="source_unavailable",
+                    reason=result.reason or "source_unavailable",
+                )
+            candidates = list(result.records)
+            guideline_pmids = {
+                str(r.get("pmid") or "") for r in candidates if r.get("guideline_id")
+            }
+        else:
+            query_text = " ".join(
+                part for part in (spec.drug, spec.indication_or_icd10, *spec.required_terms) if part
             )
-        guidelines = self.client.list_guidelines(drug=spec.drug, icd10=spec.indication_or_icd10)
-        guideline_pmids = {str(g.get("pmid") or "") for g in guidelines}
+            candidates = self.client.search_literature(
+                query_text, drug=spec.drug, icd10=spec.indication_or_icd10, limit=25
+            )
+            guidelines = self.client.list_guidelines(drug=spec.drug, icd10=spec.indication_or_icd10)
+            guideline_pmids = {str(g.get("pmid") or "") for g in guidelines}
         ranked = sorted(
             candidates,
             key=lambda c: _score_candidate(c, spec, guideline_pmids),
@@ -250,12 +265,18 @@ class LiteratureDiscovery:
         verified: list[Source] = []
         seen: set[str] = set()
         for candidate in ranked:
-            src = self._verify_candidate(candidate, spec, seen)
+            pmid = str(candidate.get("pmid") or "")
+            if not pmid or pmid in seen:
+                continue
+            record = (
+                status_client.enrich_record(candidate)
+                if status_client is not None
+                else self.client.fetch_abstract(pmid)
+            )
+            src = self._verify_record(candidate, record, spec)
             if src is None:
                 continue
-            pmid = str(candidate.get("pmid") or "")
-            if pmid:
-                seen.add(pmid)
+            seen.add(pmid)
             verified.append(src)
             if len(verified) >= spec.top_k:
                 break
