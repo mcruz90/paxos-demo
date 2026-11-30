@@ -27,7 +27,7 @@ from cases.literature_query import (
     build_non_phi_query,
 )
 from models.case_evidence import CaseRecord, SourceVersion
-from models.discovery import FullTextSource, MetadataSource
+from models.discovery import FullTextSource, InvalidEvidenceRole, MetadataSource, attachment_role
 
 
 def _sample_case() -> CaseRecord:
@@ -279,3 +279,17 @@ def test_l1_tampered_abstract_for_canonical_pmid_is_dropped() -> None:
         _sample_case(), "esomeprazole K21.0"
     )
     assert all(src.source_id != "SYNTH-LIT-001" for src in sources)
+
+
+def test_g14_literature_sources_use_t29_context_only_categories() -> None:
+    adapter = LiteratureDiscovery(client=OfflineLiteratureClient(), top_k=5)
+    sources = adapter.search(_sample_case(), "esomeprazole K21.0")
+    assert sources
+    categories = {src.category for src in sources}
+    assert "document_index" not in categories
+    assert categories <= {"guideline", "research"}
+    assert "guideline" in categories and "research" in categories
+    for src in sources:
+        assert attachment_role(src.category, None) == "context_only"
+        with pytest.raises(InvalidEvidenceRole):
+            attachment_role(src.category, "patient_evidence")
