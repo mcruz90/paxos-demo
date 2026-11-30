@@ -34,6 +34,7 @@ const ATTACHED_FULL: CaseAttachment = {
   actor_id: 'dr.patel',
   attached_at: '2026-11-22T15:10:00Z',
   item: FULL_TEXT_ITEM,
+  role: 'patient_evidence',
 }
 
 afterEach(() => vi.restoreAllMocks())
