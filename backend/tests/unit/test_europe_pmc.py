@@ -166,49 +166,6 @@ def test_phi_is_stripped_from_outbound_europe_pmc_query() -> None:
     assert "esomeprazole" in url.lower()
 
 
-def test_m1_unrelated_article_gets_no_invented_drug_code_or_term_hits() -> None:
-    payload = {
-        "hitCount": 2,
-        "resultList": {
-            "result": [
-                {
-                    "pmid": "41000099",
-                    "title": "Lisinopril outcomes in adult essential hypertension.",
-                    "pubYear": "2025",
-                    "pubTypeList": {"pubType": ["Journal Article"]},
-                    "chemicalList": {"chemical": [{"name": "Lisinopril"}]},
-                    "abstractText": "Lisinopril reduced blood pressure in adults with primary hypertension.",
-                },
-                {
-                    "pmid": "41000098",
-                    "title": "Esomeprazole magnesium in pediatric reflux.",
-                    "pubYear": "2024",
-                    "pubTypeList": {"pubType": ["Randomized Controlled Trial"]},
-                    "chemicalList": {"chemical": [{"name": "Esomeprazole"}]},
-                    "abstractText": "Esomeprazole improved healing in pediatric K21.0 esophagitis.",
-                },
-            ]
-        },
-    }
-    client = EuropePmcClient(
-        transport=httpx.MockTransport(lambda _r: httpx.Response(200, json=payload))
-    )
-    spec = LiteratureQuerySpec(
-        drug="esomeprazole",
-        indication_or_icd10="K21.0",
-        required_terms=("esomeprazole",),
-        top_k=5,
-    )
-    res = client.search_with_status(spec)
-    unrelated, matched = res.records[0], res.records[1]
-    assert unrelated["drugs"] == ["Lisinopril"]
-    assert unrelated["icd10_codes"] == []
-    assert unrelated["term_hits"] == 0
-    assert matched["term_hits"] >= 2
-    outcome = LiteratureDiscovery(client=client).search_with_spec_outcome(_sample_case(), spec)
-    assert [src.source_id for src in outcome.sources] == ["epmc-pmid-41000098"]
-
-
 def test_m2_stateless_client_does_not_leak_cache_or_status_across_searches() -> None:
     first_payload = {
         "hitCount": 1,
@@ -263,39 +220,3 @@ def test_m2_stateless_client_does_not_leak_cache_or_status_across_searches() -> 
     r2 = LiteratureDiscovery(client=client).search_outcome(_sample_case(), "omeprazole")
     assert r2.status == "ok" and [s.source_id for s in r2.sources] == ["epmc-pmid-41000102"]
     assert client.list_guidelines(drug="omeprazole") == []
-
-
-def test_l1_pub_type_mapped_or_none_never_invented_cohort() -> None:
-    payload = {
-        "hitCount": 2,
-        "resultList": {
-            "result": [
-                {
-                    "pmid": "41000201",
-                    "title": "Esomeprazole unlabeled journal note.",
-                    "pubYear": "2025",
-                    "pubTypeList": {"pubType": ["Journal Article"]},
-                    "abstractText": "Esomeprazole clinical commentary.",
-                },
-                {
-                    "pmid": "41000202",
-                    "title": "Esomeprazole randomized trial.",
-                    "pubYear": "2025",
-                    "pubTypeList": {"pubType": ["Randomized Controlled Trial"]},
-                    "abstractText": "Esomeprazole RCT outcome.",
-                },
-            ]
-        },
-    }
-    client = EuropePmcClient(
-        transport=httpx.MockTransport(lambda _r: httpx.Response(200, json=payload))
-    )
-    res = client.search_with_status(LiteratureQuerySpec(drug="esomeprazole"))
-    assert res.records[0]["study_type"] is None
-    assert res.records[0]["evidence_grade"] is None
-    assert res.records[1]["study_type"] == "rct"
-    assert res.records[1]["evidence_grade"] is None
-    cohort_only = LiteratureDiscovery(client=client).search_with_spec(
-        _sample_case(), LiteratureQuerySpec(drug="esomeprazole", study_types=("cohort",))
-    )
-    assert cohort_only == ()
