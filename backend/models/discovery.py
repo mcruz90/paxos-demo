@@ -22,7 +22,7 @@ class AttachmentRequest(DiscoveryWrite):
 
 
 EvidenceRole = Literal["patient_evidence", "context_only"]
-SourceCategory = Literal["clinical_note", "document_index", "guideline", "research"]
+SourceCategory = Literal["clinical_note", "document_index", "guideline", "research", "drug_label"]
 
 
 class InvalidEvidenceRole(ValueError):
@@ -30,9 +30,9 @@ class InvalidEvidenceRole(ValueError):
 
 
 def attachment_role(category: SourceCategory, requested: EvidenceRole | None) -> EvidenceRole:
-    if category in ("guideline", "research"):
+    if category in ("guideline", "research", "drug_label"):
         if requested == "patient_evidence":
-            raise InvalidEvidenceRole("Literature may only be attached as context.")
+            raise InvalidEvidenceRole("Literature and drug labels may only be attached as context.")
         return "context_only"
     return requested or "patient_evidence"
 
