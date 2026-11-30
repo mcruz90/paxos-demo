@@ -97,15 +97,18 @@ def test_openfda_returns_drug_label_sources_with_verified_spans() -> None:
     res = OpenFdaDiscovery(client=client, top_k=2).search_outcome(_sample_case(), "esomeprazole")
     assert res.status == "ok" and res.reason is None
     assert len(seen_urls) == 1
-    assert len(res.sources) == 2
-    first, second = res.sources
+    assert len(res.sources) == 5
+    first = res.sources[0]
     assert isinstance(first, FullTextSource) and first.category == "drug_label"
-    assert first.source_id == "openfda-1111aaaa-2222-bbbb-3333-4444cccc5555"
-    assert first.source_version_id == "openfda-1111aaaa-2222-bbbb-3333-4444cccc5555-20260115"
+    assert first.source_id == "openfda-1111aaaa-2222-bbbb-3333-4444cccc5555:indications_and_usage"
+    assert (
+        first.source_version_id
+        == "openfda-1111aaaa-2222-bbbb-3333-4444cccc5555:indications_and_usage:20260115"
+    )
     assert first.title.startswith("[openFDA Label] ")
     assert first.end == len(first.excerpt)
     assert len(first.content_sha256) == 64
-    assert isinstance(second, MetadataSource) and second.category == "drug_label"
+    assert isinstance(res.sources[-1], MetadataSource) and res.sources[-1].category == "drug_label"
 
 
 def test_openfda_404_timeout_and_http_errors() -> None:
@@ -186,7 +189,15 @@ def test_openfda_filters_unrelated_drug_rows_and_stays_stateless() -> None:
 
     r1 = OpenFdaDiscovery(client=client, top_k=5).search_outcome(_sample_case(), "esomeprazole")
     assert r1.status == "ok"
-    assert [s.source_id for s in r1.sources] == ["openfda-1111aaaa-2222-bbbb-3333-4444cccc5555"]
+    assert [s.source_id for s in r1.sources] == [
+        f"openfda-1111aaaa-2222-bbbb-3333-4444cccc5555:{key}"
+        for key in (
+            "indications_and_usage",
+            "pediatric_use",
+            "dosage_and_administration",
+            "boxed_warning",
+        )
+    ]
 
     r_err = OpenFdaDiscovery(client=client).search_outcome(_sample_case(), "esomeprazole")
     assert (
@@ -194,4 +205,4 @@ def test_openfda_filters_unrelated_drug_rows_and_stays_stateless() -> None:
     )
 
     r2 = OpenFdaDiscovery(client=client, top_k=2).search_outcome(_sample_case(), "esomeprazole")
-    assert r2.status == "ok" and len(r2.sources) == 2
+    assert r2.status == "ok" and len(r2.sources) == 5

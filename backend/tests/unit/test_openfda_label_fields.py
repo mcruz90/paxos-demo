@@ -77,8 +77,11 @@ def test_l7_openfda_ranks_prescription_labels_before_otc() -> None:
     r1 = OpenFdaDiscovery(client=client, top_k=1).search_outcome(_sample_case(), "esomeprazole")
     r2 = OpenFdaDiscovery(client=client, top_k=2).search_outcome(_sample_case(), "esomeprazole")
     assert all(limit >= 3 for limit in seen_limits)
-    assert [s.source_id for s in r1.sources] == ["openfda-rx-nexium"]
-    assert [s.source_id for s in r2.sources] == ["openfda-rx-nexium", "openfda-otc-nexium-24hr"]
+    assert [s.source_id for s in r1.sources] == ["openfda-rx-nexium:indications_and_usage"]
+    assert [s.source_id for s in r2.sources] == [
+        "openfda-rx-nexium:indications_and_usage",
+        "openfda-otc-nexium-24hr:indications_and_usage",
+    ]
 
 
 def test_l8_openfda_excerpts_are_verbatim_field_substrings_without_headings() -> None:
@@ -86,18 +89,22 @@ def test_l8_openfda_excerpts_are_verbatim_field_substrings_without_headings() ->
         transport=httpx.MockTransport(lambda _r: httpx.Response(200, json=OPENFDA_JSON))
     )
     res = OpenFdaDiscovery(client=client, top_k=1).search_outcome(_sample_case(), "esomeprazole")
-    assert res.status == "ok" and len(res.sources) == 1
-    first = res.sources[0]
-    assert isinstance(first, FullTextSource)
-    raw_indication = OPENFDA_JSON["results"][0]["indications_and_usage"][0]
-    assert not first.excerpt.startswith("Boxed Warning: ")
-    assert not first.excerpt.startswith("Indications and Usage: ")
-    assert first.excerpt == raw_indication[: len(first.excerpt)]
-    assert first.content_sha256 == sha256(raw_indication.encode("utf-8")).hexdigest()
-    assert first.start == 0 and first.end == len(first.excerpt)
+    assert res.status == "ok" and len(res.sources) == 4
+    keys = ("indications_and_usage", "pediatric_use", "dosage_and_administration", "boxed_warning")
+    for src, key in zip(res.sources, keys, strict=True):
+        assert isinstance(src, FullTextSource)
+        raw = OPENFDA_JSON["results"][0][key][0]
+        assert not src.excerpt.startswith(
+            ("Boxed Warning: ", "Indications and Usage: ", "Pediatric Use: ", "Dosage ")
+        )
+        assert src.excerpt == raw[: len(src.excerpt)]
+        assert src.content_sha256 == sha256(raw.encode("utf-8")).hexdigest()
+        assert src.start == 0 and src.end == len(src.excerpt)
 
 
 def test_n1_emits_one_verbatim_source_per_nonempty_label_field() -> None:
+    indication = "Indicated for erosive esophagitis in pediatric patients."
+    pediatric = "Approved for pediatric patients 1 year and older (age 7 dosing supported)."
     payload = {
         "results": [
             {
@@ -108,12 +115,8 @@ def test_n1_emits_one_verbatim_source_per_nonempty_label_field() -> None:
                     "generic_name": ["ESOMEPRAZOLE MAGNESIUM"],
                     "brand_name": ["NEXIUM"],
                 },
-                "indications_and_usage": [
-                    "Indicated for erosive esophagitis in pediatric patients."
-                ],
-                "pediatric_use": [
-                    "Approved for pediatric patients 1 year and older (age 7 dosing supported)."
-                ],
+                "indications_and_usage": [indication],
+                "pediatric_use": [pediatric],
             }
         ]
     }
@@ -130,10 +133,6 @@ def test_n1_emits_one_verbatim_source_per_nonempty_label_field() -> None:
         "openfda-rx-ped:indications_and_usage:20260115",
         "openfda-rx-ped:pediatric_use:20260115",
     ]
-    raw_fields = [
-        payload["results"][0]["indications_and_usage"][0],
-        payload["results"][0]["pediatric_use"][0],
-    ]
-    for src, raw in zip(res.sources, raw_fields, strict=True):
+    for src, raw in zip(res.sources, (indication, pediatric), strict=True):
         assert isinstance(src, FullTextSource) and src.excerpt == raw[: len(src.excerpt)]
         assert src.content_sha256 == sha256(raw.encode("utf-8")).hexdigest()

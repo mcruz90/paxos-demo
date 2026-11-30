@@ -21,10 +21,10 @@ from models.discovery import FullTextSource, MetadataSource
 
 OPENFDA_LABEL_URL = "https://api.fda.gov/drug/label.json"
 _LABEL_FIELDS = (
-    "indications_and_usage",
-    "pediatric_use",
-    "dosage_and_administration",
-    "boxed_warning",
+    ("indications_and_usage", "Indications and Usage"),
+    ("pediatric_use", "Pediatric Use"),
+    ("dosage_and_administration", "Dosage and Administration"),
+    ("boxed_warning", "Boxed Warning"),
 )
 
 
@@ -48,23 +48,25 @@ def _label_title(row: dict[str, Any], set_id: str) -> str:
     return f"[openFDA Label] {label}"[:200]
 
 
-def _iter_field_texts(row: dict[str, Any]) -> list[str]:
-    texts: list[str] = []
-    for key in _LABEL_FIELDS:
-        raw_val = row.get(key)
-        if isinstance(raw_val, list):
-            for item in raw_val:
-                if isinstance(item, str) and item.strip():
-                    texts.append(item)
-        elif isinstance(raw_val, str) and raw_val.strip():
-            texts.append(raw_val)
-    return texts
+def _first_nonempty_str(raw_val: Any) -> str | None:
+    if isinstance(raw_val, list):
+        for item in raw_val:
+            if isinstance(item, str) and item.strip():
+                return item
+        return None
+    if isinstance(raw_val, str) and raw_val.strip():
+        return raw_val
+    return None
 
 
-def _select_verbatim_label_text(row: dict[str, Any]) -> str | None:
-    """Return the first non-empty raw label field string verbatim without added headings."""
-    texts = _iter_field_texts(row)
-    return texts[0] if texts else None
+def _iter_named_field_texts(row: dict[str, Any]) -> list[tuple[str, str, str]]:
+    """Return `(field_key, field_label, raw_text)` tuples verbatim for populated label sections."""
+    fields: list[tuple[str, str, str]] = []
+    for key, label in _LABEL_FIELDS:
+        raw_text = _first_nonempty_str(row.get(key))
+        if raw_text is not None:
+            fields.append((key, label, raw_text))
+    return fields
 
 
 def _is_prescription_label(row: dict[str, Any]) -> bool:
@@ -90,38 +92,42 @@ def _row_matches_drug(row: dict[str, Any], drug: str) -> bool:
     candidates = [
         *[str(x) for x in openfda.get("generic_name", ())],
         *[str(x) for x in openfda.get("brand_name", ())],
-        *_iter_field_texts(row),
+        *[text for _, _, text in _iter_named_field_texts(row)],
     ]
     return any(pattern.search(item) for item in candidates)
 
 
-def _row_to_source(row: dict[str, Any], max_excerpt_chars: int) -> Source:
-    set_id = _clean_id_part(row.get("set_id") or row.get("id"), "unknown")
-    eff = _clean_id_part(row.get("effective_time"), "undated")
-    source_id = f"openfda-{set_id}"[:120]
-    version_id = f"openfda-{set_id}-{eff}"[:128]
-    title = _label_title(row, set_id)
-    body = _select_verbatim_label_text(row)
-    if body is None:
-        return MetadataSource(
-            source_id=source_id,
-            source_version_id=version_id,
-            category="drug_label",
-            title=title,
-            content_sha256=sha256(title.encode("utf-8")).hexdigest(),
+def _row_to_sources(row: dict[str, Any], max_excerpt_chars: int) -> tuple[Source, ...]:
+    base_id = _clean_id_part(row.get("set_id") or row.get("id"), "unknown")[:80]
+    eff = _clean_id_part(row.get("effective_time"), "undated")[:16]
+    base_title = _label_title(row, base_id)
+    fields = _iter_named_field_texts(row)
+    if not fields:
+        return (
+            MetadataSource(
+                source_id=f"openfda-{base_id}",
+                source_version_id=f"openfda-{base_id}-{eff}",
+                category="drug_label",
+                title=base_title,
+                content_sha256=sha256(base_title.encode("utf-8")).hexdigest(),
+            ),
         )
-    end = min(len(body), max_excerpt_chars)
-    excerpt = body[:end]
-    return FullTextSource(
-        source_id=source_id,
-        source_version_id=version_id,
-        category="drug_label",
-        title=title,
-        content_sha256=sha256(body.encode("utf-8")).hexdigest(),
-        start=0,
-        end=end,
-        excerpt=excerpt,
-    )
+    sources: list[Source] = []
+    for field_key, field_label, text in fields:
+        end = min(len(text), max_excerpt_chars)
+        sources.append(
+            FullTextSource(
+                source_id=f"openfda-{base_id}:{field_key}"[:128],
+                source_version_id=f"openfda-{base_id}:{field_key}:{eff}"[:128],
+                category="drug_label",
+                title=f"{base_title} - {field_label}"[:200],
+                content_sha256=sha256(text.encode("utf-8")).hexdigest(),
+                start=0,
+                end=end,
+                excerpt=text[:end],
+            )
+        )
+    return tuple(sources)
 
 
 @dataclass(frozen=True)
@@ -207,7 +213,9 @@ class OpenFdaLabelClient:
             key=lambda row: 0 if _is_prescription_label(row) else 1,
         )
         sources = tuple(
-            _row_to_source(row, spec.max_excerpt_chars) for row in ranked_rows[: spec.top_k]
+            src
+            for row in ranked_rows[: spec.top_k]
+            for src in _row_to_sources(row, spec.max_excerpt_chars)
         )
         return OpenFdaSearchResult(sources=sources, status="ok")
 
