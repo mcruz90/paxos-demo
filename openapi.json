@@ -1549,7 +1549,8 @@
               "clinical_note",
               "document_index",
               "guideline",
-              "research"
+              "research",
+              "drug_label"
             ],
             "title": "Category",
             "type": "string"
@@ -1861,7 +1862,8 @@
               "clinical_note",
               "document_index",
               "guideline",
-              "research"
+              "research",
+              "drug_label"
             ],
             "title": "Category",
             "type": "string"

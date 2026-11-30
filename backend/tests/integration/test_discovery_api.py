@@ -116,6 +116,7 @@ def test_revision_and_command_binding(anchor):
     [
         ("guideline", "Unable to swallow whole tablets or capsules due to dysphagia."),
         ("research", "Synthetic near-match article on a different population."),
+        ("drug_label", "FDA labeling indication excerpt for pediatric GERD."),
     ],
 )
 def test_literature_context_and_patient_evidence_rejection(anchor, monkeypatch, category, passage):
