@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 from hashlib import sha256
-from typing import Any
+from typing import Any, Literal
 
 from cases.assessment_sources import SourceReader
 from cases.discovery import Source
@@ -21,7 +21,7 @@ from cases.literature_query import (
     build_non_phi_query,
 )
 from models.case_evidence import CaseRecord
-from models.discovery import FullTextSource, MetadataSource
+from models.discovery import FullTextSource, MetadataSource, SourceCategory
 
 __all__ = [
     "DEFAULT_LITERATURE_CORPUS",
@@ -30,6 +30,7 @@ __all__ = [
     "LiteratureQueryError",
     "LiteratureQuerySpec",
     "LiteratureRecord",
+    "LiteratureSearchOutcome",
     "OfflineLiteratureClient",
     "build_non_phi_query",
 ]
@@ -116,9 +117,21 @@ def _matches_canonical(expected_pmid: str, excerpt: str, end: int) -> bool:
     return 0 < end <= len(canonical.abstract) and canonical.abstract.startswith(excerpt)
 
 
-def _source_ids(expected_pmid: str) -> tuple[str, str]:
-    source_id = expected_pmid if expected_pmid.startswith("SYNTH-") else f"pmid-{expected_pmid}"
-    return source_id, f"{source_id}-v1"
+def _source_ids(expected_pmid: str, record: dict[str, Any]) -> tuple[str, str]:
+    clean_id = re.sub(r"[^A-Za-z0-9._:-]+", "-", expected_pmid).strip("-") or "unknown"
+    if clean_id.startswith(("SYNTH-", "epmc-")):
+        source_id = clean_id
+    elif record.get("provider") == "europe_pmc":
+        source_id = f"epmc-pmid-{clean_id}"
+    else:
+        source_id = f"pmid-{clean_id}"
+    return source_id[:120], f"{source_id[:116]}-v1"
+
+
+def _source_category(record: dict[str, Any]) -> SourceCategory:
+    if record.get("guideline_id") or record.get("category") == "guideline":
+        return "guideline"
+    return "research"
 
 
 def _format_title(record: dict[str, Any], expected_pmid: str) -> str:
@@ -137,12 +150,13 @@ def _to_verified_source(
         return None
     title = _format_title(record, expected_pmid)
     abstract = record.get("abstract")
-    source_id, version_id = _source_ids(expected_pmid)
+    source_id, version_id = _source_ids(expected_pmid, record)
+    category = _source_category(record)
     if abstract is None:
         return MetadataSource(
             source_id=source_id,
             source_version_id=version_id,
-            category="document_index",
+            category=category,
             title=title,
             content_sha256=sha256(title.encode("utf-8")).hexdigest(),
         )
@@ -155,13 +169,22 @@ def _to_verified_source(
     return FullTextSource(
         source_id=source_id,
         source_version_id=version_id,
-        category="document_index",
+        category=category,
         title=title,
         content_sha256=sha256(abstract.encode("utf-8")).hexdigest(),
         start=0,
         end=end,
         excerpt=excerpt,
     )
+
+
+@dataclass(frozen=True)
+class LiteratureSearchOutcome:
+    """Typed literature discovery outcome preserving explicit availability failures."""
+
+    sources: tuple[Source, ...]
+    status: Literal["ok", "source_unavailable"] = "ok"
+    reason: str | None = None
 
 
 @dataclass(frozen=True)
@@ -179,9 +202,13 @@ class LiteratureDiscovery:
         ``diagnosis`` govern the query and free-text *query* is ignored so PHI cannot
         leak. Otherwise *query* is filtered strictly through the closed vocabulary.
         """
+        return self.search_outcome(case, query).sources
+
+    def search_outcome(self, case: CaseRecord, query: str) -> LiteratureSearchOutcome:
+        """Run non-PHI literature discovery and preserve explicit source-unavailable status."""
         inputs = self.context_reader.read(case) if self.context_reader is not None else None
         spec = build_non_phi_query(inputs, query=query, top_k=self.top_k)
-        return self.search_with_spec(case, spec)
+        return self.search_with_spec_outcome(case, spec)
 
     def _verify_candidate(
         self, candidate: dict[str, Any], spec: LiteratureQuerySpec, seen: set[str]
@@ -195,12 +222,24 @@ class LiteratureDiscovery:
         return _to_verified_source(record, pmid, spec.max_excerpt_chars)
 
     def search_with_spec(self, _case: CaseRecord, spec: LiteratureQuerySpec) -> tuple[Source, ...]:
+        return self.search_with_spec_outcome(_case, spec).sources
+
+    def search_with_spec_outcome(
+        self, _case: CaseRecord, spec: LiteratureQuerySpec
+    ) -> LiteratureSearchOutcome:
         query_text = " ".join(
             part for part in (spec.drug, spec.indication_or_icd10, *spec.required_terms) if part
         )
         candidates = self.client.search_literature(
             query_text, drug=spec.drug, icd10=spec.indication_or_icd10, limit=25
         )
+        if getattr(self.client, "last_search_status", "ok") == "source_unavailable":
+            return LiteratureSearchOutcome(
+                sources=(),
+                status="source_unavailable",
+                reason=getattr(self.client, "last_unavailable_reason", None)
+                or "source_unavailable",
+            )
         guidelines = self.client.list_guidelines(drug=spec.drug, icd10=spec.indication_or_icd10)
         guideline_pmids = {str(g.get("pmid") or "") for g in guidelines}
         ranked = sorted(
@@ -214,8 +253,10 @@ class LiteratureDiscovery:
             src = self._verify_candidate(candidate, spec, seen)
             if src is None:
                 continue
-            seen.add(src.source_id.removeprefix("pmid-"))
+            pmid = str(candidate.get("pmid") or "")
+            if pmid:
+                seen.add(pmid)
             verified.append(src)
             if len(verified) >= spec.top_k:
                 break
-        return tuple(verified)
+        return LiteratureSearchOutcome(sources=tuple(verified), status="ok", reason=None)
