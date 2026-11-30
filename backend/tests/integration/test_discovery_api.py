@@ -1,5 +1,6 @@
 """Discovery contract against session middleware and a freshly opened store per request."""
 
+from dataclasses import replace
 from hashlib import sha256
 
 import pytest
@@ -108,3 +109,84 @@ def test_revision_and_command_binding(anchor):
         client.post(path + "/discovery", json=QUERY | {"expected_revision": 2}).status_code == 409
     )
     assert client.post(path + "/discovery", json=QUERY | {"query": "x" * 257}).status_code == 422
+
+
+@pytest.mark.parametrize(
+    ("category", "passage"),
+    [
+        ("guideline", "Unable to swallow whole tablets or capsules due to dysphagia."),
+        ("research", "Synthetic near-match article on a different population."),
+    ],
+)
+def test_literature_context_and_patient_evidence_rejection(anchor, monkeypatch, category, passage):
+    from cases.discovery import PediatricDiscovery
+    from models.discovery import FullTextSource
+
+    def literature_search(self, case, query):
+        return (
+            FullTextSource(
+                source_id="literature",
+                source_version_id="literature-2026-11",
+                title="Synthetic literature",
+                category=category,
+                content_sha256=sha256(passage.encode()).hexdigest(),
+                start=0,
+                end=len(passage),
+                excerpt=passage,
+            ),
+        )
+
+    monkeypatch.setattr(PediatricDiscovery, "search", literature_search)
+    client, path, _ = anchor
+    # Withhold the swallowing note. Even an exact text match in literature cannot fill its gap.
+    original_read = PediatricFixtureReader.read
+
+    def incomplete_chart(self, case):
+        inputs = original_read(self, case)
+        return replace(inputs, sources=inputs.sources[:1])
+
+    monkeypatch.setattr(PediatricFixtureReader, "read", incomplete_chart)
+    assessment = client.get(path + "/assessment")
+    assert assessment.status_code == 200 and not assessment.json()["ready"]
+    (item,) = discover(client, path)
+    assert (item["category"], item["source_version_id"], item["availability"]) == (
+        category,
+        "literature-2026-11",
+        "full_text",
+    )
+    url = path + "/attachments"
+    body = command(item, "literature")
+    invalid = client.post(url, json=body | {"role": "patient_evidence"})
+    assert invalid.status_code == 422
+    assert client.get(url).json() == []
+    explicit = body | {"role": "context_only"}
+    response = client.post(url, json=explicit)
+    assert response.status_code == 200 and response.json()["role"] == "context_only"
+    assert client.post(url, json=explicit).json() == response.json()
+    assert client.post(url, json=body).status_code == 409
+    assert client.post(url, json=command(item, "implicit")).json()["role"] == "context_only"
+    assert client.get(path + "/assessment").json() == assessment.json()
+
+
+def test_legacy_attachment_role_and_role_specific_replay(anchor):
+    client, path, target = anchor
+    item = discover(client, path)[0]
+    url = path + "/attachments"
+    with connection_for(target) as conn:
+        conn.execute(
+            "INSERT INTO discovery_attachments "
+            "(tenant_id,patient_ref,case_id,attachment_id,result_id,actor_id) "
+            "SELECT tenant_id,patient_ref,case_id,gen_random_uuid(),result_id,'staff-x' "
+            "FROM discovery_results WHERE result_id=%s",
+            (item["result_id"],),
+        )
+    assert client.get(url).json()[0]["role"] == "patient_evidence"
+    body = command(item, "note")
+    first = client.post(url, json=body).json()
+    assert first["role"] == "patient_evidence" and first["item"] == item
+    assert client.post(url, json=body | {"role": "patient_evidence"}).status_code == 409
+    explicit = command(item, "note-context") | {"role": "context_only"}
+    second = client.post(url, json=explicit).json()
+    assert second["role"] == "context_only"
+    assert client.post(url, json=explicit | {"role": "patient_evidence"}).status_code == 409
+    assert client.get(url).json()[-2:] == [first, second]
