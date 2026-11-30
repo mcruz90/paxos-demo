@@ -20,11 +20,11 @@ from models.case_evidence import CaseRecord
 from models.discovery import FullTextSource, MetadataSource
 
 OPENFDA_LABEL_URL = "https://api.fda.gov/drug/label.json"
-_LABEL_SECTIONS = (
-    ("boxed_warning", "Boxed Warning"),
-    ("indications_and_usage", "Indications and Usage"),
-    ("pediatric_use", "Pediatric Use"),
-    ("dosage_and_administration", "Dosage and Administration"),
+_LABEL_FIELDS = (
+    "indications_and_usage",
+    "pediatric_use",
+    "dosage_and_administration",
+    "boxed_warning",
 )
 
 
@@ -48,19 +48,39 @@ def _label_title(row: dict[str, Any], set_id: str) -> str:
     return f"[openFDA Label] {label}"[:200]
 
 
-def _extract_label_body(row: dict[str, Any]) -> str | None:
-    parts: list[str] = []
-    for key, heading in _LABEL_SECTIONS:
+def _iter_field_texts(row: dict[str, Any]) -> list[str]:
+    texts: list[str] = []
+    for key in _LABEL_FIELDS:
         raw_val = row.get(key)
         if isinstance(raw_val, list):
-            text = " ".join(str(item).strip() for item in raw_val if str(item).strip())
-        elif isinstance(raw_val, str):
-            text = raw_val.strip()
-        else:
-            text = ""
-        if text:
-            parts.append(f"{heading}: {text}")
-    return "\n".join(parts) if parts else None
+            for item in raw_val:
+                if isinstance(item, str) and item.strip():
+                    texts.append(item)
+        elif isinstance(raw_val, str) and raw_val.strip():
+            texts.append(raw_val)
+    return texts
+
+
+def _select_verbatim_label_text(row: dict[str, Any]) -> str | None:
+    """Return the first non-empty raw label field string verbatim without added headings."""
+    texts = _iter_field_texts(row)
+    return texts[0] if texts else None
+
+
+def _is_prescription_label(row: dict[str, Any]) -> bool:
+    """Return True when openFDA metadata marks the product as a human prescription drug."""
+    openfda = row.get("openfda")
+    if not isinstance(openfda, Mapping):
+        return False
+    product_types = openfda.get("product_type")
+    if isinstance(product_types, str):
+        return product_types.strip().upper() == "HUMAN PRESCRIPTION DRUG"
+    if isinstance(product_types, (list, tuple)):
+        return any(
+            isinstance(item, str) and item.strip().upper() == "HUMAN PRESCRIPTION DRUG"
+            for item in product_types
+        )
+    return False
 
 
 def _row_matches_drug(row: dict[str, Any], drug: str) -> bool:
@@ -70,10 +90,8 @@ def _row_matches_drug(row: dict[str, Any], drug: str) -> bool:
     candidates = [
         *[str(x) for x in openfda.get("generic_name", ())],
         *[str(x) for x in openfda.get("brand_name", ())],
+        *_iter_field_texts(row),
     ]
-    body = _extract_label_body(row)
-    if body:
-        candidates.append(body)
     return any(pattern.search(item) for item in candidates)
 
 
@@ -83,7 +101,7 @@ def _row_to_source(row: dict[str, Any], max_excerpt_chars: int) -> Source:
     source_id = f"openfda-{set_id}"[:120]
     version_id = f"openfda-{set_id}-{eff}"[:128]
     title = _label_title(row, set_id)
-    body = _extract_label_body(row)
+    body = _select_verbatim_label_text(row)
     if body is None:
         return MetadataSource(
             source_id=source_id,
@@ -145,8 +163,8 @@ class OpenFdaLabelClient:
         safe_drug = re.sub(r"[^A-Za-z0-9 -]+", "", spec.drug).strip()
         if not safe_drug:
             return OpenFdaSearchResult(sources=(), status="ok")
-        search_expr = f'(openfda.generic_name:"{safe_drug}"+openfda.brand_name:"{safe_drug}")'
-        params = {"search": search_expr, "limit": str(max(1, min(spec.top_k, 10)))}
+        search_expr = f'(openfda.generic_name:"{safe_drug}" OR openfda.brand_name:"{safe_drug}")'
+        params = {"search": search_expr, "limit": str(min(max(spec.top_k * 3, 10), 25))}
         try:
             with httpx.Client(
                 transport=self._transport,
@@ -181,11 +199,16 @@ class OpenFdaLabelClient:
             return OpenFdaSearchResult(
                 sources=(), status="source_unavailable", reason="invalid_response"
             )
+        matched_rows = [
+            row for row in rows if isinstance(row, dict) and _row_matches_drug(row, safe_drug)
+        ]
+        ranked_rows = sorted(
+            matched_rows,
+            key=lambda row: 0 if _is_prescription_label(row) else 1,
+        )
         sources = tuple(
-            _row_to_source(row, spec.max_excerpt_chars)
-            for row in rows
-            if isinstance(row, dict) and _row_matches_drug(row, safe_drug)
-        )[: spec.top_k]
+            _row_to_source(row, spec.max_excerpt_chars) for row in ranked_rows[: spec.top_k]
+        )
         return OpenFdaSearchResult(sources=sources, status="ok")
 
 
