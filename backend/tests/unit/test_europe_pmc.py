@@ -299,3 +299,45 @@ def test_l1_pub_type_mapped_or_none_never_invented_cohort() -> None:
         _sample_case(), LiteratureQuerySpec(drug="esomeprazole", study_types=("cohort",))
     )
     assert cohort_only == ()
+
+
+def test_l5_vitamin_b12_and_p53_add_no_icd10_codes() -> None:
+    payload = {
+        "hitCount": 3,
+        "resultList": {
+            "result": [
+                {
+                    "pmid": "41000301",
+                    "title": "Vitamin B12 deficiency and p53 expression with esomeprazole.",
+                    "pubYear": "2025",
+                    "pubTypeList": {"pubType": ["Review"]},
+                    "abstractText": (
+                        "Long-term esomeprazole effects on vitamin B12 levels and p53 signaling."
+                    ),
+                },
+                {
+                    "pmid": "41000302",
+                    "title": "Esomeprazole for K21.0 esophagitis.",
+                    "pubYear": "2025",
+                    "pubTypeList": {"pubType": ["Review"]},
+                    "abstractText": "Documented erosive esophagitis K21.0 outcomes.",
+                },
+                {
+                    "pmid": "41000303",
+                    "title": "Esomeprazole for K21 gastroesophageal reflux disease.",
+                    "pubYear": "2025",
+                    "pubTypeList": {"pubType": ["Review"]},
+                    "abstractText": "Pediatric K21 reflux cohort.",
+                },
+            ]
+        },
+    }
+    client = EuropePmcClient(
+        transport=httpx.MockTransport(lambda _r: httpx.Response(200, json=payload))
+    )
+    res = client.search_with_status(
+        LiteratureQuerySpec(drug="esomeprazole", indication_or_icd10="K21.0")
+    )
+    assert res.records[0]["icd10_codes"] == []
+    assert res.records[1]["icd10_codes"] == ["K21.0"]
+    assert res.records[2]["icd10_codes"] == ["K21"]
