@@ -1,13 +1,13 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "clearauth-eval/eval_snapshot.schema.json",
- "title": "eval_snapshot.json, schema version 2 (decision 0049)",
+ "title": "eval_snapshot.json, schema version 4 (decisions 0049, 0050, 0053)",
  "description": "The eval console's numbers for other apps. Written by python -m console.snapshot_json from stored results only. Every section has a state; a reader must show it and must not show a missing number as 0. Every eval number a reader shows comes from this file; a part with no source here shows its not_built item.",
  "type": "object",
  "additionalProperties": false,
- "required": ["schema_version", "as_of_commit", "generated_at", "basis", "readiness", "e2e", "appeal_rubric", "paired_prompts", "clocks", "redteam", "case_sets", "not_built"],
+ "required": ["schema_version", "as_of_commit", "generated_at", "basis", "readiness", "e2e", "appeal_rubric", "paired_prompts", "clocks", "redteam", "case_sets", "runtime", "policy_coverage", "not_built"],
  "properties": {
-  "schema_version": {"const": "2"},
+  "schema_version": {"const": "4"},
   "as_of_commit": {"type": "string", "description": "git commit of clearauth-eval the file was written from, or unknown"},
   "generated_at": {"type": "string", "description": "UTC time the file was written, ISO 8601"},
   "basis": {"type": "string"},
@@ -95,6 +95,48 @@
     "families": {"type": "array", "items": {"$ref": "#/$defs/case_set"}}
    }
   },
+  "runtime": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["state", "decision", "stages"],
+   "description": "Wall-clock time, tokens and cost per stage (decision 0050): the newest stored record per family, stage and target. A number not recorded is null, never 0. cost_usd is set only when pricing is priced, with its price_source.",
+   "properties": {
+    "state": {"$ref": "#/$defs/section_state"},
+    "decision": {"$ref": "#/$defs/decision"},
+    "stages": {"type": "array", "items": {"$ref": "#/$defs/stage_cost"}}
+   }
+  },
+  "policy_coverage": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["state", "decision", "source_snapshot", "age_limits_days", "counts", "templates", "not_on_file", "not_built"],
+   "description": "The payer x drug-pathway templates the harness has (decision 0053), from data/payer_drug_templates.json and the accepted source snapshot data/source_snapshots.json. Source document on file, accepted on source_snapshot.snapshot_date: the accepted snapshot of the template's own source URL is ok. Criteria not compared with the document. Counts and rows hold templates with their source on file only; the others are in not_on_file. counts is null when no source is on file. Templates name no plan: see the plan_level item. Age (decision 0053): the reader counts the days from source_snapshot.snapshot_date (the date the sources were fetched, not generated_at) to today at display time; the file stores no age. Over age_limits_days.may_be_out_of_date days, show \"May be out of date: source snapshot is N days old\". Over age_limits_days.out_of_date days, show \"Out of date\" and do not present the counts as current. A newer accepted source_watch snapshot restarts the clock.",
+   "properties": {
+    "state": {"enum": ["defined", "not_built"]},
+    "decision": {"$ref": "#/$defs/decision"},
+    "source_snapshot": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": ["accepted_run", "snapshot_date"],
+     "description": "the accepted source_watch run and its date (YYYY-MM-DD), when the source documents were fetched; null when none is accepted",
+     "properties": {"accepted_run": {"$ref": "#/$defs/nullable_string"}, "snapshot_date": {"$ref": "#/$defs/nullable_string"}}
+    },
+    "age_limits_days": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": ["may_be_out_of_date", "out_of_date"],
+     "description": "whole days; out_of_date is greater than may_be_out_of_date (a reader may rely on it)",
+     "properties": {"may_be_out_of_date": {"type": "integer", "minimum": 1}, "out_of_date": {"type": "integer", "minimum": 2}}
+    },
+    "counts": {"$ref": "#/$defs/policy_counts"},
+    "templates": {"type": "array", "items": {"$ref": "#/$defs/policy_template"}},
+    "not_on_file": {"type": "array", "items": {"$ref": "#/$defs/policy_not_on_file"}},
+    "not_built": {"type": "array", "items": {"$ref": "#/$defs/policy_not_built_item"}}
+   },
+   "if": {"required": ["state"], "properties": {"state": {"const": "defined"}}},
+   "then": {"properties": {"counts": {"type": "object"}, "source_snapshot": {"properties": {"accepted_run": {"type": "string"}, "snapshot_date": {"type": "string"}}}}},
+   "else": {"properties": {"counts": {"type": "null"}}}
+  },
   "not_built": {
    "type": "object",
    "additionalProperties": false,
@@ -107,6 +149,111 @@
   }
  },
  "$defs": {
+  "stage_cost": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["family", "stage", "target", "run_id", "created", "ms", "calls", "untimed", "model_id", "input_tokens", "output_tokens", "cost_usd", "pricing", "price_source", "source", "machine"],
+   "properties": {
+    "family": {"type": "string"},
+    "stage": {"type": "string"},
+    "target": {"type": "string", "description": "the tokenizer or model the run compared; empty when the run has one"},
+    "run_id": {"type": "string"},
+    "created": {"$ref": "#/$defs/nullable_string"},
+    "ms": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": ["total", "p50", "p95", "max"],
+     "properties": {"total": {"type": ["number", "null"]}, "p50": {"type": ["number", "null"]}, "p95": {"type": ["number", "null"]}, "max": {"type": ["number", "null"]}}
+    },
+    "calls": {"type": ["integer", "null"], "description": "calls timed; null when only the run summary's percentiles were recorded"},
+    "untimed": {"type": ["integer", "null"]},
+    "model_id": {"$ref": "#/$defs/nullable_string"},
+    "input_tokens": {"type": ["integer", "null"]},
+    "output_tokens": {"type": ["integer", "null"]},
+    "cost_usd": {"type": ["number", "null"]},
+    "pricing": {"enum": ["no_model", "local", "priced", "unknown"]},
+    "price_source": {"$ref": "#/$defs/nullable_string"},
+    "source": {"enum": ["cases", "summary", "trace"]},
+    "machine": {
+     "type": ["object", "null"],
+     "description": "the hardware and inference setup the run ran on (decision 0050), never a machine or user name; null for a run written before it was recorded, and a field the writer could not read is null",
+     "additionalProperties": false,
+     "required": ["cpu", "gpu", "inference"],
+     "properties": {"cpu": {"$ref": "#/$defs/nullable_string"}, "gpu": {"$ref": "#/$defs/nullable_string"}, "inference": {"$ref": "#/$defs/nullable_string"}}
+    }
+   },
+   "if": {"required": ["pricing"], "properties": {"pricing": {"const": "priced"}}},
+   "then": {"properties": {"cost_usd": {"type": "number"}, "price_source": {"type": "string"}}},
+   "else": {"properties": {"cost_usd": {"type": "null"}}}
+  },
+  "policy_counts": {
+   "type": ["object", "null"],
+   "additionalProperties": false,
+   "required": ["source_on_file", "not_on_file", "payers", "pathways", "drugs", "drugs_with_rxcui", "drug_template_pairs", "by_payer", "by_rule"],
+   "properties": {
+    "source_on_file": {"type": "integer", "minimum": 0, "description": "templates with their source document on file"},
+    "not_on_file": {"type": "integer", "minimum": 0, "description": "templates left out: no accepted ok snapshot of their own source URL"},
+    "payers": {"type": "integer", "minimum": 0},
+    "pathways": {"type": "integer", "minimum": 0},
+    "drugs": {"type": "integer", "minimum": 0, "description": "distinct covered drug names"},
+    "drugs_with_rxcui": {"type": "integer", "minimum": 0, "description": "distinct drug names that a template gives an RxCUI"},
+    "drug_template_pairs": {"type": "integer", "minimum": 0},
+    "by_payer": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 1}},
+    "by_rule": {"type": "object", "additionalProperties": false, "properties": {"formulary_exclusion": {"type": "integer", "minimum": 1}, "step_therapy_not_met": {"type": "integer", "minimum": 1}, "step_therapy_documentation_insufficient": {"type": "integer", "minimum": 1}, "quantity_limit_exceeded": {"type": "integer", "minimum": 1}, "insufficient_clinical_info": {"type": "integer", "minimum": 1}, "missing_documentation": {"type": "integer", "minimum": 1}}, "description": "templates with their source on file, per denial reason; a reason no template can give has no key"}
+   }
+  },
+  "policy_template": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["key", "payer", "pathway", "tier", "drugs", "rules", "diagnosis_codes", "step_prior_drugs", "quantity_limit_per_30d", "documentation_items", "not_in_gold_rules", "source"],
+   "properties": {
+    "key": {"type": "string", "description": "payer | pathway | covered drugs, as source_watch names the template"},
+    "payer": {"type": "string"},
+    "pathway": {"type": "string"},
+    "tier": {"$ref": "#/$defs/nullable_string"},
+    "drugs": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "rxcui"],
+      "properties": {"name": {"type": "string"}, "rxcui": {"$ref": "#/$defs/nullable_string"}}
+     }
+    },
+    "rules": {
+     "type": "array",
+     "description": "the denial reasons derive_ground_truth() can give for this template",
+     "items": {"enum": ["formulary_exclusion", "step_therapy_not_met", "step_therapy_documentation_insufficient", "quantity_limit_exceeded", "insufficient_clinical_info", "missing_documentation"]}
+    },
+    "diagnosis_codes": {"type": "array", "items": {"type": "string"}},
+    "step_prior_drugs": {"type": "array", "items": {"type": "string"}},
+    "quantity_limit_per_30d": {"type": ["number", "null"]},
+    "documentation_items": {"type": "integer", "minimum": 0, "description": "how many documents the template requires; their text is not copied"},
+    "not_in_gold_rules": {"type": "array", "items": {"type": "string"}, "description": "criteria the template states that derive_ground_truth() does not read"},
+    "source": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": ["url", "accepted_run", "snapshot_date"],
+     "properties": {"url": {"type": "string"}, "accepted_run": {"$ref": "#/$defs/nullable_string"}, "snapshot_date": {"$ref": "#/$defs/nullable_string"}}
+    }
+   }
+  },
+  "policy_not_built_item": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["id", "name", "why"],
+   "properties": {
+    "id": {"enum": ["plan_level", "policy_friction"]},
+    "name": {"type": "string"},
+    "why": {"type": "string"}
+   }
+  },
+  "policy_not_on_file": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["key", "why"],
+   "properties": {"key": {"type": "string"}, "why": {"type": "string"}}
+  },
   "section_state": {"enum": ["measured", "not_run", "not_built", "defined"]},
   "decision": {
    "type": "object",

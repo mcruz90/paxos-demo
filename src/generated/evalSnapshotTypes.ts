@@ -1,6 +1,86 @@
 // AUTO-GENERATED from src/data/eval_snapshot.schema.json — DO NOT EDIT.
 // Run: npm run eval:types
 
+export interface StageCost {
+  family: string
+  stage: string
+  target: string
+  run_id: string
+  created: NullableString
+  ms: {
+    total: number | null
+    p50: number | null
+    p95: number | null
+    max: number | null
+  }
+  calls: number | null
+  untimed: number | null
+  model_id: NullableString
+  input_tokens: number | null
+  output_tokens: number | null
+  cost_usd: number | null
+  pricing: 'no_model' | 'local' | 'priced' | 'unknown'
+  price_source: NullableString
+  source: 'cases' | 'summary' | 'trace'
+  machine: {
+    cpu: NullableString
+    gpu: NullableString
+    inference: NullableString
+  } | null
+}
+
+export type PolicyCounts = {
+    source_on_file: number
+    not_on_file: number
+    payers: number
+    pathways: number
+    drugs: number
+    drugs_with_rxcui: number
+    drug_template_pairs: number
+    by_payer: Record<string, unknown>
+    by_rule: {
+      formulary_exclusion?: number
+      step_therapy_not_met?: number
+      step_therapy_documentation_insufficient?: number
+      quantity_limit_exceeded?: number
+      insufficient_clinical_info?: number
+      missing_documentation?: number
+    }
+  } | null
+
+export interface PolicyTemplate {
+  key: string
+  payer: string
+  pathway: string
+  tier: NullableString
+  drugs: {
+    name: string
+    rxcui: NullableString
+  }[]
+  rules: ('formulary_exclusion' | 'step_therapy_not_met' | 'step_therapy_documentation_insufficient' | 'quantity_limit_exceeded' | 'insufficient_clinical_info' | 'missing_documentation')[]
+  diagnosis_codes: string[]
+  step_prior_drugs: string[]
+  quantity_limit_per_30d: number | null
+  documentation_items: number
+  not_in_gold_rules: string[]
+  source: {
+    url: string
+    accepted_run: NullableString
+    snapshot_date: NullableString
+  }
+}
+
+export interface PolicyNotBuiltItem {
+  id: 'plan_level' | 'policy_friction'
+  name: string
+  why: string
+}
+
+export interface PolicyNotOnFile {
+  key: string
+  why: string
+}
+
 export type SectionState = 'measured' | 'not_run' | 'not_built' | 'defined'
 
 export interface Decision {
@@ -143,7 +223,7 @@ export interface NotApplicable {
 }
 
 export interface EvalSnapshot {
-  schema_version: '2'
+  schema_version: '4'
   as_of_commit: string
   generated_at: string
   basis: string
@@ -190,6 +270,27 @@ export interface EvalSnapshot {
     state: SectionState
     decision: Decision
     families: CaseSet[]
+  }
+  runtime: {
+    state: SectionState
+    decision: Decision
+    stages: StageCost[]
+  }
+  policy_coverage: {
+    state: 'defined' | 'not_built'
+    decision: Decision
+    source_snapshot: {
+      accepted_run: NullableString
+      snapshot_date: NullableString
+    }
+    age_limits_days: {
+      may_be_out_of_date: number
+      out_of_date: number
+    }
+    counts: PolicyCounts
+    templates: PolicyTemplate[]
+    not_on_file: PolicyNotOnFile[]
+    not_built: PolicyNotBuiltItem[]
   }
   not_built: {
     state: SectionState

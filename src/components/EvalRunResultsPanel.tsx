@@ -11,7 +11,9 @@ import { ClearauthEvalStagesCard } from './evals/ClearauthEvalStagesCard'
 import { E2eChainCard } from './evals/E2eChainCard'
 import { NotBuiltSnapshotCard } from './evals/NotBuiltSnapshotCard'
 import { PairedPromptsAndClocksCard } from './evals/PairedPromptsAndClocksCard'
+import { PolicyCoverageSnapshotCard } from './evals/PolicyCoverageSnapshotCard'
 import { RedTeamSnapshotCard } from './evals/RedTeamSnapshotCard'
+import { RuntimeSnapshotCard } from './evals/RuntimeSnapshotCard'
 
 function HarnessSnapshotBlock({ snapshot }: { snapshot: EvalSnapshot | null }) {
   const sourceNote = formatSnapshotSourceNote(snapshot)
@@ -20,7 +22,7 @@ function HarnessSnapshotBlock({ snapshot }: { snapshot: EvalSnapshot | null }) {
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2">
           <Layers className="w-4 h-4 text-emerald-400" />
-          <h2 className="text-sm font-semibold text-white">Harness Snapshot · Example from clearauth-eval PR #219</h2>
+          <h2 className="text-sm font-semibold text-white">Harness Snapshot · Example from clearauth-eval</h2>
         </div>
         {snapshot ? (
           <span
@@ -52,6 +54,8 @@ export function EvalRunResultsPanel({
   return (
     <div className="space-y-6">
       <HarnessSnapshotBlock snapshot={snapshot} />
+      <PolicyCoverageSnapshotCard snapshot={snapshot} />
+      <RuntimeSnapshotCard snapshot={snapshot} />
       <RedTeamSnapshotCard snapshot={snapshot} />
       <NotBuiltSnapshotCard
         snapshot={snapshot}

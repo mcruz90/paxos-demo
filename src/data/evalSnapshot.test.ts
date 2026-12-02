@@ -22,7 +22,7 @@ import { validateAgainstSchema } from './evalSnapshotSchemaValidator'
 const toPascal = (s: string) => s.split(/[^a-zA-Z0-9]+/).filter(Boolean).map(p => p[0].toUpperCase() + p.slice(1)).join('')
 const cloneExample = () => structuredClone(rawExampleSnapshot) as Record<string, any>
 
-describe('eval_snapshot schema v2 contract & generated TS types', () => {
+describe('eval_snapshot schema v4 contract & generated TS types', () => {
   it('keeps evalSnapshotTypes.ts synced with every $def and top-level required property', () => {
     expect(generatedSource).toContain('export interface EvalSnapshot')
     for (const defName of Object.keys(evalSnapshotSchema.$defs)) {
@@ -33,26 +33,30 @@ describe('eval_snapshot schema v2 contract & generated TS types', () => {
     }
   })
 
-  it('accepts schema version 2 example and parses to EvalSnapshot', () => {
+  it('accepts schema version 4 example and parses to EvalSnapshot', () => {
     expect(validateAgainstSchema(rawExampleSnapshot, evalSnapshotSchema)).toEqual([])
     const parsed = parseEvalSnapshot(rawExampleSnapshot)
     expect(parsed.ok).toBe(true)
     if (!parsed.ok) return
     const snap: EvalSnapshot = parsed.snapshot
-    expect(snap.schema_version).toBe('2')
+    expect(snap.schema_version).toBe('4')
   })
 
-  it('rejects schema version 1 and drift (missing v2 keys, extra prop, bad enum, bad types)', () => {
-    const wrongVersion = { ...cloneExample(), schema_version: '1' }
-    expect(validateAgainstSchema(wrongVersion, evalSnapshotSchema).length).toBeGreaterThan(0)
+  it('rejects older schema versions (1, 2, 3) and drift (missing keys, extra prop, bad enum, bad types)', () => {
+    for (const oldVer of ['1', '2', '3']) {
+      const wrongVersion = { ...cloneExample(), schema_version: oldVer }
+      expect(validateAgainstSchema(wrongVersion, evalSnapshotSchema).length).toBeGreaterThan(0)
+    }
 
     const pureV1Shape: Record<string, any> = { ...cloneExample(), schema_version: '1' }
     delete pureV1Shape.redteam
     delete pureV1Shape.case_sets
     delete pureV1Shape.not_built
+    delete pureV1Shape.runtime
+    delete pureV1Shape.policy_coverage
     expect(validateAgainstSchema(pureV1Shape, evalSnapshotSchema).length).toBeGreaterThan(0)
 
-    for (const key of ['clocks', 'redteam', 'case_sets', 'not_built'] as const) {
+    for (const key of ['clocks', 'redteam', 'case_sets', 'runtime', 'policy_coverage', 'not_built'] as const) {
       const missing = cloneExample()
       delete missing[key]
       expect(validateAgainstSchema(missing, evalSnapshotSchema).length).toBeGreaterThan(0)
@@ -86,36 +90,56 @@ describe('eval_snapshot schema v2 contract & generated TS types', () => {
     expect(validateAgainstSchema(badJudgeStatus, evalSnapshotSchema).length).toBeGreaterThan(0)
   })
 
-  it('rejects unsupported JSON Schema keywords instead of silently ignoring them (N8)', () => {
-    const withMinimum = { type: 'number', minimum: 0 }
-    const directErrors = validateAgainstSchema(5, withMinimum as any)
-    expect(directErrors.some(e => e.includes('minimum'))).toBe(true)
+  it('enforces v4 minimum, if/then/else, and typed additionalProperties constraints', () => {
+    const lowLimit = cloneExample()
+    lowLimit.policy_coverage.age_limits_days.may_be_out_of_date = 0
+    expect(validateAgainstSchema(lowLimit, evalSnapshotSchema).length).toBeGreaterThan(0)
 
+    const zeroPayerCount = cloneExample()
+    zeroPayerCount.policy_coverage.counts.by_payer.Cigna = 0
+    expect(validateAgainstSchema(zeroPayerCount, evalSnapshotSchema).length).toBeGreaterThan(0)
+
+    const definedWithNullCounts = cloneExample()
+    definedWithNullCounts.policy_coverage.counts = null
+    expect(validateAgainstSchema(definedWithNullCounts, evalSnapshotSchema).length).toBeGreaterThan(0)
+
+    const notBuiltWithNullCounts = cloneExample()
+    notBuiltWithNullCounts.policy_coverage.state = 'not_built'
+    notBuiltWithNullCounts.policy_coverage.counts = null
+    expect(validateAgainstSchema(notBuiltWithNullCounts, evalSnapshotSchema)).toEqual([])
+
+    const pricedWithoutCost = cloneExample()
+    pricedWithoutCost.runtime.stages[0].pricing = 'priced'
+    pricedWithoutCost.runtime.stages[0].cost_usd = null
+    expect(validateAgainstSchema(pricedWithoutCost, evalSnapshotSchema).length).toBeGreaterThan(0)
+  })
+
+  it('rejects unsupported JSON Schema keywords instead of silently ignoring them (N8)', () => {
     const schemaWithPattern = structuredClone(evalSnapshotSchema) as Record<string, any>
     schemaWithPattern.$defs.comparison.properties.decision.pattern = '^[a-z_]+$'
     const nestedErrors = validateAgainstSchema(rawExampleSnapshot, schemaWithPattern)
     expect(nestedErrors.some(e => e.includes('pattern'))).toBe(true)
 
-    const schemaWithBadAddl = { type: 'object', additionalProperties: { type: 'string' } }
+    const schemaWithBadAddl = { type: 'object', additionalProperties: 'invalid' }
     const addlErrors = validateAgainstSchema({}, schemaWithBadAddl as any)
     expect(addlErrors.some(e => e.includes('additionalProperties'))).toBe(true)
   })
 })
 
-describe('real eval_snapshot.example.json v2 invariants (clearauth-eval decision 0049)', () => {
-  it('captures readiness, e2e, appeal_rubric, paired_prompts, clocks, redteam, case_sets, and not_built', () => {
+describe('real eval_snapshot.example.json v4 invariants (decisions 0049, 0050, 0053)', () => {
+  it('captures readiness, e2e, appeal_rubric, paired_prompts, clocks, redteam, case_sets, runtime, policy_coverage, and not_built', () => {
     const parsed = parseEvalSnapshot(rawExampleSnapshot)
     expect(parsed.ok).toBe(true)
     if (!parsed.ok) return
     const { snapshot: s } = parsed
 
-    expect(s.schema_version).toBe('2')
-    expect(formatShortCommit(s.as_of_commit)).toBe('c2045304')
+    expect(s.schema_version).toBe('4')
+    expect(formatShortCommit(s.as_of_commit)).toBe('d80c9a65')
     expect(formatSnapshotSourceNote(s)).toBe(
-      `Example snapshot (clearauth-eval PR #219). Contract: clearauth-eval decision 0049 · ${s.not_built.decision.status}.`,
+      `Example snapshot (clearauth-eval). Contract: clearauth-eval decision 0049 · ${s.not_built.decision.status}.`,
     )
     expect(formatSnapshotSourceNote(null)).toBe(
-      `Example snapshot (clearauth-eval PR #219). Contract: ${NOT_IN_SNAPSHOT}.`,
+      `Example snapshot (clearauth-eval). Contract: ${NOT_IN_SNAPSHOT}.`,
     )
 
     expect(s.readiness.state).toBe('measured')
@@ -152,6 +176,19 @@ describe('real eval_snapshot.example.json v2 invariants (clearauth-eval decision
       ['charts', 300],
       ['doc_type', 990],
     ])
+
+    expect(s.runtime.state).toBe('measured')
+    expect(s.runtime.decision.number).toBe('0050')
+    expect(s.runtime.stages.length).toBeGreaterThan(0)
+
+    expect(s.policy_coverage.state).toBe('defined')
+    expect(s.policy_coverage.decision.number).toBe('0053')
+    expect(s.policy_coverage.age_limits_days.out_of_date).toBeGreaterThan(
+      s.policy_coverage.age_limits_days.may_be_out_of_date,
+    )
+    expect(s.policy_coverage.counts).not.toBeNull()
+    expect(s.policy_coverage.templates).toHaveLength(s.policy_coverage.counts!.source_on_file)
+    expect(s.policy_coverage.not_on_file).toHaveLength(s.policy_coverage.counts!.not_on_file)
 
     expect(s.not_built.state).toBe('not_built')
     expect(s.not_built.decision.number).toBe('0049')
