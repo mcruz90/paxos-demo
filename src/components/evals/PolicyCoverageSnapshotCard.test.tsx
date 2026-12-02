@@ -119,6 +119,17 @@ describe('PolicyCoverageSnapshotCard (decision 0053 snapshot age & coverage)', (
     expect(text).not.toContain('Source document on file')
   })
 
+  it('warns and hides current counts when snapshot_date is in the future relative to asOfDate', () => {
+    const snap = makeSnapshotWithPolicyCoverage()
+    const text = visibleText(
+      renderToStaticMarkup(<PolicyCoverageSnapshotCard snapshot={snap} asOfDate="2026-09-30" />),
+    )
+    expect(text).toMatch(/future/i)
+    expect(text).not.toContain('Templates on file: 2')
+    expect(text).not.toContain('Drug-template pairs: 3')
+    expect(text).not.toContain('0 days old')
+  })
+
   it('lists not_on_file templates with reason without counting them in source_on_file', () => {
     const snap = makeSnapshotWithPolicyCoverage()
     const text = visibleText(

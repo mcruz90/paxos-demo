@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   evaluatePolicyCoverageAge,
   formatPolicyCoverageSourceLine,
@@ -112,6 +112,36 @@ describe('policyCoverageAge (clearauth-eval decision 0053)', () => {
       ageDays: null,
       banner: null,
       showCountsAsCurrent: false,
+    })
+  })
+
+  it('does not treat a future snapshot_date as fresh or 0 days old and hides counts as current', () => {
+    const res = evaluatePolicyCoverageAge(BASE_COVERAGE, '2026-09-30')
+    expect(res.status).not.toBe('fresh')
+    expect(res.status).toBe('future_date')
+    expect(res.ageDays).toBe(-1)
+    expect(res.showCountsAsCurrent).toBe(false)
+    expect(res.banner).toMatch(/future/i)
+  })
+
+  it('uses local calendar day for Date objects so Toronto evenings after 19:00 do not jump ahead a day', () => {
+    const lateEvening = new Date(2026, 10, 15, 21, 0, 0)
+    expect(evaluatePolicyCoverageAge(BASE_COVERAGE, lateEvening)).toEqual({
+      status: 'fresh',
+      ageDays: 45,
+      banner: null,
+      showCountsAsCurrent: true,
+    })
+
+    const torontoEveningUtcNextDay = new Date('2026-11-16T01:00:00Z')
+    vi.spyOn(torontoEveningUtcNextDay, 'getFullYear').mockReturnValue(2026)
+    vi.spyOn(torontoEveningUtcNextDay, 'getMonth').mockReturnValue(10)
+    vi.spyOn(torontoEveningUtcNextDay, 'getDate').mockReturnValue(15)
+    expect(evaluatePolicyCoverageAge(BASE_COVERAGE, torontoEveningUtcNextDay)).toEqual({
+      status: 'fresh',
+      ageDays: 45,
+      banner: null,
+      showCountsAsCurrent: true,
     })
   })
 
