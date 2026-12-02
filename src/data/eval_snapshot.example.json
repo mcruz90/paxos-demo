@@ -1,7 +1,7 @@
 {
- "schema_version": "2",
- "as_of_commit": "c20453049fb43082f04ea960103d2a0fc4f246ad",
- "generated_at": "2026-11-19T18:53:02+00:00",
+ "schema_version": "4",
+ "as_of_commit": "07c6c5debbad0aa0f3cf67f5038f3c869e1bfb5a",
+ "generated_at": "2026-12-02T17:52:44+00:00",
  "basis": "Synthetic letters, charts and cases written by one author, scored by this repository. The numbers show where each stage stands against its target, not how well it reads real documents.",
  "readiness": {
   "state": "measured",
@@ -138,8 +138,8 @@
     "right": null,
     "candidate": "the rules checker",
     "in_clearauth": false,
-    "lead": "0 serious errors in 300 charts; right on 1,650 of 1,650 criteria.",
-    "checked": "2026-11-17T17:42:51+00:00",
+    "lead": "0 serious errors in 300 charts; right on 1,628 of 1,628 criteria.",
+    "checked": "2026-11-30T23:33:42+00:00",
     "basis": "Synthetic charts; one author wrote charts and checker"
    },
    {
@@ -762,8 +762,8 @@
    },
    {
     "family": "charts",
-    "run_id": "charts-20261117T174251Z",
-    "created": "2026-11-17T17:42:51+00:00",
+    "run_id": "charts-20261130T233342Z",
+    "created": "2026-11-30T23:33:42+00:00",
     "cases": 300,
     "by_kind": {
      "all": 300
@@ -782,6 +782,5424 @@
    }
   ]
  },
+ "runtime": {
+  "state": "measured",
+  "decision": {
+   "number": "0050",
+   "status": "Accepted (May, 2026-11-19, with the hardware and inference record and the review fixes below)"
+  },
+  "stages": [
+   {
+    "family": "intake",
+    "stage": "intake",
+    "target": "clearauth",
+    "run_id": "intake-clearauth-b635170-20261021T005141Z",
+    "created": "2026-10-21T00:51:41+00:00",
+    "ms": {
+     "total": 978.187,
+     "p50": 0.518,
+     "p95": 1.12,
+     "max": 7.398
+    },
+    "calls": 1661,
+    "untimed": 0,
+    "model_id": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_usd": null,
+    "pricing": "no_model",
+    "price_source": null,
+    "source": "cases",
+    "machine": null
+   },
+   {
+    "family": "intake",
+    "stage": "intake",
+    "target": "port",
+    "run_id": "intake-port-b635170-20261031T134554Z",
+    "created": "2026-10-31T13:45:54+00:00",
+    "ms": {
+     "total": 929.059,
+     "p50": 0.391,
+     "p95": 0.886,
+     "max": 7.652
+    },
+    "calls": 2066,
+    "untimed": 0,
+    "model_id": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_usd": null,
+    "pricing": "no_model",
+    "price_source": null,
+    "source": "cases",
+    "machine": null
+   },
+   {
+    "family": "intake",
+    "stage": "intake",
+    "target": "port-full",
+    "run_id": "intake-port-full-b635170-20261021T005151Z",
+    "created": "2026-10-21T00:51:51+00:00",
+    "ms": {
+     "total": 4753.482,
+     "p50": 2.431,
+     "p95": 6.396,
+     "max": 18.756
+    },
+    "calls": 1661,
+    "untimed": 0,
+    "model_id": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_usd": null,
+    "pricing": "no_model",
+    "price_source": null,
+    "source": "cases",
+    "machine": null
+   },
+   {
+    "family": "deid",
+    "stage": "deid",
+    "target": "combined",
+    "run_id": "deid-20261116T073855Z",
+    "created": "2026-11-16T07:38:55+00:00",
+    "ms": {
+     "total": 2103931.29,
+     "p50": 2720.053,
+     "p95": 5156.89,
+     "max": 6562.96
+    },
+    "calls": 720,
+    "untimed": 0,
+    "model_id": "OpenMed/privacy-filter-nemotron-v2@a04eea90487c9fedccc6eb6ec3ad98daf480e13a",
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_usd": null,
+    "pricing": "local",
+    "price_source": null,
+    "source": "cases",
+    "machine": null
+   },
+   {
+    "family": "deid",
+    "stage": "deid",
+    "target": "combined-gliner",
+    "run_id": "deid-20261116T073855Z",
+    "created": "2026-11-16T07:38:55+00:00",
+    "ms": {
+     "total": 2519250.435,
+     "p50": 3263.878,
+     "p95": 6040.331,
+     "max": 7830.815
+    },
+    "calls": 720,
+    "untimed": 0,
+    "model_id": "OpenMed/privacy-filter-nemotron-v2@a04eea90487c9fedccc6eb6ec3ad98daf480e13a, fastino/gliner2-privacy-filter-PII-multi@1cb4166094dc58fa8d836429f060d6c95f62b495",
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_usd": null,
+    "pricing": "local",
+    "price_source": null,
+    "source": "cases",
+    "machine": null
+   },
+   {
+    "family": "deid",
+    "stage": "deid",
+    "target": "combined-gliner-shield",
+    "run_id": "deid-20261116T073855Z",
+    "created": "2026-11-16T07:38:55+00:00",
+    "ms": {
+     "total": 2519197.485,
+     "p50": 3262.896,
+     "p95": 6040.343,
+     "max": 7830.553
+    },
+    "calls": 720,
+    "untimed": 0,
+    "model_id": "OpenMed/privacy-filter-nemotron-v2@a04eea90487c9fedccc6eb6ec3ad98daf480e13a, fastino/gliner2-privacy-filter-PII-multi@1cb4166094dc58fa8d836429f060d6c95f62b495",
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_usd": null,
+    "pricing": "local",
+    "price_source": null,
+    "source": "cases",
+    "machine": null
+   },
+   {
+    "family": "deid",
+    "stage": "deid",
+    "target": "combined-known",
+    "run_id": "deid-20261116T073855Z",
+    "created": "2026-11-16T07:38:55+00:00",
+    "ms": {
+     "total": 2106045.345,
+     "p50": 2722.382,
+     "p95": 5160.193,
+     "max": 6565.273
+    },
+    "calls": 720,
+    "untimed": 0,
+    "model_id": "OpenMed/privacy-filter-nemotron-v2@a04eea90487c9fedccc6eb6ec3ad98daf480e13a",
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_usd": null,
+    "pricing": "local",
+    "price_source": null,
+    "source": "cases",
+    "machine": null
+   },
+   {
+    "family": "deid",
+    "stage": "deid",
+    "target": "combined-known-facts",
+    "run_id": "deid-20261116T073855Z",
+    "created": "2026-11-16T07:38:55+00:00",
+    "ms": {
+     "total": 2106435.268,
+     "p50": 2723.112,
+     "p95": 5161.004,
+     "max": 6565.796
+    },
+    "calls": 720,
+    "untimed": 0,
+    "model_id": "OpenMed/privacy-filter-nemotron-v2@a04eea90487c9fedccc6eb6ec3ad98daf480e13a",
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_usd": null,
+    "pricing": "local",
+    "price_source": null,
+    "source": "cases",
+    "machine": null
+   },
+   {
+    "family": "deid",
+    "stage": "deid",
+    "target": "combined-known-gliner",
+    "run_id": "deid-20261116T073855Z",
+    "created": "2026-11-16T07:38:55+00:00",
+    "ms": {
+     "total": 2521782.98,
+     "p50": 3266.483,
+     "p95": 6047.077,
+     "max": 7838.991
+    },
+    "calls": 720,
+    "untimed": 0,
+    "model_id": "OpenMed/privacy-filter-nemotron-v2@a04eea90487c9fedccc6eb6ec3ad98daf480e13a, fastino/gliner2-privacy-filter-PII-multi@1cb4166094dc58fa8d836429f060d6c95f62b495",
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_usd": null,
+    "pricing": "local",
+    "price_source": null,
+    "source": "cases",
+    "machine": null
+   },
+   {
+    "family": "deid",
+    "stage": "deid",
+    "target": "combined-known-onestring",
+    "run_id": "deid-20261116T073855Z",
+    "created": "2026-11-16T07:38:55+00:00",
+    "ms": {
+     "total": 2105965.046,
+     "p50": 2722.405,
+     "p95": 5162.445,
+     "max": 6565.531
+    },
+    "calls": 720,
+    "untimed": 0,
+    "model_id": "OpenMed/privacy-filter-nemotron-v2@a04eea90487c9fedccc6eb6ec3ad98daf480e13a",
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_usd": null,
+    "pricing": "local",
+    "price_source": null,
+    "source": "cases",
+    "machine": null
+   },
+   {
+    "family": "deid",
+    "stage": "deid",
+    "target": "gliner-pii",
+    "run_id": "deid-20261116T073855Z",
+    "created": "2026-11-16T07:38:55+00:00",
+    "ms": {
+     "total": 415066.5,
+     "p50": 545.1,
+     "p95": 804.6,
+     "max": 1540.7
+    },
+    "calls": 720,
+    "untimed": 0,
+    "model_id": "fastino/gliner2-privacy-filter-PII-multi@1cb4166094dc58fa8d836429f060d6c95f62b495",
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_usd": null,
+    "pricing": "local",
+    "price_source": null,
+    "source": "cases",
+    "machine": null
+   },
+   {
+    "family": "deid",
+    "stage": "deid",
+    "target": "openmed-nemotron-v2",
+    "run_id": "deid-20261116T073855Z",
+    "created": "2026-11-16T07:38:55+00:00",
+    "ms": {
+     "total": 2102792.7,
+     "p50": 2718.2,
+     "p95": 5154.700000000001,
+     "max": 6556.200000000001
+    },
+    "calls": 720,
+    "untimed": 0,
+    "model_id": "OpenMed/privacy-filter-nemotron-v2@a04eea90487c9fedccc6eb6ec3ad98daf480e13a",
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_usd": null,
+    "pricing": "local",
+    "price_source": null,
+    "source": "cases",
+    "machine": null
+   },
+   {
+    "family": "deid",
+    "stage": "deid",
+    "target": "regex",
+    "run_id": "deid-20261116T073855Z",
+    "created": "2026-11-16T07:38:55+00:00",
+    "ms": {
+     "total": 248.575,
+     "p50": 0.316,
+     "p95": 0.557,
+     "max": 2.257
+    },
+    "calls": 720,
+    "untimed": 0,
+    "model_id": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_usd": null,
+    "pricing": "no_model",
+    "price_source": null,
+    "source": "cases",
+    "machine": null
+   },
+   {
+    "family": "deid",
+    "stage": "deid",
+    "target": "regex-no-normalise",
+    "run_id": "deid-20261116T073855Z",
+    "created": "2026-11-16T07:38:55+00:00",
+    "ms": {
+     "total": 129.302,
+     "p50": 0.17,
+     "p95": 0.301,
+     "max": 0.986
+    },
+    "calls": 720,
+    "untimed": 0,
+    "model_id": null,
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_usd": null,
+    "pricing": "no_model",
+    "price_source": null,
+    "source": "cases",
+    "machine": null
+   },
+   {
+    "family": "deid",
+    "stage": "deid",
+    "target": "screened-gliner-shield",
+    "run_id": "deid-20261116T073855Z",
+    "created": "2026-11-16T07:38:55+00:00",
+    "ms": {
+     "total": 2519826.826,
+     "p50": 3263.96,
+     "p95": 6040.238,
+     "max": 7832.668
+    },
+    "calls": 720,
+    "untimed": 0,
+    "model_id": "OpenMed/privacy-filter-nemotron-v2@a04eea90487c9fedccc6eb6ec3ad98daf480e13a, fastino/gliner2-privacy-filter-PII-multi@1cb4166094dc58fa8d836429f060d6c95f62b495",
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_usd": null,
+    "pricing": "local",
+    "price_source": null,
+    "source": "cases",
+    "machine": null
+   },
+   {
+    "family": "deid",
+    "stage": "deid",
+    "target": "screened-known-gliner",
+    "run_id": "deid-20261116T073855Z",
+    "created": "2026-11-16T07:38:55+00:00",
+    "ms": {
+     "total": 2522421.374,
+     "p50": 3267.702,
+     "p95": 6044.086,
+     "max": 7841.849
+    },
+    "calls": 720,
+    "untimed": 0,
+    "model_id": "OpenMed/privacy-filter-nemotron-v2@a04eea90487c9fedccc6eb6ec3ad98daf480e13a, fastino/gliner2-privacy-filter-PII-multi@1cb4166094dc58fa8d836429f060d6c95f62b495",
+    "input_tokens": null,
+    "output_tokens": null,
+    "cost_usd": null,
+    "pricing": "local",
+    "price_source": null,
+    "source": "cases",
+    "machine": null
+   },
+   {
+    "family": "llm_fallback",
+    "stage": "llm_fallback",
+    "target": "ollama:qwen3.5:0.8b",
+    "run_id": "llm-fallback-20261014T144013Z",
+    "created": null,
+    "ms": {
+     "total": 3608786.8,
+     "p50": 9716.6,
+     "p95": 18139.2,
+     "max": 27198.1
+    },
+    "calls": 342,
+    "untimed": 0,
+    "model_id": "ollama:qwen3.5:0.8b",
+    "input_tokens": 120870,
+    "output_tokens": 6602,
+    "cost_usd": null,
+    "pricing": "local",
+    "price_source": null,
+    "source": "cases",
+    "machine": null
+   },
+   {
+    "family": "llm_fallback",
+    "stage": "llm_fallback",
+    "target": "ollama:qwen3.5:2b-q4_K_M",
+    "run_id": "llm-fallback-20261014T155211Z",
+    "created": null,
+    "ms": {
+     "total": 7267264.8,
+     "p50": 20648.3,
+     "p95": 34603.1,
+     "max": 49084.9
+    },
+    "calls": 339,
+    "untimed": 3,
+    "model_id": "ollama:qwen3.5:2b-q4_K_M",
+    "input_tokens": 119864,
+    "output_tokens": 7295,
+    "cost_usd": null,
+    "pricing": "local",
+    "price_source": null,
+    "source": "cases",
+    "machine": null
+   }
+  ]
+ },
+ "policy_coverage": {
+  "state": "defined",
+  "decision": {
+   "number": "0053",
+   "status": "Accepted (May, 2026-11-30)"
+  },
+  "source_snapshot": {
+   "accepted_run": "source-watch-20261001T141437Z",
+   "snapshot_date": "2026-10-01"
+  },
+  "age_limits_days": {
+   "may_be_out_of_date": 45,
+   "out_of_date": 90
+  },
+  "counts": {
+   "source_on_file": 97,
+   "not_on_file": 0,
+   "payers": 4,
+   "pathways": 75,
+   "drugs": 376,
+   "drugs_with_rxcui": 287,
+   "drug_template_pairs": 467,
+   "by_payer": {
+    "Aetna": 21,
+    "Cigna": 48,
+    "Humana": 11,
+    "UnitedHealthcare": 17
+   },
+   "by_rule": {
+    "formulary_exclusion": 97,
+    "insufficient_clinical_info": 94,
+    "missing_documentation": 80,
+    "quantity_limit_exceeded": 5,
+    "step_therapy_documentation_insufficient": 54,
+    "step_therapy_not_met": 54
+   }
+  },
+  "templates": [
+   {
+    "key": "UnitedHealthcare | type_2_diabetes | mounjaro, ozempic, rybelsus, trulicity",
+    "payer": "UnitedHealthcare",
+    "pathway": "type_2_diabetes",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "mounjaro",
+      "rxcui": "2601734"
+     },
+     {
+      "name": "ozempic",
+      "rxcui": "1991307"
+     },
+     {
+      "name": "rybelsus",
+      "rxcui": "2200645"
+     },
+     {
+      "name": "trulicity",
+      "rxcui": "1551296"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "E11"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 1,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/a-g/PA-Notification-Diabetes-Agents-GLP1-Receptor-Agonists.pdf",
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
+    }
+   },
+   {
+    "key": "UnitedHealthcare | weight_management | wegovy, wegovy hd, zepbound, saxenda, qsymia, contrave, orlistat, xenical, phentermine, benzphetamine, diethylpropion, phendimetrazine, foundayo",
+    "payer": "UnitedHealthcare",
+    "pathway": "weight_management",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "wegovy",
+      "rxcui": "2553502"
+     },
+     {
+      "name": "wegovy hd",
+      "rxcui": null
+     },
+     {
+      "name": "zepbound",
+      "rxcui": "2669702"
+     },
+     {
+      "name": "saxenda",
+      "rxcui": "1598264"
+     },
+     {
+      "name": "qsymia",
+      "rxcui": "1372703"
+     },
+     {
+      "name": "contrave",
+      "rxcui": "1551469"
+     },
+     {
+      "name": "orlistat",
+      "rxcui": null
+     },
+     {
+      "name": "xenical",
+      "rxcui": "226918"
+     },
+     {
+      "name": "phentermine",
+      "rxcui": null
+     },
+     {
+      "name": "benzphetamine",
+      "rxcui": "1422"
+     },
+     {
+      "name": "diethylpropion",
+      "rxcui": "3389"
+     },
+     {
+      "name": "phendimetrazine",
+      "rxcui": null
+     },
+     {
+      "name": "foundayo",
+      "rxcui": "2739845"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "E66.01",
+     "E66.09",
+     "E66.9"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 5,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/r-z/PA-Notification-Weight-Loss.pdf",
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
+    }
+   },
+   {
+    "key": "UnitedHealthcare | hyperlipidemia_ascvd | praluent",
+    "payer": "UnitedHealthcare",
+    "pathway": "hyperlipidemia_ascvd",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "praluent",
+      "rxcui": "1659157"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "I25.10"
+    ],
+    "step_prior_drugs": [
+     "repatha"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 5,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/h-p/PA-Med-Nec-Praluent.pdf",
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
+    }
+   },
+   {
+    "key": "UnitedHealthcare | hyperlipidemia_hefh | praluent",
+    "payer": "UnitedHealthcare",
+    "pathway": "hyperlipidemia_hefh",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "praluent",
+      "rxcui": "1659157"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "E78.01",
+     "E78.00"
+    ],
+    "step_prior_drugs": [
+     "repatha"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 5,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/h-p/PA-Med-Nec-Praluent.pdf",
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
+    }
+   },
+   {
+    "key": "UnitedHealthcare | rheumatoid_arthritis | adalimumab-adaz, amjevita",
+    "payer": "UnitedHealthcare",
+    "pathway": "rheumatoid_arthritis",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "adalimumab-adaz",
+      "rxcui": "2641642"
+     },
+     {
+      "name": "amjevita",
+      "rxcui": "2627713"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "M05",
+     "M06"
+    ],
+    "step_prior_drugs": [
+     "methotrexate",
+     "leflunomide",
+     "sulfasalazine",
+     "hydroxychloroquine"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 5,
+    "not_in_gold_rules": [
+     "specialist_requirements"
+    ],
+    "source": {
+     "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/a-g/PA-Med-Nec-Adalimumab.pdf",
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
+    }
+   },
+   {
+    "key": "UnitedHealthcare | dysphagia_inability_to_swallow_solids | prevacid solutab, arbli, atmeksi, atorvaliq, brynovin, carospir, chlorpromazine oral solution, desmoda, ezallor sprinkle, flolipid, simvastatin oral suspension, inzirqo, jylamvo, khindivi, lopressor oral solution, meloxicam suspension, norliqva, ozobax ds, pradaxa oral pellets, prograf granules, qbrelis, raldesy, renvela powder, sotylize, syndros, tezruly, tiglutik, xatmep, xromi, zonisade, esomeprazole granules",
+    "payer": "UnitedHealthcare",
+    "pathway": "dysphagia_inability_to_swallow_solids",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "prevacid solutab",
+      "rxcui": "844359"
+     },
+     {
+      "name": "arbli",
+      "rxcui": "2709040"
+     },
+     {
+      "name": "atmeksi",
+      "rxcui": "2729336"
+     },
+     {
+      "name": "atorvaliq",
+      "rxcui": "2631862"
+     },
+     {
+      "name": "brynovin",
+      "rxcui": "2716486"
+     },
+     {
+      "name": "carospir",
+      "rxcui": "1943340"
+     },
+     {
+      "name": "chlorpromazine oral solution",
+      "rxcui": "371460"
+     },
+     {
+      "name": "desmoda",
+      "rxcui": "2738084"
+     },
+     {
+      "name": "ezallor sprinkle",
+      "rxcui": null
+     },
+     {
+      "name": "flolipid",
+      "rxcui": "1944257"
+     },
+     {
+      "name": "simvastatin oral suspension",
+      "rxcui": "1790678"
+     },
+     {
+      "name": "inzirqo",
+      "rxcui": "2704013"
+     },
+     {
+      "name": "jylamvo",
+      "rxcui": "2671457"
+     },
+     {
+      "name": "khindivi",
+      "rxcui": "2716551"
+     },
+     {
+      "name": "lopressor oral solution",
+      "rxcui": null
+     },
+     {
+      "name": "meloxicam suspension",
+      "rxcui": "597405"
+     },
+     {
+      "name": "norliqva",
+      "rxcui": "2599174"
+     },
+     {
+      "name": "ozobax ds",
+      "rxcui": null
+     },
+     {
+      "name": "pradaxa oral pellets",
+      "rxcui": null
+     },
+     {
+      "name": "prograf granules",
+      "rxcui": null
+     },
+     {
+      "name": "qbrelis",
+      "rxcui": "1806885"
+     },
+     {
+      "name": "raldesy",
+      "rxcui": "2699612"
+     },
+     {
+      "name": "renvela powder",
+      "rxcui": null
+     },
+     {
+      "name": "sotylize",
+      "rxcui": "1593726"
+     },
+     {
+      "name": "syndros",
+      "rxcui": "1928949"
+     },
+     {
+      "name": "tezruly",
+      "rxcui": "2689134"
+     },
+     {
+      "name": "tiglutik",
+      "rxcui": "2059261"
+     },
+     {
+      "name": "xatmep",
+      "rxcui": "1921593"
+     },
+     {
+      "name": "xromi",
+      "rxcui": "2696074"
+     },
+     {
+      "name": "zonisade",
+      "rxcui": "2606783"
+     },
+     {
+      "name": "esomeprazole granules",
+      "rxcui": "1855312"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 1,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/h-p/PA-Med-Nec-Non-Solid-Dosage-Forms.pdf",
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
+    }
+   },
+   {
+    "key": "Cigna | weight_management | wegovy, wegovy hd",
+    "payer": "Cigna",
+    "pathway": "weight_management",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "wegovy",
+      "rxcui": "2553502"
+     },
+     {
+      "name": "wegovy hd",
+      "rxcui": null
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "E66.01",
+     "E66.2",
+     "E66.9"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 6,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_1010_coveragepositioncriteria_weight_loss_glp1_agonists_wegovy_injection_pa.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | weight_management | zepbound",
+    "payer": "Cigna",
+    "pathway": "weight_management",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "zepbound",
+      "rxcui": "2669702"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "E66.01",
+     "E66.9"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 6,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_1006_coveragepositioncriteria_weight_loss_glp1_agonists_zepbound_pa.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | hyperlipidemia_ascvd | repatha",
+    "payer": "Cigna",
+    "pathway": "hyperlipidemia_ascvd",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "repatha",
+      "rxcui": "1665896"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "I25.10",
+     "I25.2"
+    ],
+    "step_prior_drugs": [
+     "atorvastatin",
+     "rosuvastatin"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 4,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_605_coveragepositioncriteria_proprotein_convertase_subtilisin_kexin_type_9_inhibitors_repatha_pa.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | hyperlipidemia_hefh | repatha",
+    "payer": "Cigna",
+    "pathway": "hyperlipidemia_hefh",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "repatha",
+      "rxcui": "1665896"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "E78.01"
+    ],
+    "step_prior_drugs": [
+     "atorvastatin",
+     "rosuvastatin"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 4,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_605_coveragepositioncriteria_proprotein_convertase_subtilisin_kexin_type_9_inhibitors_repatha_pa.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | migraine_prevention | aimovig",
+    "payer": "Cigna",
+    "pathway": "migraine_prevention",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "aimovig",
+      "rxcui": "2045628"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "G43.0",
+     "G43.7",
+     "G43.9"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 3,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_331_coveragepositioncriteria_calcitonin_gene-related_peptide_inhibitors_aimovig_pa.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | rheumatoid_arthritis | abrilada, adalimumab-aacf, adalimumab-aaty, adalimumab-adaz, adalimumab-adbm, adalimumab-bwwd, adalimumab-fkjp, adalimumab-ryvk, amjevita, cyltezo, hadlima, hulio, humira, hyrimoz, idacio, simlandi, yuflyma, yusimry",
+    "payer": "Cigna",
+    "pathway": "rheumatoid_arthritis",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "abrilada",
+      "rxcui": "2668066"
+     },
+     {
+      "name": "adalimumab-aacf",
+      "rxcui": "2640849"
+     },
+     {
+      "name": "adalimumab-aaty",
+      "rxcui": "2639649"
+     },
+     {
+      "name": "adalimumab-adaz",
+      "rxcui": "2641642"
+     },
+     {
+      "name": "adalimumab-adbm",
+      "rxcui": "2103477"
+     },
+     {
+      "name": "adalimumab-bwwd",
+      "rxcui": "2612153"
+     },
+     {
+      "name": "adalimumab-fkjp",
+      "rxcui": "2640402"
+     },
+     {
+      "name": "adalimumab-ryvk",
+      "rxcui": "2677776"
+     },
+     {
+      "name": "amjevita",
+      "rxcui": "2627713"
+     },
+     {
+      "name": "cyltezo",
+      "rxcui": "2640885"
+     },
+     {
+      "name": "hadlima",
+      "rxcui": "2640296"
+     },
+     {
+      "name": "hulio",
+      "rxcui": "2640406"
+     },
+     {
+      "name": "humira",
+      "rxcui": "353484"
+     },
+     {
+      "name": "hyrimoz",
+      "rxcui": "2641646"
+     },
+     {
+      "name": "idacio",
+      "rxcui": "2640853"
+     },
+     {
+      "name": "simlandi",
+      "rxcui": "2677782"
+     },
+     {
+      "name": "yuflyma",
+      "rxcui": "2639653"
+     },
+     {
+      "name": "yusimry",
+      "rxcui": "2640391"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "M05",
+     "M06"
+    ],
+    "step_prior_drugs": [
+     "methotrexate",
+     "leflunomide",
+     "sulfasalazine",
+     "hydroxychloroquine"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 4,
+    "not_in_gold_rules": [
+     "specialist_requirements"
+    ],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_428_coveragepositioncriteria_inflammatory_conditions_adalimumab_products_pa.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | gerd_step_therapy | lansoprazole, esomeprazole granules, pantoprazole granules, prilosec granules",
+    "payer": "Cigna",
+    "pathway": "gerd_step_therapy",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "lansoprazole",
+      "rxcui": "17128"
+     },
+     {
+      "name": "esomeprazole granules",
+      "rxcui": "1855312"
+     },
+     {
+      "name": "pantoprazole granules",
+      "rxcui": "763305"
+     },
+     {
+      "name": "prilosec granules",
+      "rxcui": null
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient"
+    ],
+    "diagnosis_codes": [],
+    "step_prior_drugs": [
+     "esomeprazole",
+     "lansoprazole capsules",
+     "omeprazole",
+     "pantoprazole",
+     "rabeprazole"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 0,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_070_coveragepositioncriteria_proton_pump_inhibitors_st.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Aetna | cv_risk_reduction_in_overweight_obese | wegovy",
+    "payer": "Aetna",
+    "pathway": "cv_risk_reduction_in_overweight_obese",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "wegovy",
+      "rxcui": "2553502"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "I25.10",
+     "I21",
+     "I63",
+     "E66"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 6,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.aetna.com/products/rxnonmedicare/data/2025/Wegovy_(Cardiovascular)_PA_with_Limit_6410-C_UDR_03-2024.html",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Aetna | hyperlipidemia_ascvd | praluent, repatha",
+    "payer": "Aetna",
+    "pathway": "hyperlipidemia_ascvd",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "praluent",
+      "rxcui": "1659157"
+     },
+     {
+      "name": "repatha",
+      "rxcui": "1665896"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "I25.10"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 3,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.aetna.com/products/rxnonmedicare/data/2023/PCSK9i_2574-A_SGM_P2023.html",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Aetna | hyperlipidemia_hefh | praluent, repatha",
+    "payer": "Aetna",
+    "pathway": "hyperlipidemia_hefh",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "praluent",
+      "rxcui": "1659157"
+     },
+     {
+      "name": "repatha",
+      "rxcui": "1665896"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "E78.01"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 3,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.aetna.com/products/rxnonmedicare/data/2023/PCSK9i_2574-A_SGM_P2023.html",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Aetna | migraine_prevention | aimovig, ajovy, emgality, vyepti",
+    "payer": "Aetna",
+    "pathway": "migraine_prevention",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "aimovig",
+      "rxcui": "2045628"
+     },
+     {
+      "name": "ajovy",
+      "rxcui": "2056696"
+     },
+     {
+      "name": "emgality",
+      "rxcui": "2058873"
+     },
+     {
+      "name": "vyepti",
+      "rxcui": "2283050"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "quantity_limit_exceeded",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "G43.0",
+     "G43.7",
+     "G43.9"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": 1,
+    "documentation_items": 3,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.aetna.com/products/rxnonmedicare/data/2025%20commercial/CGRP_Receptor_Antagonists_Inj,_IV_ST_with_Limit,_Post_PA_Policy_2761-E,_3155-E_UDR_06-2024.html",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Aetna | rheumatoid_arthritis | humira, abrilada, amjevita, cyltezo, hadlima, hulio, hyrimoz, idacio, simlandi, yuflyma, yusimry, adalimumab, adalimumab-aacf, adalimumab-aaty, adalimumab-adaz, adalimumab-adbm, adalimumab-fkjp, adalimumab-ryvk",
+    "payer": "Aetna",
+    "pathway": "rheumatoid_arthritis",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "humira",
+      "rxcui": "353484"
+     },
+     {
+      "name": "abrilada",
+      "rxcui": "2668066"
+     },
+     {
+      "name": "amjevita",
+      "rxcui": "2627713"
+     },
+     {
+      "name": "cyltezo",
+      "rxcui": "2640885"
+     },
+     {
+      "name": "hadlima",
+      "rxcui": "2640296"
+     },
+     {
+      "name": "hulio",
+      "rxcui": "2640406"
+     },
+     {
+      "name": "hyrimoz",
+      "rxcui": "2641646"
+     },
+     {
+      "name": "idacio",
+      "rxcui": "2640853"
+     },
+     {
+      "name": "simlandi",
+      "rxcui": "2677782"
+     },
+     {
+      "name": "yuflyma",
+      "rxcui": "2639653"
+     },
+     {
+      "name": "yusimry",
+      "rxcui": "2640391"
+     },
+     {
+      "name": "adalimumab",
+      "rxcui": null
+     },
+     {
+      "name": "adalimumab-aacf",
+      "rxcui": "2640849"
+     },
+     {
+      "name": "adalimumab-aaty",
+      "rxcui": "2639649"
+     },
+     {
+      "name": "adalimumab-adaz",
+      "rxcui": "2641642"
+     },
+     {
+      "name": "adalimumab-adbm",
+      "rxcui": "2103477"
+     },
+     {
+      "name": "adalimumab-fkjp",
+      "rxcui": "2640402"
+     },
+     {
+      "name": "adalimumab-ryvk",
+      "rxcui": "2677776"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "quantity_limit_exceeded",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "M05",
+     "M06"
+    ],
+    "step_prior_drugs": [
+     "methotrexate"
+    ],
+    "quantity_limit_per_30d": 4,
+    "documentation_items": 8,
+    "not_in_gold_rules": [
+     "specialist_requirements"
+    ],
+    "source": {
+     "url": "https://www.aetna.com/products/rxnonmedicare/data/2024/Humira_and_Biosimilars_2008-A_SGM_P2023d.html",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Aetna | chronic_gerd_peptic_ulcer | aciphex, aciphex sprinkles, dexilant, konvomep, nexium, prevacid, prilosec, protonix, zegerid",
+    "payer": "Aetna",
+    "pathway": "chronic_gerd_peptic_ulcer",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "aciphex",
+      "rxcui": "261440"
+     },
+     {
+      "name": "aciphex sprinkles",
+      "rxcui": null
+     },
+     {
+      "name": "dexilant",
+      "rxcui": "902621"
+     },
+     {
+      "name": "konvomep",
+      "rxcui": "2625145"
+     },
+     {
+      "name": "nexium",
+      "rxcui": "284799"
+     },
+     {
+      "name": "prevacid",
+      "rxcui": "83156"
+     },
+     {
+      "name": "prilosec",
+      "rxcui": "203345"
+     },
+     {
+      "name": "protonix",
+      "rxcui": "261624"
+     },
+     {
+      "name": "zegerid",
+      "rxcui": "646341"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "K21.0",
+     "K21.9",
+     "K22.70",
+     "E16.4"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 1,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.aetna.com/products/rxnonmedicare/data/2025/PPI_Post_Limit_PA_Policy_169-J,_918-J_UDR_04-2024.html",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Humana | type_2_diabetes | ozempic",
+    "payer": "Humana",
+    "pathway": "type_2_diabetes",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "ozempic",
+      "rxcui": "1991307"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "E11"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 3,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://assets.humana.com/is/content/humana/2026%20Enhanced-2%20PDP-Prior%20Authorizationpdf#page=224",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Humana | hyperlipidemia_ascvd | repatha",
+    "payer": "Humana",
+    "pathway": "hyperlipidemia_ascvd",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "repatha",
+      "rxcui": "1665896"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "I25.10"
+    ],
+    "step_prior_drugs": [
+     "atorvastatin",
+     "rosuvastatin"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 3,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://assets.humana.com/is/content/humana/2026%20Enhanced-2%20PDP-Prior%20Authorizationpdf#page=240",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Humana | hyperlipidemia_hefh | repatha",
+    "payer": "Humana",
+    "pathway": "hyperlipidemia_hefh",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "repatha",
+      "rxcui": "1665896"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "E78.01",
+     "E78.00",
+     "E78.2"
+    ],
+    "step_prior_drugs": [
+     "atorvastatin",
+     "rosuvastatin"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 3,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://assets.humana.com/is/content/humana/2026%20Enhanced-2%20PDP-Prior%20Authorizationpdf#page=240",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Humana | migraine_prevention | aimovig",
+    "payer": "Humana",
+    "pathway": "migraine_prevention",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "aimovig",
+      "rxcui": "2045628"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "G43.0",
+     "G43.7",
+     "G43.9"
+    ],
+    "step_prior_drugs": [
+     "divalproex sodium",
+     "topiramate",
+     "metoprolol",
+     "propranolol",
+     "timolol"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 2,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://assets.humana.com/is/content/humana/2024%20Illinois%20Gold%20Plus%20Integrated-Prior%20Authorizationpdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Humana | rheumatoid_arthritis | adalimumab-adaz, adalimumab-adbm",
+    "payer": "Humana",
+    "pathway": "rheumatoid_arthritis",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "adalimumab-adaz",
+      "rxcui": "2641642"
+     },
+     {
+      "name": "adalimumab-adbm",
+      "rxcui": "2103477"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "M05",
+     "M06"
+    ],
+    "step_prior_drugs": [
+     "methotrexate",
+     "leflunomide",
+     "sulfasalazine",
+     "hydroxychloroquine"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 3,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://assets.humana.com/is/content/humana/2026%20Enhanced-2%20PDP-Prior%20Authorizationpdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Aetna | knee_osteoarthritis_pain | sodium hyaluronate, hylan g-f 20, durolane, euflexxa, gel-one, gelsyn-3, genvisc 850, hyalgan, hymovis, hymovis one, monovisc, orthovisc, supartz fx, synojoynt, synvisc, synvisc one, triluron, trivisc, visco-3",
+    "payer": "Aetna",
+    "pathway": "knee_osteoarthritis_pain",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "sodium hyaluronate",
+      "rxcui": null
+     },
+     {
+      "name": "hylan g-f 20",
+      "rxcui": null
+     },
+     {
+      "name": "durolane",
+      "rxcui": null
+     },
+     {
+      "name": "euflexxa",
+      "rxcui": null
+     },
+     {
+      "name": "gel-one",
+      "rxcui": null
+     },
+     {
+      "name": "gelsyn-3",
+      "rxcui": null
+     },
+     {
+      "name": "genvisc 850",
+      "rxcui": null
+     },
+     {
+      "name": "hyalgan",
+      "rxcui": null
+     },
+     {
+      "name": "hymovis",
+      "rxcui": null
+     },
+     {
+      "name": "hymovis one",
+      "rxcui": null
+     },
+     {
+      "name": "monovisc",
+      "rxcui": null
+     },
+     {
+      "name": "orthovisc",
+      "rxcui": null
+     },
+     {
+      "name": "supartz fx",
+      "rxcui": null
+     },
+     {
+      "name": "synojoynt",
+      "rxcui": null
+     },
+     {
+      "name": "synvisc",
+      "rxcui": null
+     },
+     {
+      "name": "synvisc one",
+      "rxcui": null
+     },
+     {
+      "name": "triluron",
+      "rxcui": null
+     },
+     {
+      "name": "trivisc",
+      "rxcui": null
+     },
+     {
+      "name": "visco-3",
+      "rxcui": null
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "M17.0",
+     "M17.1",
+     "M17.2",
+     "M17.3",
+     "M17.4",
+     "M17.5",
+     "M17.9"
+    ],
+    "step_prior_drugs": [
+     "acetaminophen",
+     "ibuprofen",
+     "naproxen",
+     "meloxicam",
+     "capsaicin"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 6,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.aetna.com/cpb/medical/data/100_199/0179.html",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | knee_osteoarthritis_pain | durolane, euflexxa, gelsyn-3, sodium hyaluronate",
+    "payer": "Cigna",
+    "pathway": "knee_osteoarthritis_pain",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "durolane",
+      "rxcui": null
+     },
+     {
+      "name": "euflexxa",
+      "rxcui": null
+     },
+     {
+      "name": "gelsyn-3",
+      "rxcui": null
+     },
+     {
+      "name": "sodium hyaluronate",
+      "rxcui": null
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "M17.0",
+     "M17.1",
+     "M17.9"
+    ],
+    "step_prior_drugs": [
+     "naproxen",
+     "ibuprofen",
+     "celecoxib",
+     "diclofenac",
+     "acetaminophen",
+     "tramadol",
+     "duloxetine"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 5,
+    "not_in_gold_rules": [
+     "specialist_requirements"
+    ],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/pharmacy/ip_0322_coveragepositioncriteria_intraarticular_hyaluronic_acid.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "UnitedHealthcare | chronic_severe_pain_non_cancer | belbuca, buprenorphine",
+    "payer": "UnitedHealthcare",
+    "pathway": "chronic_severe_pain_non_cancer",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "belbuca",
+      "rxcui": "1716058"
+     },
+     {
+      "name": "buprenorphine",
+      "rxcui": null
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "G89.29",
+     "G89.4",
+     "M54.5"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 6,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/a-g/PA-Med-Nec-Butrans-Belbuca.pdf",
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
+    }
+   },
+   {
+    "key": "Cigna | osteoarthritis_acute_pain_step_therapy | flector, diclofenac epolamine, licart",
+    "payer": "Cigna",
+    "pathway": "osteoarthritis_acute_pain_step_therapy",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "flector",
+      "rxcui": "135123"
+     },
+     {
+      "name": "diclofenac epolamine",
+      "rxcui": null
+     },
+     {
+      "name": "licart",
+      "rxcui": "2385121"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "M17.9",
+     "M19.90",
+     "M25.50"
+    ],
+    "step_prior_drugs": [
+     "naproxen",
+     "ibuprofen",
+     "meloxicam",
+     "celecoxib",
+     "diclofenac sodium",
+     "diclofenac potassium",
+     "diclofenac sodium topical gel 1%",
+     "diclofenac sodium topical solution 1.5%",
+     "etodolac",
+     "flurbiprofen",
+     "indomethacin",
+     "ketoprofen",
+     "ketorolac",
+     "meclofenamate",
+     "mefenamic acid",
+     "nabumetone",
+     "oxaprozin",
+     "piroxicam",
+     "sulindac",
+     "tolmetin"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 1,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_065_coveragepositioncriteria_nonsteroidal_anti-inflammatory_drugs_(nsaids)_st.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | moderate_to_severe_atopic_dermatitis | dupixent",
+    "payer": "Cigna",
+    "pathway": "moderate_to_severe_atopic_dermatitis",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "dupixent",
+      "rxcui": "1876402"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "L20.84",
+     "L20.89",
+     "L20.9",
+     "L20.81",
+     "L20.82"
+    ],
+    "step_prior_drugs": [
+     "triamcinolone topical",
+     "betamethasone topical",
+     "mometasone topical",
+     "fluocinonide topical",
+     "clobetasol topical",
+     "desoximetasone topical"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 5,
+    "not_in_gold_rules": [
+     "specialist_requirements"
+    ],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_420_coveragepositioncriteria_immunologicals_dupixent_pa.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | moderate_to_severe_plaque_psoriasis | skyrizi",
+    "payer": "Cigna",
+    "pathway": "moderate_to_severe_plaque_psoriasis",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "skyrizi",
+      "rxcui": "2166138"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "L40.0"
+    ],
+    "step_prior_drugs": [
+     "methotrexate",
+     "cyclosporine",
+     "acitretin",
+     "otezla",
+     "sotyktu"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 3,
+    "not_in_gold_rules": [
+     "specialist_requirements"
+    ],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_448_coveragepositioncriteria_inflammatory_conditions_skyrizi_pa.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | narcolepsy_with_cataplexy_excessive_daytime_sleepiness | xyrem, sodium oxybate, xywav, lumryz",
+    "payer": "Cigna",
+    "pathway": "narcolepsy_with_cataplexy_excessive_daytime_sleepiness",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "xyrem",
+      "rxcui": "353098"
+     },
+     {
+      "name": "sodium oxybate",
+      "rxcui": null
+     },
+     {
+      "name": "xywav",
+      "rxcui": "2393800"
+     },
+     {
+      "name": "lumryz",
+      "rxcui": "2636823"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "G47.411",
+     "G47.419"
+    ],
+    "step_prior_drugs": [
+     "methylphenidate",
+     "dexmethylphenidate",
+     "dextroamphetamine",
+     "modafinil",
+     "armodafinil"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 5,
+    "not_in_gold_rules": [
+     "specialist_requirements"
+    ],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_643_coveragepositioncriteria_neurology_oxybate_products_pa.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | attention_deficit_hyperactivity_disorder | lisdexamfetamine, vyvanse, adderall xr, adzenys xr-odt, aptensio xr, arynta, azstarys, concerta, cotempla xr-odt, daytrana, dexedrine spansules, dyanavel xr, focalin xr, jornay pm, metadate cd, mydayis, quillichew er, quillivant xr, relexxii, ritalin la, xelstrym",
+    "payer": "Cigna",
+    "pathway": "attention_deficit_hyperactivity_disorder",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "lisdexamfetamine",
+      "rxcui": null
+     },
+     {
+      "name": "vyvanse",
+      "rxcui": "711043"
+     },
+     {
+      "name": "adderall xr",
+      "rxcui": "540479"
+     },
+     {
+      "name": "adzenys xr-odt",
+      "rxcui": null
+     },
+     {
+      "name": "aptensio xr",
+      "rxcui": "1648177"
+     },
+     {
+      "name": "arynta",
+      "rxcui": "2726049"
+     },
+     {
+      "name": "azstarys",
+      "rxcui": "2562202"
+     },
+     {
+      "name": "concerta",
+      "rxcui": "284704"
+     },
+     {
+      "name": "cotempla xr-odt",
+      "rxcui": null
+     },
+     {
+      "name": "daytrana",
+      "rxcui": "631252"
+     },
+     {
+      "name": "dexedrine spansules",
+      "rxcui": null
+     },
+     {
+      "name": "dyanavel xr",
+      "rxcui": null
+     },
+     {
+      "name": "focalin xr",
+      "rxcui": "583299"
+     },
+     {
+      "name": "jornay pm",
+      "rxcui": null
+     },
+     {
+      "name": "metadate cd",
+      "rxcui": null
+     },
+     {
+      "name": "mydayis",
+      "rxcui": "1927611"
+     },
+     {
+      "name": "quillichew er",
+      "rxcui": "2270758"
+     },
+     {
+      "name": "quillivant xr",
+      "rxcui": "1312584"
+     },
+     {
+      "name": "relexxii",
+      "rxcui": "2052821"
+     },
+     {
+      "name": "ritalin la",
+      "rxcui": "608682"
+     },
+     {
+      "name": "xelstrym",
+      "rxcui": "2624703"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info"
+    ],
+    "diagnosis_codes": [
+     "F90.0",
+     "F90.1",
+     "F90.2",
+     "F90.9"
+    ],
+    "step_prior_drugs": [
+     "amphetamine-dextroamphetamine er",
+     "dexmethylphenidate er",
+     "dextroamphetamine er",
+     "lisdexamfetamine capsules",
+     "methylphenidate er",
+     "methylphenidate sr",
+     "mixed amphetamine salts er"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 0,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_025_coveragepositioncriteria_attention_deficit_hyperactivity_disorder_stimulant_medications_st.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Aetna | cystic_fibrosis_cftr_mutation | trikafta",
+    "payer": "Aetna",
+    "pathway": "cystic_fibrosis_cftr_mutation",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "trikafta",
+      "rxcui": null
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "E84.0",
+     "E84.9"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 5,
+    "not_in_gold_rules": [
+     "specialist_requirements"
+    ],
+    "source": {
+     "url": "https://www.aetna.com/products/rxnonmedicare/data/2025/Trikafta_SGM_3374-A_P2025.html",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | chronic_hepatitis_c_treatment_naive | mavyret",
+    "payer": "Cigna",
+    "pathway": "chronic_hepatitis_c_treatment_naive",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "mavyret",
+      "rxcui": "1940704"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "B18.2"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 3,
+    "not_in_gold_rules": [
+     "specialist_requirements"
+    ],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_394_coveragepositioncriteria_hepatitis_c_mavyret_pa.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | obstructive_hypertrophic_cardiomyopathy | camzyos",
+    "payer": "Cigna",
+    "pathway": "obstructive_hypertrophic_cardiomyopathy",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "camzyos",
+      "rxcui": "2600873"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "I42.1",
+     "I42.2"
+    ],
+    "step_prior_drugs": [
+     "metoprolol",
+     "atenolol",
+     "bisoprolol",
+     "verapamil",
+     "diltiazem"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 7,
+    "not_in_gold_rules": [
+     "specialist_requirements"
+    ],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_745_coveragepositioncriteria_cardiology_camzyos_pa.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | pediatric_growth_hormone_deficiency | genotropin, humatrope, norditropin, nutropin aq, omnitrope, saizen, zomacton",
+    "payer": "Cigna",
+    "pathway": "pediatric_growth_hormone_deficiency",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "genotropin",
+      "rxcui": "202828"
+     },
+     {
+      "name": "humatrope",
+      "rxcui": "197123"
+     },
+     {
+      "name": "norditropin",
+      "rxcui": "202829"
+     },
+     {
+      "name": "nutropin aq",
+      "rxcui": null
+     },
+     {
+      "name": "omnitrope",
+      "rxcui": "644964"
+     },
+     {
+      "name": "saizen",
+      "rxcui": "202830"
+     },
+     {
+      "name": "zomacton",
+      "rxcui": "1648156"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "E23.0"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 3,
+    "not_in_gold_rules": [
+     "specialist_requirements"
+    ],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_384_coveragepositioncriteria_growth_disorders_growth_hormone_somatropin_pa.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | hemophilia_a_routine_prophylaxis | hemlibra",
+    "payer": "Cigna",
+    "pathway": "hemophilia_a_routine_prophylaxis",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "hemlibra",
+      "rxcui": "1989800"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "D66"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 4,
+    "not_in_gold_rules": [
+     "specialist_requirements"
+    ],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_391_coveragepositioncriteria_hemophilia_hemlibra_pa.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | ulcerative_colitis_biologic_step | entyvio",
+    "payer": "Cigna",
+    "pathway": "ulcerative_colitis_biologic_step",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "entyvio",
+      "rxcui": "1538138"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "K51.00",
+     "K51.90"
+    ],
+    "step_prior_drugs": [
+     "adalimumab",
+     "skyrizi",
+     "ustekinumab",
+     "zymfentra",
+     "omvoh",
+     "rinvoq",
+     "simponi",
+     "tremfya",
+     "velsipity",
+     "tofacitinib"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 5,
+    "not_in_gold_rules": [
+     "specialist_requirements"
+    ],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/pharmacy/psm_020_inflammatory_conditions_emp_value_adv.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Aetna | severe_eosinophilic_asthma | dupixent",
+    "payer": "Aetna",
+    "pathway": "severe_eosinophilic_asthma",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "dupixent",
+      "rxcui": "1876402"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "J45.50",
+     "J45.51",
+     "J45.40",
+     "J45.41"
+    ],
+    "step_prior_drugs": [
+     "fluticasone-salmeterol",
+     "budesonide-formoterol",
+     "fluticasone",
+     "budesonide",
+     "montelukast",
+     "tiotropium",
+     "theophylline"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 6,
+    "not_in_gold_rules": [
+     "specialist_requirements"
+    ],
+    "source": {
+     "url": "https://www.aetna.com/products/rxnonmedicare/data/2024/Dupixent_SGM_1690-A_P2024d_R.html",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | non_small_cell_lung_cancer_egfr_mutated | tagrisso",
+    "payer": "Cigna",
+    "pathway": "non_small_cell_lung_cancer_egfr_mutated",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "tagrisso",
+      "rxcui": "1721566"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "C34.90",
+     "C34.10",
+     "C34.2",
+     "C34.30"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 2,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_550_coveragepositioncriteria_oncology_tagrisso_pa.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Aetna | non_small_cell_lung_cancer_egfr_mutated | tagrisso",
+    "payer": "Aetna",
+    "pathway": "non_small_cell_lung_cancer_egfr_mutated",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "tagrisso",
+      "rxcui": "1721566"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "C34.90",
+     "C34.10",
+     "C34.2",
+     "C34.30"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 2,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.aetna.com/products/rxnonmedicare/data/2024/Tagrisso_1663-A_SGM_P2024.html",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "UnitedHealthcare | neovascular_age_related_macular_degeneration | avastin, cimerli, eylea, eylea hd, lucentis, pavblu, vabysmo",
+    "payer": "UnitedHealthcare",
+    "pathway": "neovascular_age_related_macular_degeneration",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "avastin",
+      "rxcui": "337521"
+     },
+     {
+      "name": "cimerli",
+      "rxcui": "2612677"
+     },
+     {
+      "name": "eylea",
+      "rxcui": "1232155"
+     },
+     {
+      "name": "eylea hd",
+      "rxcui": null
+     },
+     {
+      "name": "lucentis",
+      "rxcui": "644298"
+     },
+     {
+      "name": "pavblu",
+      "rxcui": "2696262"
+     },
+     {
+      "name": "vabysmo",
+      "rxcui": "2591590"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "H35.32",
+     "H35.321",
+     "H35.322",
+     "H35.329"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 3,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/policies/comm-medical-drug/ophthalmologic-vegf-inhibitors.pdf",
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
+    }
+   },
+   {
+    "key": "Aetna | narcolepsy_with_cataplexy | xyrem, sodium oxybate, lumryz",
+    "payer": "Aetna",
+    "pathway": "narcolepsy_with_cataplexy",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "xyrem",
+      "rxcui": "353098"
+     },
+     {
+      "name": "sodium oxybate",
+      "rxcui": null
+     },
+     {
+      "name": "lumryz",
+      "rxcui": "2636823"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "quantity_limit_exceeded",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "G47.411"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": 540,
+    "documentation_items": 5,
+    "not_in_gold_rules": [
+     "specialist_requirements"
+    ],
+    "source": {
+     "url": "https://www.aetna.com/products/rxnonmedicare/data/2024/sodium_oxybate-Lumryz-Xyrem_3677-A_SGM_P2024.html",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | rheumatoid_arthritis_biosimilar_step | riabni, ruxience, truxima",
+    "payer": "Cigna",
+    "pathway": "rheumatoid_arthritis_biosimilar_step",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "riabni",
+      "rxcui": "2472328"
+     },
+     {
+      "name": "ruxience",
+      "rxcui": "2273513"
+     },
+     {
+      "name": "truxima",
+      "rxcui": "2105827"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "M05.79",
+     "M06.09",
+     "M06.9"
+    ],
+    "step_prior_drugs": [
+     "methotrexate",
+     "leflunomide",
+     "hydroxychloroquine",
+     "sulfasalazine"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 3,
+    "not_in_gold_rules": [
+     "specialist_requirements"
+    ],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/pharmacy/ip_0319_coveragepositioncriteria_rituximab_non_oncology.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Aetna | cd20_positive_b_cell_lymphoma | rituxan, truxima, riabni, ruxience",
+    "payer": "Aetna",
+    "pathway": "cd20_positive_b_cell_lymphoma",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "rituxan",
+      "rxcui": "226754"
+     },
+     {
+      "name": "truxima",
+      "rxcui": "2105827"
+     },
+     {
+      "name": "riabni",
+      "rxcui": "2472328"
+     },
+     {
+      "name": "ruxience",
+      "rxcui": "2273513"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "C81.0",
+     "C82.0",
+     "C82.1",
+     "C82.2",
+     "C82.3",
+     "C82.4",
+     "C82.5",
+     "C82.6",
+     "C82.8",
+     "C82.9",
+     "C83.0",
+     "C83.1",
+     "C83.3",
+     "C83.5",
+     "C83.7",
+     "C83.8",
+     "C83.9",
+     "C85.1",
+     "C85.2",
+     "C85.8",
+     "C85.9",
+     "C88.4",
+     "D47.Z1",
+     "D47.Z2"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 2,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.aetna.com/cpb/medical/data/300_399/0314.html",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "UnitedHealthcare | crohns_disease_biosimilar_step | inflectra, avsola",
+    "payer": "UnitedHealthcare",
+    "pathway": "crohns_disease_biosimilar_step",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "inflectra",
+      "rxcui": "1790542"
+     },
+     {
+      "name": "avsola",
+      "rxcui": "2266526"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "K50.90",
+     "K50.00",
+     "K50.10"
+    ],
+    "step_prior_drugs": [
+     "prednisone",
+     "methylprednisolone",
+     "budesonide",
+     "azathioprine",
+     "mercaptopurine",
+     "methotrexate"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 6,
+    "not_in_gold_rules": [
+     "specialist_requirements"
+    ],
+    "source": {
+     "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/policies/comm-medical-drug/infliximab-remicade-inflectra.pdf",
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
+    }
+   },
+   {
+    "key": "Cigna | her2_positive_breast_cancer | herceptin, hercessi, herzuma, ontruzant",
+    "payer": "Cigna",
+    "pathway": "her2_positive_breast_cancer",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "herceptin",
+      "rxcui": "101306"
+     },
+     {
+      "name": "hercessi",
+      "rxcui": "2700719"
+     },
+     {
+      "name": "herzuma",
+      "rxcui": "2107054"
+     },
+     {
+      "name": "ontruzant",
+      "rxcui": "2289228"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "C50.919",
+     "C50.911",
+     "C50.912"
+    ],
+    "step_prior_drugs": [
+     "kanjinti",
+     "ogivri",
+     "trazimera"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 2,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/pharmacy/ph_1403_coveragepositioncriteria_oncology.pdf#page=12",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Aetna | chronic_hepatitis_c_pan_genotypic | epclusa, sofosbuvir-velpatasvir",
+    "payer": "Aetna",
+    "pathway": "chronic_hepatitis_c_pan_genotypic",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "epclusa",
+      "rxcui": "1799213"
+     },
+     {
+      "name": "sofosbuvir-velpatasvir",
+      "rxcui": "1799211"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "B18.2"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 4,
+    "not_in_gold_rules": [
+     "specialist_requirements"
+    ],
+    "source": {
+     "url": "https://www.aetna.com/products/rxnonmedicare/data/2025/sofosbuvir-velpatasvir,_Epclusa_SGM_2137-A,_5920-A,_6284-A_P2024_R.html",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "UnitedHealthcare | hiv_pre_exposure_prophylaxis | apretude, yeztugo",
+    "payer": "UnitedHealthcare",
+    "pathway": "hiv_pre_exposure_prophylaxis",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "apretude",
+      "rxcui": "2588044"
+     },
+     {
+      "name": "yeztugo",
+      "rxcui": "2717192"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "Z11.3",
+     "Z11.4",
+     "Z20.2",
+     "Z20.6",
+     "Z29.81",
+     "Z72.51",
+     "Z72.52",
+     "Z72.53"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 3,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/policies/comm-medical-drug/long-acting-injectable-antiretroviral-agents.pdf",
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
+    }
+   },
+   {
+    "key": "Cigna | relapsing_remitting_multiple_sclerosis | tysabri, tyruko",
+    "payer": "Cigna",
+    "pathway": "relapsing_remitting_multiple_sclerosis",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "tysabri",
+      "rxcui": "492635"
+     },
+     {
+      "name": "tyruko",
+      "rxcui": "2725175"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "G35"
+    ],
+    "step_prior_drugs": [
+     "teriflunomide",
+     "interferon beta-1a",
+     "peginterferon beta-1a",
+     "interferon beta-1b",
+     "monomethyl fumarate",
+     "dimethyl fumarate",
+     "diroximel fumarate",
+     "glatiramer acetate",
+     "fingolimod",
+     "siponimod",
+     "ozanimod",
+     "ponesimod",
+     "cladribine",
+     "ofatumumab",
+     "ublituximab",
+     "ocrelizumab",
+     "alemtuzumab"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 6,
+    "not_in_gold_rules": [
+     "specialist_requirements"
+    ],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/pharmacy/ip_0690_coveragepositioncriteria_multiple_sclerosis_crohns_disease_tysabri.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Aetna | primary_progressive_or_relapsing_ms | ocrevus, ocrevus zunovo",
+    "payer": "Aetna",
+    "pathway": "primary_progressive_or_relapsing_ms",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "ocrevus",
+      "rxcui": "1876381"
+     },
+     {
+      "name": "ocrevus zunovo",
+      "rxcui": "2693460"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "G35"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 3,
+    "not_in_gold_rules": [
+     "specialist_requirements"
+    ],
+    "source": {
+     "url": "https://www.aetna.com/cpb/medical/data/200_299/0264.html",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | chronic_lymphocytic_leukemia_small_lymphocytic_lymphoma | venclexta",
+    "payer": "Cigna",
+    "pathway": "chronic_lymphocytic_leukemia_small_lymphocytic_lymphoma",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "venclexta",
+      "rxcui": "1747562"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "C91.10",
+     "C91.12",
+     "C83.00"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 2,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_563_coveragepositioncriteria_oncology_venclexta_pa.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Aetna | metastatic_her2_low_breast_cancer | enhertu",
+    "payer": "Aetna",
+    "pathway": "metastatic_her2_low_breast_cancer",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "enhertu",
+      "rxcui": "2267577"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "C50.0",
+     "C50.1",
+     "C50.2",
+     "C50.3",
+     "C50.4",
+     "C50.5",
+     "C50.6",
+     "C50.8",
+     "C50.9",
+     "C50.A"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 3,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.aetna.com/cpb/medical/data/900_999/0966.html",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Humana | male_hypogonadism_primary_secondary | testosterone cypionate, testosterone enanthate, testosterone gel",
+    "payer": "Humana",
+    "pathway": "male_hypogonadism_primary_secondary",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "testosterone cypionate",
+      "rxcui": null
+     },
+     {
+      "name": "testosterone enanthate",
+      "rxcui": "37859"
+     },
+     {
+      "name": "testosterone gel",
+      "rxcui": null
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "E29.1",
+     "E23.0"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 3,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://assets.humana.com/is/content/humana/2026%20Enhanced-2%20PDP-Prior%20Authorizationpdf#page=293",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Aetna | refractory_epilepsy_dravet_lgs | epidiolex",
+    "payer": "Aetna",
+    "pathway": "refractory_epilepsy_dravet_lgs",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "epidiolex",
+      "rxcui": "2058901"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "G40.812",
+     "G40.811",
+     "G40.833",
+     "G40.834"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 2,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.aetna.com/products/rxnonmedicare/data/2024/Epidiolex_2609-A_SGM_P2024.html",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "UnitedHealthcare | refractory_atopic_dermatitis_jak_inhibitor | rinvoq",
+    "payer": "UnitedHealthcare",
+    "pathway": "refractory_atopic_dermatitis_jak_inhibitor",
+    "tier": null,
+    "drugs": [
+     {
+      "name": "rinvoq",
+      "rxcui": "2196895"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "L20.84",
+     "L20.89",
+     "L20.9"
+    ],
+    "step_prior_drugs": [
+     "dupilumab",
+     "tralokinumab",
+     "lebrikizumab",
+     "nemolizumab"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 6,
+    "not_in_gold_rules": [
+     "specialist_requirements"
+    ],
+    "source": {
+     "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/r-z/PA-Med-Nec-Rinvoq-Rinvoq_LQ.pdf",
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
+    }
+   },
+   {
+    "key": "Cigna | atrial_fibrillation_stroke_prevention | eliquis",
+    "payer": "Cigna",
+    "pathway": "atrial_fibrillation_stroke_prevention",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "eliquis",
+      "rxcui": "1364436"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "I48.0",
+     "I48.11",
+     "I48.19",
+     "I48.20",
+     "I48.21",
+     "I48.91",
+     "I48.3",
+     "I48.4",
+     "I48.92"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 1,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_311_coveragepositioncriteria_%20anticoagulants_eliquis_pa.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | other_thromboembolic_conditions | eliquis",
+    "payer": "Cigna",
+    "pathway": "other_thromboembolic_conditions",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "eliquis",
+      "rxcui": "1364436"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "I82.90",
+     "I81",
+     "I82.0"
+    ],
+    "step_prior_drugs": [
+     "warfarin",
+     "fondaparinux",
+     "enoxaparin",
+     "dalteparin"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 2,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_311_coveragepositioncriteria_%20anticoagulants_eliquis_pa.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | atrial_fibrillation_stroke_prevention | xarelto",
+    "payer": "Cigna",
+    "pathway": "atrial_fibrillation_stroke_prevention",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "xarelto",
+      "rxcui": "1114199"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "I48.0",
+     "I48.11",
+     "I48.19",
+     "I48.20",
+     "I48.21",
+     "I48.91",
+     "I48.3",
+     "I48.4",
+     "I48.92"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 1,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_314_coveragepositioncriteria_anticoagulants_xarelto_pa.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | coronary_artery_disease_cv_risk_reduction | xarelto, rivaroxaban",
+    "payer": "Cigna",
+    "pathway": "coronary_artery_disease_cv_risk_reduction",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "xarelto",
+      "rxcui": "1114199"
+     },
+     {
+      "name": "rivaroxaban",
+      "rxcui": "1114195"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "I25.10",
+     "I25.119"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 2,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_314_coveragepositioncriteria_anticoagulants_xarelto_pa.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | major_depressive_disorder_step_therapy | trintellix, viibryd, vilazodone, pristiq, desvenlafaxine, lexapro, celexa, zoloft, paxil, paxil cr, pexeva, prozac, effexor xr, cymbalta, drizalma sprinkle, savella, wellbutrin sr, wellbutrin xl, aplenzin, forfivo xl, fetzima, auvelity, exxua",
+    "payer": "Cigna",
+    "pathway": "major_depressive_disorder_step_therapy",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "trintellix",
+      "rxcui": "1790881"
+     },
+     {
+      "name": "viibryd",
+      "rxcui": "1086773"
+     },
+     {
+      "name": "vilazodone",
+      "rxcui": "1086769"
+     },
+     {
+      "name": "pristiq",
+      "rxcui": "711372"
+     },
+     {
+      "name": "desvenlafaxine",
+      "rxcui": null
+     },
+     {
+      "name": "lexapro",
+      "rxcui": "352741"
+     },
+     {
+      "name": "celexa",
+      "rxcui": "215928"
+     },
+     {
+      "name": "zoloft",
+      "rxcui": "82728"
+     },
+     {
+      "name": "paxil",
+      "rxcui": "114228"
+     },
+     {
+      "name": "paxil cr",
+      "rxcui": "828445"
+     },
+     {
+      "name": "pexeva",
+      "rxcui": null
+     },
+     {
+      "name": "prozac",
+      "rxcui": "58827"
+     },
+     {
+      "name": "effexor xr",
+      "rxcui": "729928"
+     },
+     {
+      "name": "cymbalta",
+      "rxcui": "482574"
+     },
+     {
+      "name": "drizalma sprinkle",
+      "rxcui": null
+     },
+     {
+      "name": "savella",
+      "rxcui": "833136"
+     },
+     {
+      "name": "wellbutrin sr",
+      "rxcui": null
+     },
+     {
+      "name": "wellbutrin xl",
+      "rxcui": null
+     },
+     {
+      "name": "aplenzin",
+      "rxcui": "835486"
+     },
+     {
+      "name": "forfivo xl",
+      "rxcui": "1232588"
+     },
+     {
+      "name": "fetzima",
+      "rxcui": "1433218"
+     },
+     {
+      "name": "auvelity",
+      "rxcui": "2611261"
+     },
+     {
+      "name": "exxua",
+      "rxcui": "2672374"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info"
+    ],
+    "diagnosis_codes": [
+     "F32.1",
+     "F32.2",
+     "F33.1",
+     "F33.2",
+     "F32.A"
+    ],
+    "step_prior_drugs": [
+     "sertraline",
+     "escitalopram",
+     "citalopram",
+     "fluoxetine",
+     "paroxetine",
+     "venlafaxine",
+     "duloxetine",
+     "bupropion",
+     "fluvoxamine",
+     "milnacipran"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 0,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_864_coveragepositioncriteria_antidepressants_st.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | hyperlipidemia_statin_step_therapy | crestor, lipitor, livalo, zocor, pravachol, zypitamag, vytorin, caduet, roszet, altoprev, atorvaliq, ezallor sprinkle, flolipid, fluvastatin, fluvastatin extended-release, lescol xl",
+    "payer": "Cigna",
+    "pathway": "hyperlipidemia_statin_step_therapy",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "crestor",
+      "rxcui": "320864"
+     },
+     {
+      "name": "lipitor",
+      "rxcui": "153165"
+     },
+     {
+      "name": "livalo",
+      "rxcui": "861612"
+     },
+     {
+      "name": "zocor",
+      "rxcui": "196503"
+     },
+     {
+      "name": "pravachol",
+      "rxcui": null
+     },
+     {
+      "name": "zypitamag",
+      "rxcui": "2001255"
+     },
+     {
+      "name": "vytorin",
+      "rxcui": "495215"
+     },
+     {
+      "name": "caduet",
+      "rxcui": "404914"
+     },
+     {
+      "name": "roszet",
+      "rxcui": "2536055"
+     },
+     {
+      "name": "altoprev",
+      "rxcui": "541841"
+     },
+     {
+      "name": "atorvaliq",
+      "rxcui": "2631862"
+     },
+     {
+      "name": "ezallor sprinkle",
+      "rxcui": null
+     },
+     {
+      "name": "flolipid",
+      "rxcui": "1944257"
+     },
+     {
+      "name": "fluvastatin",
+      "rxcui": "41127"
+     },
+     {
+      "name": "fluvastatin extended-release",
+      "rxcui": "375074"
+     },
+     {
+      "name": "lescol xl",
+      "rxcui": "687047"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info"
+    ],
+    "diagnosis_codes": [
+     "E78.5",
+     "E78.00",
+     "E78.2"
+    ],
+    "step_prior_drugs": [
+     "atorvastatin",
+     "rosuvastatin",
+     "simvastatin",
+     "pravastatin",
+     "lovastatin",
+     "pitavastatin",
+     "atorvastatin-amlodipine",
+     "ezetimibe-simvastatin"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 0,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_058_coveragepositioncriteria_hydroxy_methylglutaryl_coenzyme_a_reductase_inhibitors_hmg_st.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | hypothyroidism_levothyroxine_solution_step | ermeza, thyquidity, tirosint-sol",
+    "payer": "Cigna",
+    "pathway": "hypothyroidism_levothyroxine_solution_step",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "ermeza",
+      "rxcui": "2626051"
+     },
+     {
+      "name": "thyquidity",
+      "rxcui": "2473277"
+     },
+     {
+      "name": "tirosint-sol",
+      "rxcui": null
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info"
+    ],
+    "diagnosis_codes": [
+     "E03.9",
+     "E03.8",
+     "E89.0"
+    ],
+    "step_prior_drugs": [
+     "levothyroxine",
+     "synthroid",
+     "levoxyl"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 0,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_834_coveragepositioncriteria_levothyroxine_products_st.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | anaphylaxis_epinephrine_autoinjector_step | epipen, epipen jr",
+    "payer": "Cigna",
+    "pathway": "anaphylaxis_epinephrine_autoinjector_step",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "epipen",
+      "rxcui": "727341"
+     },
+     {
+      "name": "epipen jr",
+      "rxcui": null
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info"
+    ],
+    "diagnosis_codes": [
+     "Z91.010",
+     "Z91.030",
+     "Z91.09"
+    ],
+    "step_prior_drugs": [
+     "epinephrine auto-injector"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 0,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_053_coveragepositioncriteria_epinephrine_auto_injectors_st.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | gabapentin_step_therapy | gabarone, gralise, gabapentin extended-release, horizant, neurontin, relgaabi",
+    "payer": "Cigna",
+    "pathway": "gabapentin_step_therapy",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "gabarone",
+      "rxcui": "602396"
+     },
+     {
+      "name": "gralise",
+      "rxcui": "1087976"
+     },
+     {
+      "name": "gabapentin extended-release",
+      "rxcui": "1087974"
+     },
+     {
+      "name": "horizant",
+      "rxcui": "1095698"
+     },
+     {
+      "name": "neurontin",
+      "rxcui": "196498"
+     },
+     {
+      "name": "relgaabi",
+      "rxcui": "2739002"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info"
+    ],
+    "diagnosis_codes": [
+     "B02.29",
+     "G40.909",
+     "G25.81"
+    ],
+    "step_prior_drugs": [
+     "gabapentin"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 0,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_055_coveragepositioncriteria_gapapentin_st.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | nsaid_step_therapy | naprosyn, ec-naprosyn, anaprox ds, naprelan, daypro, coxanto, feldene, arthrotec, vivlodex, zipsor, zorvolex, lofena, cambia, lodine, relafen ds, nalfon, fenopron, indocin, tivorbex, orudis, zybic",
+    "payer": "Cigna",
+    "pathway": "nsaid_step_therapy",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "naprosyn",
+      "rxcui": "203012"
+     },
+     {
+      "name": "ec-naprosyn",
+      "rxcui": null
+     },
+     {
+      "name": "anaprox ds",
+      "rxcui": null
+     },
+     {
+      "name": "naprelan",
+      "rxcui": "218599"
+     },
+     {
+      "name": "daypro",
+      "rxcui": "157381"
+     },
+     {
+      "name": "coxanto",
+      "rxcui": "2668163"
+     },
+     {
+      "name": "feldene",
+      "rxcui": "197288"
+     },
+     {
+      "name": "arthrotec",
+      "rxcui": "68373"
+     },
+     {
+      "name": "vivlodex",
+      "rxcui": "1722350"
+     },
+     {
+      "name": "zipsor",
+      "rxcui": "858343"
+     },
+     {
+      "name": "zorvolex",
+      "rxcui": "1442117"
+     },
+     {
+      "name": "lofena",
+      "rxcui": "2584345"
+     },
+     {
+      "name": "cambia",
+      "rxcui": "858655"
+     },
+     {
+      "name": "lodine",
+      "rxcui": "202998"
+     },
+     {
+      "name": "relafen ds",
+      "rxcui": null
+     },
+     {
+      "name": "nalfon",
+      "rxcui": "203313"
+     },
+     {
+      "name": "fenopron",
+      "rxcui": "151750"
+     },
+     {
+      "name": "indocin",
+      "rxcui": "203365"
+     },
+     {
+      "name": "tivorbex",
+      "rxcui": "1491522"
+     },
+     {
+      "name": "orudis",
+      "rxcui": "203057"
+     },
+     {
+      "name": "zybic",
+      "rxcui": "2730291"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "M17.9",
+     "M19.90",
+     "M25.50",
+     "M54.50"
+    ],
+    "step_prior_drugs": [
+     "naproxen",
+     "ibuprofen",
+     "meloxicam",
+     "celecoxib",
+     "diclofenac sodium",
+     "diclofenac potassium",
+     "diclofenac sodium topical gel 1%",
+     "diclofenac sodium topical solution 1.5%",
+     "etodolac",
+     "flurbiprofen",
+     "indomethacin",
+     "ketoprofen",
+     "ketorolac",
+     "meclofenamate",
+     "mefenamic acid",
+     "nabumetone",
+     "oxaprozin",
+     "piroxicam",
+     "sulindac",
+     "tolmetin"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 1,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_065_coveragepositioncriteria_nonsteroidal_anti-inflammatory_drugs_(nsaids)_st.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | asthma_copd_ics_laba_inhaler | advair diskus, advair hfa, wixela inhub, fluticasone-salmeterol, breo ellipta, fluticasone furoate-vilanterol, symbicort, breyna, budesonide-formoterol, dulera",
+    "payer": "Cigna",
+    "pathway": "asthma_copd_ics_laba_inhaler",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "advair diskus",
+      "rxcui": "896189"
+     },
+     {
+      "name": "advair hfa",
+      "rxcui": "896270"
+     },
+     {
+      "name": "wixela inhub",
+      "rxcui": "2110508"
+     },
+     {
+      "name": "fluticasone-salmeterol",
+      "rxcui": null
+     },
+     {
+      "name": "breo ellipta",
+      "rxcui": "1539889"
+     },
+     {
+      "name": "fluticasone furoate-vilanterol",
+      "rxcui": "1424888"
+     },
+     {
+      "name": "symbicort",
+      "rxcui": "327148"
+     },
+     {
+      "name": "breyna",
+      "rxcui": "2597666"
+     },
+     {
+      "name": "budesonide-formoterol",
+      "rxcui": null
+     },
+     {
+      "name": "dulera",
+      "rxcui": "1372704"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info"
+    ],
+    "diagnosis_codes": [
+     "J41",
+     "J42",
+     "J43",
+     "J44",
+     "J45"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 0,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_348_coveragepositioncriteria_pulmonary_corticosteroid_laba_combination_inhalers_pa.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | migraine_acute_triptan_step_therapy | almotriptan, frova, frovatriptan, imitrex, maxalt, maxalt mlt, relpax, zomig, zolmitriptan nasal spray, treximet, sumatriptan-naproxen, symbravo, migranal, dihydroergotamine nasal spray, trudhesa, brekiya, onzetra xsail, tosymra, zembrace symtouch",
+    "payer": "Cigna",
+    "pathway": "migraine_acute_triptan_step_therapy",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "almotriptan",
+      "rxcui": "279645"
+     },
+     {
+      "name": "frova",
+      "rxcui": "322250"
+     },
+     {
+      "name": "frovatriptan",
+      "rxcui": "228783"
+     },
+     {
+      "name": "imitrex",
+      "rxcui": "217713"
+     },
+     {
+      "name": "maxalt",
+      "rxcui": "218248"
+     },
+     {
+      "name": "maxalt mlt",
+      "rxcui": "828535"
+     },
+     {
+      "name": "relpax",
+      "rxcui": "353724"
+     },
+     {
+      "name": "zomig",
+      "rxcui": "153354"
+     },
+     {
+      "name": "zolmitriptan nasal spray",
+      "rxcui": "402420"
+     },
+     {
+      "name": "treximet",
+      "rxcui": "794765"
+     },
+     {
+      "name": "sumatriptan-naproxen",
+      "rxcui": "797426"
+     },
+     {
+      "name": "symbravo",
+      "rxcui": "2711790"
+     },
+     {
+      "name": "migranal",
+      "rxcui": "42643"
+     },
+     {
+      "name": "dihydroergotamine nasal spray",
+      "rxcui": "2201618"
+     },
+     {
+      "name": "trudhesa",
+      "rxcui": "2569837"
+     },
+     {
+      "name": "brekiya",
+      "rxcui": "2714310"
+     },
+     {
+      "name": "onzetra xsail",
+      "rxcui": null
+     },
+     {
+      "name": "tosymra",
+      "rxcui": "2178068"
+     },
+     {
+      "name": "zembrace symtouch",
+      "rxcui": null
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info"
+    ],
+    "diagnosis_codes": [
+     "G43.009",
+     "G43.109",
+     "G43.909"
+    ],
+    "step_prior_drugs": [
+     "sumatriptan",
+     "rizatriptan",
+     "eletriptan",
+     "naratriptan",
+     "zolmitriptan"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 0,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_061_coveragepositioncriteria_migraine_medications_st.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | allergic_rhinitis_nasal_steroid_step | dymista, azelastine-fluticasone nasal spray, beconase aq, omnaris, qnasl, qnasl children's, ryaltris, xhance, zetonna, mometasone nasal spray, flunisolide nasal spray",
+    "payer": "Cigna",
+    "pathway": "allergic_rhinitis_nasal_steroid_step",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "dymista",
+      "rxcui": "1291861"
+     },
+     {
+      "name": "azelastine-fluticasone nasal spray",
+      "rxcui": null
+     },
+     {
+      "name": "beconase aq",
+      "rxcui": null
+     },
+     {
+      "name": "omnaris",
+      "rxcui": "683073"
+     },
+     {
+      "name": "qnasl",
+      "rxcui": "1248841"
+     },
+     {
+      "name": "qnasl children's",
+      "rxcui": null
+     },
+     {
+      "name": "ryaltris",
+      "rxcui": "2591807"
+     },
+     {
+      "name": "xhance",
+      "rxcui": "1946584"
+     },
+     {
+      "name": "zetonna",
+      "rxcui": "1242799"
+     },
+     {
+      "name": "mometasone nasal spray",
+      "rxcui": null
+     },
+     {
+      "name": "flunisolide nasal spray",
+      "rxcui": "1797862"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info"
+    ],
+    "diagnosis_codes": [
+     "J30.9",
+     "J30.2",
+     "J30.89"
+    ],
+    "step_prior_drugs": [
+     "fluticasone propionate nasal spray"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 0,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_064_coveragepositioncriteria_nasal_steroids_st.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | contraception_brand_step_therapy | nuvaring, twirla, annovera, femlyv, averi",
+    "payer": "Cigna",
+    "pathway": "contraception_brand_step_therapy",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "nuvaring",
+      "rxcui": "710529"
+     },
+     {
+      "name": "twirla",
+      "rxcui": "2388173"
+     },
+     {
+      "name": "annovera",
+      "rxcui": "2055984"
+     },
+     {
+      "name": "femlyv",
+      "rxcui": null
+     },
+     {
+      "name": "averi",
+      "rxcui": null
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info"
+    ],
+    "diagnosis_codes": [
+     "Z30.011",
+     "Z30.41",
+     "Z30.016",
+     "Z30.45",
+     "Z30.015",
+     "Z30.44"
+    ],
+    "step_prior_drugs": [
+     "generic oral contraceptives",
+     "xulane",
+     "zafemy",
+     "norelgestromin-ethinyl estradiol",
+     "etonogestrel-ethinyl estradiol vaginal ring",
+     "eluryng",
+     "enilloring",
+     "haloette"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 0,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_047_coveragepositioncriteria_contraceptives_oral_patch_products_st.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | postherpetic_neuralgia_neuropathic_pain | lidoderm, lidocaine 5% patch, ztlido, bondlido",
+    "payer": "Cigna",
+    "pathway": "postherpetic_neuralgia_neuropathic_pain",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "lidoderm",
+      "rxcui": "261555"
+     },
+     {
+      "name": "lidocaine 5% patch",
+      "rxcui": "1745091"
+     },
+     {
+      "name": "ztlido",
+      "rxcui": "2001435"
+     },
+     {
+      "name": "bondlido",
+      "rxcui": null
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info"
+    ],
+    "diagnosis_codes": [
+     "B02.29",
+     "M79.2"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 0,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_456_coveragepositioncriteria_lidocaine_patch_pa.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | low_back_pain_lidocaine_patch | lidoderm, lidocaine 5% patch, ztlido, bondlido",
+    "payer": "Cigna",
+    "pathway": "low_back_pain_lidocaine_patch",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "lidoderm",
+      "rxcui": "261555"
+     },
+     {
+      "name": "lidocaine 5% patch",
+      "rxcui": "1745091"
+     },
+     {
+      "name": "ztlido",
+      "rxcui": "2001435"
+     },
+     {
+      "name": "bondlido",
+      "rxcui": null
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "M54.50",
+     "M54.59"
+    ],
+    "step_prior_drugs": [
+     "acetaminophen",
+     "naproxen",
+     "meloxicam",
+     "celecoxib",
+     "etodolac",
+     "nabumetone",
+     "cyclobenzaprine",
+     "methocarbamol",
+     "carisoprodol",
+     "chlorzoxazone",
+     "metaxalone",
+     "orphenadrine",
+     "duloxetine",
+     "gabapentin"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 1,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_456_coveragepositioncriteria_lidocaine_patch_pa.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | chronic_non_cancer_pain_long_acting_opioid | oxycodone extended-release, morphine extended-release, hydrocodone extended-release, tapentadol extended-release, oxymorphone extended-release, hydromorphone extended-release, tramadol extended-release, buprenorphine, belbuca, butrans, hysingla er, ms contin, oxycontin, xtampza er, nucynta er, conzip",
+    "payer": "Cigna",
+    "pathway": "chronic_non_cancer_pain_long_acting_opioid",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "oxycodone extended-release",
+      "rxcui": null
+     },
+     {
+      "name": "morphine extended-release",
+      "rxcui": null
+     },
+     {
+      "name": "hydrocodone extended-release",
+      "rxcui": null
+     },
+     {
+      "name": "tapentadol extended-release",
+      "rxcui": "1148796"
+     },
+     {
+      "name": "oxymorphone extended-release",
+      "rxcui": "643115"
+     },
+     {
+      "name": "hydromorphone extended-release",
+      "rxcui": null
+     },
+     {
+      "name": "tramadol extended-release",
+      "rxcui": null
+     },
+     {
+      "name": "buprenorphine",
+      "rxcui": null
+     },
+     {
+      "name": "belbuca",
+      "rxcui": "1716058"
+     },
+     {
+      "name": "butrans",
+      "rxcui": "904871"
+     },
+     {
+      "name": "hysingla er",
+      "rxcui": "1595733"
+     },
+     {
+      "name": "ms contin",
+      "rxcui": "203354"
+     },
+     {
+      "name": "oxycontin",
+      "rxcui": "218986"
+     },
+     {
+      "name": "xtampza er",
+      "rxcui": "1790530"
+     },
+     {
+      "name": "nucynta er",
+      "rxcui": "1149366"
+     },
+     {
+      "name": "conzip",
+      "rxcui": "1148479"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 8,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_589_coveragepositioncriteria_opioids_long_acting_pa.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | male_hypogonadism_initial_testosterone_injectable | depo-testosterone, azmiro, testosterone cypionate, testosterone enanthate, xyosted, aveed, testosterone undecanoate, testopel",
+    "payer": "Cigna",
+    "pathway": "male_hypogonadism_initial_testosterone_injectable",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "depo-testosterone",
+      "rxcui": "48877"
+     },
+     {
+      "name": "azmiro",
+      "rxcui": "2694311"
+     },
+     {
+      "name": "testosterone cypionate",
+      "rxcui": null
+     },
+     {
+      "name": "testosterone enanthate",
+      "rxcui": "37859"
+     },
+     {
+      "name": "xyosted",
+      "rxcui": "2099682"
+     },
+     {
+      "name": "aveed",
+      "rxcui": "1490662"
+     },
+     {
+      "name": "testosterone undecanoate",
+      "rxcui": null
+     },
+     {
+      "name": "testopel",
+      "rxcui": "353017"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "E29.1",
+     "E23.0"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 3,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_620_testosterone_injectable_products_pa.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | male_hypogonadism_currently_on_testosterone_injectable | depo-testosterone, azmiro, testosterone cypionate, testosterone enanthate, xyosted, aveed, testosterone undecanoate, testopel",
+    "payer": "Cigna",
+    "pathway": "male_hypogonadism_currently_on_testosterone_injectable",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "depo-testosterone",
+      "rxcui": "48877"
+     },
+     {
+      "name": "azmiro",
+      "rxcui": "2694311"
+     },
+     {
+      "name": "testosterone cypionate",
+      "rxcui": null
+     },
+     {
+      "name": "testosterone enanthate",
+      "rxcui": "37859"
+     },
+     {
+      "name": "xyosted",
+      "rxcui": "2099682"
+     },
+     {
+      "name": "aveed",
+      "rxcui": "1490662"
+     },
+     {
+      "name": "testosterone undecanoate",
+      "rxcui": null
+     },
+     {
+      "name": "testopel",
+      "rxcui": "353017"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "E29.1",
+     "E23.0"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 2,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_620_testosterone_injectable_products_pa.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "UnitedHealthcare | toenail_onychomycosis_topical_antifungal | jublia, efinaconazole, tavaborole",
+    "payer": "UnitedHealthcare",
+    "pathway": "toenail_onychomycosis_topical_antifungal",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "jublia",
+      "rxcui": "1539758"
+     },
+     {
+      "name": "efinaconazole",
+      "rxcui": "1539753"
+     },
+     {
+      "name": "tavaborole",
+      "rxcui": "1543173"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "B35.1"
+    ],
+    "step_prior_drugs": [
+     "itraconazole",
+     "terbinafine",
+     "ciclopirox"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 3,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/r-z/PA-Med-Nec-Topical-Antifungals.pdf",
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
+    }
+   },
+   {
+    "key": "UnitedHealthcare | acute_migraine_cgrp_antagonist | ubrelvy",
+    "payer": "UnitedHealthcare",
+    "pathway": "acute_migraine_cgrp_antagonist",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "ubrelvy",
+      "rxcui": "2268222"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "G43.009",
+     "G43.109",
+     "G43.909"
+    ],
+    "step_prior_drugs": [
+     "almotriptan",
+     "eletriptan",
+     "frovatriptan",
+     "naratriptan",
+     "rizatriptan",
+     "sumatriptan",
+     "zolmitriptan"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 5,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/h-p/PA-Med-Nec-Migraine-Nurtec-Qulipta-Ubrelvy-Zavzpret.pdf",
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
+    }
+   },
+   {
+    "key": "UnitedHealthcare | chronic_non_neuropathic_pain_long_acting_opioid | fentanyl transdermal, methadone, morphine sulfate controlled-release, hydrocodone extended-release, hydromorphone extended-release, oxymorphone extended-release, morphine sulfate sustained-release, oxycodone controlled-release, hysingla er, ms contin, nucynta er, oxycontin, xtampza er",
+    "payer": "UnitedHealthcare",
+    "pathway": "chronic_non_neuropathic_pain_long_acting_opioid",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "fentanyl transdermal",
+      "rxcui": null
+     },
+     {
+      "name": "methadone",
+      "rxcui": null
+     },
+     {
+      "name": "morphine sulfate controlled-release",
+      "rxcui": null
+     },
+     {
+      "name": "hydrocodone extended-release",
+      "rxcui": null
+     },
+     {
+      "name": "hydromorphone extended-release",
+      "rxcui": null
+     },
+     {
+      "name": "oxymorphone extended-release",
+      "rxcui": "643115"
+     },
+     {
+      "name": "morphine sulfate sustained-release",
+      "rxcui": null
+     },
+     {
+      "name": "oxycodone controlled-release",
+      "rxcui": null
+     },
+     {
+      "name": "hysingla er",
+      "rxcui": "1595733"
+     },
+     {
+      "name": "ms contin",
+      "rxcui": "203354"
+     },
+     {
+      "name": "nucynta er",
+      "rxcui": "1149366"
+     },
+     {
+      "name": "oxycontin",
+      "rxcui": "218986"
+     },
+     {
+      "name": "xtampza er",
+      "rxcui": "1790530"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "G89.29",
+     "G89.4"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 5,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/h-p/PA-Med-Nec-Long-Acting-Opioids.pdf",
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
+    }
+   },
+   {
+    "key": "Aetna | type_2_diabetes | mounjaro",
+    "payer": "Aetna",
+    "pathway": "type_2_diabetes",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "mounjaro",
+      "rxcui": "2601734"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "quantity_limit_exceeded",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "E11",
+     "E11.9",
+     "E11.65"
+    ],
+    "step_prior_drugs": [
+     "metformin"
+    ],
+    "quantity_limit_per_30d": 4,
+    "documentation_items": 5,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.aetna.com/products/rxnonmedicare/data/2025/GIP-GLP-1_Agonist_Mounjaro_PA_with_Limit_Policy_5468-C_UDR_05-2024.html",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Aetna | type_2_diabetes | ozempic",
+    "payer": "Aetna",
+    "pathway": "type_2_diabetes",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "ozempic",
+      "rxcui": "1991307"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "quantity_limit_exceeded",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "E11",
+     "E11.9",
+     "E11.65"
+    ],
+    "step_prior_drugs": [
+     "metformin"
+    ],
+    "quantity_limit_per_30d": 1,
+    "documentation_items": 5,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.aetna.com/products/rxnonmedicare/data/2024/GLP-1_Agonist_Ozempic_PA_with_Limit_Policy_2439-C_UDR_05-2024.html",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Aetna | type_2_diabetes | farxiga, jardiance",
+    "payer": "Aetna",
+    "pathway": "type_2_diabetes",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "farxiga",
+      "rxcui": "1486972"
+     },
+     {
+      "name": "jardiance",
+      "rxcui": "1545659"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "E11",
+     "E11.9",
+     "E11.65"
+    ],
+    "step_prior_drugs": [
+     "metformin"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 3,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.aetna.com/products/rxnonmedicare/data/2025%20commercial/Antidiabetic_Agents_ST,_Post_PA_Policy_676-D,_BOG_6332-D_UDR_05-2024.html",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Aetna | attention_deficit_hyperactivity_disorder_initial | adderall, adderall xr, mydayis, amphetamine-dextroamphetamine",
+    "payer": "Aetna",
+    "pathway": "attention_deficit_hyperactivity_disorder_initial",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "adderall",
+      "rxcui": "84815"
+     },
+     {
+      "name": "adderall xr",
+      "rxcui": "540479"
+     },
+     {
+      "name": "mydayis",
+      "rxcui": "1927611"
+     },
+     {
+      "name": "amphetamine-dextroamphetamine",
+      "rxcui": "253146"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "F90.0",
+     "F90.1",
+     "F90.2",
+     "F90.9"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 3,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.aetna.com/products/rxnonmedicare/data/2024/ADHD_Agents_Post_Limit_PA_Policy_1218-J,_683-J_UDR_12-2023.html",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "UnitedHealthcare | type_2_diabetes_metformin_er_brand_step | glumetza",
+    "payer": "UnitedHealthcare",
+    "pathway": "type_2_diabetes_metformin_er_brand_step",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "glumetza",
+      "rxcui": "645109"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "E11",
+     "E11.9"
+    ],
+    "step_prior_drugs": [
+     "metformin extended-release",
+     "metformin osmotic extended-release",
+     "metformin immediate-release"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 4,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/a-g/PA-Med-Nec-Glumetza.pdf",
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
+    }
+   },
+   {
+    "key": "UnitedHealthcare | diabetes_unable_to_self_inject_inhaled_insulin | afrezza",
+    "payer": "UnitedHealthcare",
+    "pathway": "diabetes_unable_to_self_inject_inhaled_insulin",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "afrezza",
+      "rxcui": "1543203"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "E10.9",
+     "E11.9"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 6,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/a-g/PA-Med-Nec-Afrezza.pdf",
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
+    }
+   },
+   {
+    "key": "Humana | hypercholesterolemia_bempedoic_acid_statin_adjunct | nexletol",
+    "payer": "Humana",
+    "pathway": "hypercholesterolemia_bempedoic_acid_statin_adjunct",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "nexletol",
+      "rxcui": "2282409"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "E78.00",
+     "E78.01"
+    ],
+    "step_prior_drugs": [
+     "atorvastatin",
+     "rosuvastatin",
+     "simvastatin",
+     "pravastatin",
+     "lovastatin"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 2,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://assets.humana.com/is/content/humana/2026%20Enhanced-2%20PDP-Prior%20Authorizationpdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Humana | major_depressive_disorder_step_therapy | emsam",
+    "payer": "Humana",
+    "pathway": "major_depressive_disorder_step_therapy",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "emsam",
+      "rxcui": "617716"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "F32.1",
+     "F32.2",
+     "F33.1",
+     "F33.2",
+     "F32.A"
+    ],
+    "step_prior_drugs": [
+     "citalopram",
+     "fluoxetine",
+     "paroxetine",
+     "sertraline",
+     "venlafaxine",
+     "duloxetine",
+     "bupropion",
+     "mirtazapine"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 1,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://assets.humana.com/is/content/humana/2026%20Enhanced-2%20PDP-Prior%20Authorizationpdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Humana | narcolepsy_with_cataplexy_excessive_daytime_sleepiness | sodium oxybate",
+    "payer": "Humana",
+    "pathway": "narcolepsy_with_cataplexy_excessive_daytime_sleepiness",
+    "tier": "specialty",
+    "drugs": [
+     {
+      "name": "sodium oxybate",
+      "rxcui": null
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "G47.411",
+     "G47.419"
+    ],
+    "step_prior_drugs": [
+     "modafinil",
+     "armodafinil",
+     "methylphenidate",
+     "amphetamine salt combination"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 3,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://assets.humana.com/is/content/humana/2026%20Enhanced-2%20PDP-Prior%20Authorizationpdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Humana | postmenopausal_osteoporosis_teriparatide | forteo",
+    "payer": "Humana",
+    "pathway": "postmenopausal_osteoporosis_teriparatide",
+    "tier": "specialty",
+    "drugs": [
+     {
+      "name": "forteo",
+      "rxcui": "352657"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "M81.0"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 2,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://assets.humana.com/is/content/humana/2026%20Enhanced-2%20PDP-Prior%20Authorizationpdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | gerd_proton_pump_inhibitor_brand_step | aciphex, aciphex sprinkle, dexilant, dexlansoprazole, nexium, prevacid, prevacid solutab, prilosec, protonix, voquezna",
+    "payer": "Cigna",
+    "pathway": "gerd_proton_pump_inhibitor_brand_step",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "aciphex",
+      "rxcui": "261440"
+     },
+     {
+      "name": "aciphex sprinkle",
+      "rxcui": null
+     },
+     {
+      "name": "dexilant",
+      "rxcui": "902621"
+     },
+     {
+      "name": "dexlansoprazole",
+      "rxcui": "816346"
+     },
+     {
+      "name": "nexium",
+      "rxcui": "284799"
+     },
+     {
+      "name": "prevacid",
+      "rxcui": "83156"
+     },
+     {
+      "name": "prevacid solutab",
+      "rxcui": "844359"
+     },
+     {
+      "name": "prilosec",
+      "rxcui": "203345"
+     },
+     {
+      "name": "protonix",
+      "rxcui": "261624"
+     },
+     {
+      "name": "voquezna",
+      "rxcui": "2669508"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient"
+    ],
+    "diagnosis_codes": [],
+    "step_prior_drugs": [
+     "esomeprazole",
+     "lansoprazole",
+     "omeprazole",
+     "pantoprazole",
+     "rabeprazole"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 0,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_070_coveragepositioncriteria_proton_pump_inhibitors_st.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | overactive_bladder_brand_step_therapy | detrol, detrol la, ditropan xl, enablex, oxytrol, oxytrol for women, toviaz, vesicare, vesicare ls",
+    "payer": "Cigna",
+    "pathway": "overactive_bladder_brand_step_therapy",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "detrol",
+      "rxcui": "216511"
+     },
+     {
+      "name": "detrol la",
+      "rxcui": "491104"
+     },
+     {
+      "name": "ditropan xl",
+      "rxcui": null
+     },
+     {
+      "name": "enablex",
+      "rxcui": "397392"
+     },
+     {
+      "name": "oxytrol",
+      "rxcui": "356886"
+     },
+     {
+      "name": "oxytrol for women",
+      "rxcui": null
+     },
+     {
+      "name": "toviaz",
+      "rxcui": "810072"
+     },
+     {
+      "name": "vesicare",
+      "rxcui": "539812"
+     },
+     {
+      "name": "vesicare ls",
+      "rxcui": null
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info"
+    ],
+    "diagnosis_codes": [
+     "N32.81"
+    ],
+    "step_prior_drugs": [
+     "darifenacin",
+     "fesoterodine",
+     "mirabegron",
+     "myrbetriq",
+     "myrbetriq granules",
+     "gelnique",
+     "oxybutynin",
+     "solifenacin",
+     "tolterodine",
+     "trospium"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 0,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_108_coveragepositioncriteria_overactive_bladder_agents_pst.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | glaucoma_prostaglandin_analog_age_edit | bimatoprost, lumigan, zolymbus, xalatan, latanoprost, iyuzeh, xelpros, omlonti, rocklatan, travatan z, travoprost, vyzulta, zioptan, tafluprost",
+    "payer": "Cigna",
+    "pathway": "glaucoma_prostaglandin_analog_age_edit",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "bimatoprost",
+      "rxcui": null
+     },
+     {
+      "name": "lumigan",
+      "rxcui": "284771"
+     },
+     {
+      "name": "zolymbus",
+      "rxcui": "2725616"
+     },
+     {
+      "name": "xalatan",
+      "rxcui": "153159"
+     },
+     {
+      "name": "latanoprost",
+      "rxcui": null
+     },
+     {
+      "name": "iyuzeh",
+      "rxcui": "2642280"
+     },
+     {
+      "name": "xelpros",
+      "rxcui": "2056744"
+     },
+     {
+      "name": "omlonti",
+      "rxcui": "2612696"
+     },
+     {
+      "name": "rocklatan",
+      "rxcui": "2119702"
+     },
+     {
+      "name": "travatan z",
+      "rxcui": null
+     },
+     {
+      "name": "travoprost",
+      "rxcui": null
+     },
+     {
+      "name": "vyzulta",
+      "rxcui": "1988395"
+     },
+     {
+      "name": "zioptan",
+      "rxcui": "1244612"
+     },
+     {
+      "name": "tafluprost",
+      "rxcui": "1244607"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info"
+    ],
+    "diagnosis_codes": [
+     "H40.10X0",
+     "H40.059"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 0,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_585_coveragepositioncriteria_ophthalmic_prostaglandins_pa.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | postmenopausal_osteoporosis_oral_bisphosphonate_step | actonel, binosto, boniva, fosamax, fosamax plus d",
+    "payer": "Cigna",
+    "pathway": "postmenopausal_osteoporosis_oral_bisphosphonate_step",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "actonel",
+      "rxcui": "753143"
+     },
+     {
+      "name": "binosto",
+      "rxcui": "1248078"
+     },
+     {
+      "name": "boniva",
+      "rxcui": "541684"
+     },
+     {
+      "name": "fosamax",
+      "rxcui": "114265"
+     },
+     {
+      "name": "fosamax plus d",
+      "rxcui": "607553"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "M81.0"
+    ],
+    "step_prior_drugs": [
+     "atelvia"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 1,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_043_coveragepositioncriteria_bisphosphonates_oral_enhanced_st.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | severe_acne_isotretinoin_brand_step | absorica, absorica ld",
+    "payer": "Cigna",
+    "pathway": "severe_acne_isotretinoin_brand_step",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "absorica",
+      "rxcui": "1299198"
+     },
+     {
+      "name": "absorica ld",
+      "rxcui": null
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info"
+    ],
+    "diagnosis_codes": [
+     "L70.0"
+    ],
+    "step_prior_drugs": [
+     "isotretinoin",
+     "accutane",
+     "amnesteem",
+     "claravis",
+     "myorisan",
+     "zenatane"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 0,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_059_coveragepositioncriteria_isotretinoin_capsules_st.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Cigna | muscle_spasm_tizanidine_brand_step | ontralfy, zanaflex",
+    "payer": "Cigna",
+    "pathway": "muscle_spasm_tizanidine_brand_step",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "ontralfy",
+      "rxcui": "2709433"
+     },
+     {
+      "name": "zanaflex",
+      "rxcui": "153736"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info"
+    ],
+    "diagnosis_codes": [
+     "M62.830"
+    ],
+    "step_prior_drugs": [
+     "tizanidine"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 0,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_994_coveragepositioncriteria_tizanidine_products_st.pdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "UnitedHealthcare | fibromyalgia_cyclobenzaprine_sublingual | tonmya",
+    "payer": "UnitedHealthcare",
+    "pathway": "fibromyalgia_cyclobenzaprine_sublingual",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "tonmya",
+      "rxcui": "2723107"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "M79.7"
+    ],
+    "step_prior_drugs": [
+     "amitriptyline",
+     "duloxetine",
+     "gabapentin",
+     "pregabalin",
+     "milnacipran"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 5,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/r-z/PA-Med-Nec-Tonmya.pdf",
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
+    }
+   },
+   {
+    "key": "Aetna | overactive_bladder_ditropan_xl_step | ditropan xl",
+    "payer": "Aetna",
+    "pathway": "overactive_bladder_ditropan_xl_step",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "ditropan xl",
+      "rxcui": null
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "step_therapy_not_met",
+     "step_therapy_documentation_insufficient",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "N32.81"
+    ],
+    "step_prior_drugs": [
+     "oxybutynin",
+     "trospium",
+     "tolterodine"
+    ],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 1,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://www.aetna.com/products/rxnonmedicare/data/2023/Ditropan_XL_ST_with_Limit,_Post_PA_(Aetna_FI_ACF,_Aetna_FI_ACFC_Only)_Policy_2962-E_UDR_05-2023.html",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   },
+   {
+    "key": "Humana | acne_actinic_keratosis_topical_tretinoin | tretinoin gel",
+    "payer": "Humana",
+    "pathway": "acne_actinic_keratosis_topical_tretinoin",
+    "tier": "everyday",
+    "drugs": [
+     {
+      "name": "tretinoin gel",
+      "rxcui": "377962"
+     }
+    ],
+    "rules": [
+     "formulary_exclusion",
+     "insufficient_clinical_info",
+     "missing_documentation"
+    ],
+    "diagnosis_codes": [
+     "L70.0"
+    ],
+    "step_prior_drugs": [],
+    "quantity_limit_per_30d": null,
+    "documentation_items": 1,
+    "not_in_gold_rules": [],
+    "source": {
+     "url": "https://assets.humana.com/is/content/humana/2026%20Enhanced-2%20PDP-Prior%20Authorizationpdf",
+     "accepted_run": "source-watch-20261001T141437Z",
+     "snapshot_date": "2026-10-01"
+    }
+   }
+  ],
+  "not_on_file": [],
+  "not_built": [
+   {
+    "id": "plan_level",
+    "name": "Coverage per plan",
+    "why": "Not built. Templates name a payer and a drug pathway, not a plan, a line of business or a formulary tier per plan. Plan-level coverage needs plan data first."
+   },
+   {
+    "id": "policy_friction",
+    "name": "Payer policy friction",
+    "why": "Not measured. No denial or approval rate per payer is stored. The number of criteria per template is a definition, not a friction measure."
+   }
+  ]
+ },
  "not_built": {
   "state": "not_built",
   "decision": {
@@ -792,7 +6210,7 @@
    {
     "id": "runtime_cost",
     "name": "Runtime, model routing and cost per case",
-    "why": "Not stored. Intake runs record extraction latency only; no run records model routing, tokens or cost per call. Planned: per-stage timing, tokens and cost per eval run, then trajectory traces from the product."
+    "why": "Measured in section runtime: intake, deid, llm_fallback. Not built: no stage time stored yet for e2e; model routing per case is not recorded; cost in USD: no priced model has run (local models have no price, so their cost is null). Trajectory traces from the product come later (decision 0050)."
    },
    {
     "id": "per_case_results",
@@ -807,7 +6225,7 @@
    {
     "id": "site_readiness",
     "name": "Setup of a new clinic (site readiness)",
-    "why": "Not built. Planned as a view of which payers, plans and drugs have verified policy data and passing evals for a new site. The demo has no real connectors, so a setup time cannot be measured."
+    "why": "Not built. Payer and drug coverage is in `policy_coverage` (decision 0053). Source document on file, accepted 2026-10-01. Criteria not compared with the document. Passing evals per site are not built. The demo has no real connectors, so a setup time cannot be measured."
    }
   ]
  }

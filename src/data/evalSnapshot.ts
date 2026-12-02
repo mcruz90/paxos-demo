@@ -20,10 +20,15 @@ export type {
   EvalSnapshot,
   NotApplicable,
   NotBuiltItem,
+  PolicyCounts,
+  PolicyNotBuiltItem,
+  PolicyNotOnFile,
+  PolicyTemplate,
   RedteamKind,
   RunVersions,
   SectionState,
   Stage,
+  StageCost,
 } from '../generated/evalSnapshotTypes'
 
 export type NotBuiltId = NotBuiltItem['id']
@@ -70,8 +75,8 @@ export function formatSnapshotSourceNote(
   snapshot: Pick<EvalSnapshot, 'not_built' | 'case_sets'> | null | undefined,
 ): string {
   const decision = snapshot?.not_built?.decision ?? snapshot?.case_sets?.decision
-  if (!decision) return `Example snapshot (clearauth-eval PR #219). Contract: ${NOT_IN_SNAPSHOT}.`
-  return `Example snapshot (clearauth-eval PR #219). Contract: ${formatClearauthDecisionLabel(decision)}.`
+  if (!decision) return `Example snapshot (clearauth-eval). Contract: ${NOT_IN_SNAPSHOT}.`
+  return `Example snapshot (clearauth-eval). Contract: ${formatClearauthDecisionLabel(decision)}.`
 }
 
 export const EVAL_SNAPSHOT_SOURCE_NOTE = formatSnapshotSourceNote(DEFAULT_EVAL_SNAPSHOT)

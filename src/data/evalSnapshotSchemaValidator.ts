@@ -8,10 +8,14 @@ export interface JsonSchema {
   const?: unknown
   enum?: unknown[]
   type?: string | string[]
+  minimum?: number
   required?: string[]
-  additionalProperties?: boolean
+  additionalProperties?: boolean | JsonSchema
   properties?: Record<string, JsonSchema>
   items?: JsonSchema
+  if?: JsonSchema
+  then?: JsonSchema
+  else?: JsonSchema
 }
 
 const SUPPORTED_SCHEMA_KEYWORDS = new Set([
@@ -24,11 +28,19 @@ const SUPPORTED_SCHEMA_KEYWORDS = new Set([
   'const',
   'enum',
   'type',
+  'minimum',
   'required',
   'additionalProperties',
   'properties',
   'items',
+  'if',
+  'then',
+  'else',
 ])
+
+function isJsonSchemaObject(value: unknown): value is JsonSchema {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
 
 function findUnsupportedKeywords(schema: JsonSchema, path: string): string[] {
   const errors: string[] = []
@@ -37,8 +49,15 @@ function findUnsupportedKeywords(schema: JsonSchema, path: string): string[] {
       errors.push(`${path}: unsupported schema keyword "${key}"`)
     }
   }
-  if ('additionalProperties' in schema && typeof schema.additionalProperties !== 'boolean') {
-    errors.push(`${path}: unsupported schema keyword "additionalProperties" (must be boolean)`)
+  if ('additionalProperties' in schema) {
+    const ap = schema.additionalProperties
+    if (typeof ap !== 'boolean') {
+      if (isJsonSchemaObject(ap)) {
+        errors.push(...findUnsupportedKeywords(ap, `${path}.additionalProperties`))
+      } else {
+        errors.push(`${path}: unsupported schema keyword "additionalProperties"`)
+      }
+    }
   }
   if (schema.$defs) {
     for (const [k, def] of Object.entries(schema.$defs)) {
@@ -52,6 +71,11 @@ function findUnsupportedKeywords(schema: JsonSchema, path: string): string[] {
   }
   if (schema.items) {
     errors.push(...findUnsupportedKeywords(schema.items, `${path}.items`))
+  }
+  for (const branch of ['if', 'then', 'else'] as const) {
+    if (schema[branch]) {
+      errors.push(...findUnsupportedKeywords(schema[branch]!, `${path}.${branch}`))
+    }
   }
   return errors
 }
@@ -91,6 +115,12 @@ function validateObject(
     for (const key of Object.keys(obj)) {
       if (!(key in props)) errors.push(`${path}.${key}: unexpected property`)
     }
+  } else if (isJsonSchemaObject(node.additionalProperties)) {
+    for (const key of Object.keys(obj)) {
+      if (!(key in props)) {
+        errors.push(...validateNode(obj[key], node.additionalProperties, root, `${path}.${key}`))
+      }
+    }
   }
   for (const [key, propSchema] of Object.entries(props)) {
     if (key in obj) {
@@ -122,13 +152,25 @@ function validateNode(
       return errors
     }
   }
+  if (node.minimum !== undefined && typeof value === 'number' && value < node.minimum) {
+    errors.push(`${path}: expected >= ${node.minimum}, got ${value}`)
+  }
 
   if (Array.isArray(value) && node.items) {
     for (let i = 0; i < value.length; i++) {
       errors.push(...validateNode(value[i], node.items, rootSchema, `${path}[${i}]`))
     }
-  } else if (typeof value === 'object' && value !== null && !Array.isArray(value) && (node.properties || node.required)) {
+  } else if (typeof value === 'object' && value !== null && !Array.isArray(value) && (node.properties || node.required || node.additionalProperties !== undefined)) {
     errors.push(...validateObject(value as Record<string, unknown>, node, rootSchema, path))
+  }
+
+  if (node.if) {
+    const condMatches = validateNode(value, node.if, rootSchema, path).length === 0
+    if (condMatches && node.then) {
+      errors.push(...validateNode(value, node.then, rootSchema, path))
+    } else if (!condMatches && node.else) {
+      errors.push(...validateNode(value, node.else, rootSchema, path))
+    }
   }
 
   return errors
