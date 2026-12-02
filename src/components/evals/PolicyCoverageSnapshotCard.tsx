@@ -91,7 +91,7 @@ export function PolicyCoverageSnapshotCard({
             <div
               role="alert"
               className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs ${
-                age.status === 'out_of_date'
+                age.status === 'out_of_date' || age.status === 'future_date'
                   ? 'border-rose-500/40 bg-rose-500/10 text-rose-200'
                   : 'border-amber-500/40 bg-amber-500/10 text-amber-200'
               }`}

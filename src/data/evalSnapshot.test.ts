@@ -134,7 +134,7 @@ describe('real eval_snapshot.example.json v4 invariants (decisions 0049, 0050, 0
     const { snapshot: s } = parsed
 
     expect(s.schema_version).toBe('4')
-    expect(formatShortCommit(s.as_of_commit)).toBe('d80c9a65')
+    expect(formatShortCommit(s.as_of_commit)).toBe('07c6c5de')
     expect(formatSnapshotSourceNote(s)).toBe(
       `Example snapshot (clearauth-eval). Contract: clearauth-eval decision 0049 · ${s.not_built.decision.status}.`,
     )

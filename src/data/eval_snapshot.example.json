@@ -1,7 +1,7 @@
 {
  "schema_version": "4",
- "as_of_commit": "d80c9a65c29a9fac42c46289ef4c0d47d1783869",
- "generated_at": "2026-11-30T20:17:10+00:00",
+ "as_of_commit": "07c6c5debbad0aa0f3cf67f5038f3c869e1bfb5a",
+ "generated_at": "2026-12-02T17:52:44+00:00",
  "basis": "Synthetic letters, charts and cases written by one author, scored by this repository. The numbers show where each stage stands against its target, not how well it reads real documents.",
  "readiness": {
   "state": "measured",
@@ -138,8 +138,8 @@
     "right": null,
     "candidate": "the rules checker",
     "in_clearauth": false,
-    "lead": "0 serious errors in 300 charts; right on 1,650 of 1,650 criteria.",
-    "checked": "2026-11-17T17:42:51+00:00",
+    "lead": "0 serious errors in 300 charts; right on 1,628 of 1,628 criteria.",
+    "checked": "2026-11-30T23:33:42+00:00",
     "basis": "Synthetic charts; one author wrote charts and checker"
    },
    {
@@ -762,8 +762,8 @@
    },
    {
     "family": "charts",
-    "run_id": "charts-20261117T174251Z",
-    "created": "2026-11-17T17:42:51+00:00",
+    "run_id": "charts-20261130T233342Z",
+    "created": "2026-11-30T23:33:42+00:00",
     "cases": 300,
     "by_kind": {
      "all": 300
@@ -1226,7 +1226,7 @@
    "pathways": 75,
    "drugs": 376,
    "drugs_with_rxcui": 287,
-   "drug_template_pairs": 466,
+   "drug_template_pairs": 467,
    "by_payer": {
     "Aetna": 21,
     "Cigna": 48,
@@ -1235,7 +1235,7 @@
    },
    "by_rule": {
     "formulary_exclusion": 97,
-    "insufficient_clinical_info": 97,
+    "insufficient_clinical_info": 94,
     "missing_documentation": 80,
     "quantity_limit_exceeded": 5,
     "step_therapy_documentation_insufficient": 54,
@@ -1280,8 +1280,8 @@
     "not_in_gold_rules": [],
     "source": {
      "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/a-g/PA-Notification-Diabetes-Agents-GLP1-Receptor-Agonists.pdf",
-     "accepted_run": "source-watch-20261001T141437Z",
-     "snapshot_date": "2026-10-01"
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
     }
    },
    {
@@ -1359,8 +1359,8 @@
     "not_in_gold_rules": [],
     "source": {
      "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/r-z/PA-Notification-Weight-Loss.pdf",
-     "accepted_run": "source-watch-20261001T141437Z",
-     "snapshot_date": "2026-10-01"
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
     }
    },
    {
@@ -1392,8 +1392,8 @@
     "not_in_gold_rules": [],
     "source": {
      "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/h-p/PA-Med-Nec-Praluent.pdf",
-     "accepted_run": "source-watch-20261001T141437Z",
-     "snapshot_date": "2026-10-01"
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
     }
    },
    {
@@ -1426,8 +1426,8 @@
     "not_in_gold_rules": [],
     "source": {
      "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/h-p/PA-Med-Nec-Praluent.pdf",
-     "accepted_run": "source-watch-20261001T141437Z",
-     "snapshot_date": "2026-10-01"
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
     }
    },
    {
@@ -1469,12 +1469,12 @@
     ],
     "source": {
      "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/a-g/PA-Med-Nec-Adalimumab.pdf",
-     "accepted_run": "source-watch-20261001T141437Z",
-     "snapshot_date": "2026-10-01"
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
     }
    },
    {
-    "key": "UnitedHealthcare | dysphagia_inability_to_swallow_solids | prevacid solutab, arbli, atmeksi, atorvaliq, brynovin, carospir, chlorpromazine oral solution, desmoda, ezallor sprinkle, flolipid, simvastatin oral suspension, inzirqo, jylamvo, khindivi, lopressor oral solution, meloxicam suspension, norliqva, ozobax ds, pradaxa oral pellets, prograf granules, qbrelis, raldesy, renvela powder, sotylize, syndros, tezruly, tiglutik, xatmep, xromi, zonisade",
+    "key": "UnitedHealthcare | dysphagia_inability_to_swallow_solids | prevacid solutab, arbli, atmeksi, atorvaliq, brynovin, carospir, chlorpromazine oral solution, desmoda, ezallor sprinkle, flolipid, simvastatin oral suspension, inzirqo, jylamvo, khindivi, lopressor oral solution, meloxicam suspension, norliqva, ozobax ds, pradaxa oral pellets, prograf granules, qbrelis, raldesy, renvela powder, sotylize, syndros, tezruly, tiglutik, xatmep, xromi, zonisade, esomeprazole granules",
     "payer": "UnitedHealthcare",
     "pathway": "dysphagia_inability_to_swallow_solids",
     "tier": null,
@@ -1598,24 +1598,25 @@
      {
       "name": "zonisade",
       "rxcui": "2606783"
+     },
+     {
+      "name": "esomeprazole granules",
+      "rxcui": "1855312"
      }
     ],
     "rules": [
      "formulary_exclusion",
-     "insufficient_clinical_info",
      "missing_documentation"
     ],
-    "diagnosis_codes": [
-     "R13.10"
-    ],
+    "diagnosis_codes": [],
     "step_prior_drugs": [],
     "quantity_limit_per_30d": null,
     "documentation_items": 1,
     "not_in_gold_rules": [],
     "source": {
      "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/h-p/PA-Med-Nec-Non-Solid-Dosage-Forms.pdf",
-     "accepted_run": "source-watch-20261001T141437Z",
-     "snapshot_date": "2026-10-01"
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
     }
    },
    {
@@ -1916,14 +1917,9 @@
     "rules": [
      "formulary_exclusion",
      "step_therapy_not_met",
-     "step_therapy_documentation_insufficient",
-     "insufficient_clinical_info"
+     "step_therapy_documentation_insufficient"
     ],
-    "diagnosis_codes": [
-     "K21.0",
-     "K21.9",
-     "K26"
-    ],
+    "diagnosis_codes": [],
     "step_prior_drugs": [
      "esomeprazole",
      "lansoprazole capsules",
@@ -2522,8 +2518,11 @@
     ],
     "diagnosis_codes": [
      "M17.0",
-     "M17.11",
-     "M17.12",
+     "M17.1",
+     "M17.2",
+     "M17.3",
+     "M17.4",
+     "M17.5",
      "M17.9"
     ],
     "step_prior_drugs": [
@@ -2628,8 +2627,8 @@
     "not_in_gold_rules": [],
     "source": {
      "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/a-g/PA-Med-Nec-Butrans-Belbuca.pdf",
-     "accepted_run": "source-watch-20261001T141437Z",
-     "snapshot_date": "2026-10-01"
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
     }
    },
    {
@@ -3344,8 +3343,8 @@
     "not_in_gold_rules": [],
     "source": {
      "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/policies/comm-medical-drug/ophthalmologic-vegf-inhibitors.pdf",
-     "accepted_run": "source-watch-20261001T141437Z",
-     "snapshot_date": "2026-10-01"
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
     }
    },
    {
@@ -3465,10 +3464,30 @@
      "missing_documentation"
     ],
     "diagnosis_codes": [
-     "C82.90",
-     "C83.30",
-     "C85.10",
-     "C85.90"
+     "C81.0",
+     "C82.0",
+     "C82.1",
+     "C82.2",
+     "C82.3",
+     "C82.4",
+     "C82.5",
+     "C82.6",
+     "C82.8",
+     "C82.9",
+     "C83.0",
+     "C83.1",
+     "C83.3",
+     "C83.5",
+     "C83.7",
+     "C83.8",
+     "C83.9",
+     "C85.1",
+     "C85.2",
+     "C85.8",
+     "C85.9",
+     "C88.4",
+     "D47.Z1",
+     "D47.Z2"
     ],
     "step_prior_drugs": [],
     "quantity_limit_per_30d": null,
@@ -3522,8 +3541,8 @@
     ],
     "source": {
      "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/policies/comm-medical-drug/infliximab-remicade-inflectra.pdf",
-     "accepted_run": "source-watch-20261001T141437Z",
-     "snapshot_date": "2026-10-01"
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
     }
    },
    {
@@ -3631,9 +3650,14 @@
      "missing_documentation"
     ],
     "diagnosis_codes": [
-     "Z20.6",
+     "Z11.3",
+     "Z11.4",
      "Z20.2",
-     "Z11.4"
+     "Z20.6",
+     "Z29.81",
+     "Z72.51",
+     "Z72.52",
+     "Z72.53"
     ],
     "step_prior_drugs": [],
     "quantity_limit_per_30d": null,
@@ -3641,8 +3665,8 @@
     "not_in_gold_rules": [],
     "source": {
      "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/policies/comm-medical-drug/long-acting-injectable-antiretroviral-agents.pdf",
-     "accepted_run": "source-watch-20261001T141437Z",
-     "snapshot_date": "2026-10-01"
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
     }
    },
    {
@@ -3783,9 +3807,16 @@
      "missing_documentation"
     ],
     "diagnosis_codes": [
-     "C50.919",
-     "C50.911",
-     "C50.912"
+     "C50.0",
+     "C50.1",
+     "C50.2",
+     "C50.3",
+     "C50.4",
+     "C50.5",
+     "C50.6",
+     "C50.8",
+     "C50.9",
+     "C50.A"
     ],
     "step_prior_drugs": [],
     "quantity_limit_per_30d": null,
@@ -3903,8 +3934,8 @@
     ],
     "source": {
      "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/r-z/PA-Med-Nec-Rinvoq-Rinvoq_LQ.pdf",
-     "accepted_run": "source-watch-20261001T141437Z",
-     "snapshot_date": "2026-10-01"
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
     }
    },
    {
@@ -4610,11 +4641,11 @@
      "insufficient_clinical_info"
     ],
     "diagnosis_codes": [
-     "J45.909",
-     "J45.40",
-     "J44.9",
-     "J43.9",
-     "J42"
+     "J41",
+     "J42",
+     "J43",
+     "J44",
+     "J45"
     ],
     "step_prior_drugs": [],
     "quantity_limit_per_30d": null,
@@ -5046,14 +5077,10 @@
      "insufficient_clinical_info",
      "missing_documentation"
     ],
-    "diagnosis_codes": [
-     "G89.29",
-     "G89.4",
-     "M54.50"
-    ],
+    "diagnosis_codes": [],
     "step_prior_drugs": [],
     "quantity_limit_per_30d": null,
-    "documentation_items": 7,
+    "documentation_items": 8,
     "not_in_gold_rules": [],
     "source": {
      "url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_589_coveragepositioncriteria_opioids_long_acting_pa.pdf",
@@ -5216,8 +5243,8 @@
     "not_in_gold_rules": [],
     "source": {
      "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/r-z/PA-Med-Nec-Topical-Antifungals.pdf",
-     "accepted_run": "source-watch-20261001T141437Z",
-     "snapshot_date": "2026-10-01"
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
     }
    },
    {
@@ -5257,8 +5284,8 @@
     "not_in_gold_rules": [],
     "source": {
      "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/h-p/PA-Med-Nec-Migraine-Nurtec-Qulipta-Ubrelvy-Zavzpret.pdf",
-     "accepted_run": "source-watch-20261001T141437Z",
-     "snapshot_date": "2026-10-01"
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
     }
    },
    {
@@ -5335,8 +5362,8 @@
     "not_in_gold_rules": [],
     "source": {
      "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/h-p/PA-Med-Nec-Long-Acting-Opioids.pdf",
-     "accepted_run": "source-watch-20261001T141437Z",
-     "snapshot_date": "2026-10-01"
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
     }
    },
    {
@@ -5526,8 +5553,8 @@
     "not_in_gold_rules": [],
     "source": {
      "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/a-g/PA-Med-Nec-Glumetza.pdf",
-     "accepted_run": "source-watch-20261001T141437Z",
-     "snapshot_date": "2026-10-01"
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
     }
    },
    {
@@ -5556,8 +5583,8 @@
     "not_in_gold_rules": [],
     "source": {
      "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/a-g/PA-Med-Nec-Afrezza.pdf",
-     "accepted_run": "source-watch-20261001T141437Z",
-     "snapshot_date": "2026-10-01"
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
     }
    },
    {
@@ -5758,13 +5785,9 @@
     "rules": [
      "formulary_exclusion",
      "step_therapy_not_met",
-     "step_therapy_documentation_insufficient",
-     "insufficient_clinical_info"
+     "step_therapy_documentation_insufficient"
     ],
-    "diagnosis_codes": [
-     "K21.0",
-     "K21.9"
-    ],
+    "diagnosis_codes": [],
     "step_prior_drugs": [
      "esomeprazole",
      "lansoprazole",
@@ -6094,8 +6117,8 @@
     "not_in_gold_rules": [],
     "source": {
      "url": "https://www.uhcprovider.com/content/dam/provider/docs/public/prior-auth/drugs-pharmacy/commercial/r-z/PA-Med-Nec-Tonmya.pdf",
-     "accepted_run": "source-watch-20261001T141437Z",
-     "snapshot_date": "2026-10-01"
+     "accepted_run": "source-watch-20261202T054348Z",
+     "snapshot_date": "2026-12-02"
     }
    },
    {
