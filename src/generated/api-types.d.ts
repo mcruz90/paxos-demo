@@ -1027,7 +1027,7 @@ export interface components {
              * Category
              * @enum {string}
              */
-            category: "clinical_note" | "document_index" | "guideline" | "research";
+            category: "clinical_note" | "document_index" | "guideline" | "research" | "drug_label";
             /** Content Sha256 */
             content_sha256: string;
             /**
@@ -1195,7 +1195,7 @@ export interface components {
              * Category
              * @enum {string}
              */
-            category: "clinical_note" | "document_index" | "guideline" | "research";
+            category: "clinical_note" | "document_index" | "guideline" | "research" | "drug_label";
             /** Content Sha256 */
             content_sha256: string;
             /** End */
