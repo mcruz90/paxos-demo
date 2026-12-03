@@ -2,7 +2,7 @@
 
 Prior authorization lifecycle platform for Account Managers — initial PA submissions, determination review, and multi-round appeal generation. The AI handles the structural work; the AM reviews, overrides, and transmits.
 
-> `demo` branch: polished mock-data walkthrough (this repo). `main` branch: live backend build.
+> Branches: all current work lands on `demo` (the one product shell, ADR-0016); `main` has not moved since 2026-07-10 (`e699763`). Whether to retire `main` is open (ADR-0005, amendment 2026-12-03).
 
 ## Architecture
 
@@ -11,8 +11,8 @@ React Frontend (Vite + Tailwind)
         │
         │  POST /api/appeal/generate  (SSE stream; every stream ends with done|error)
         ▼
-FastAPI Backend  ──► 4-node pipeline (interim hand-rolled; LangGraph is the
-        │            committed orchestrator — ADR-0001, migration lands with Sprint 2)
+FastAPI Backend  ──► LangGraph StateGraph pipeline (agents/graph.py, ADR-0001;
+        │            live since S2 Slice 0 — see docs/architecture/02)
         │                   │
         │           [0] Security gate  security_hold requests never reach the LLM
         │           [1] Ingestion      validates AppealRequest → PipelineState
@@ -29,6 +29,8 @@ FastAPI Backend  ──► 4-node pipeline (interim hand-rolled; LangGraph is th
         └──► ETL          denial letter → AppealRequest  (Tesseract OCR + PyMuPDF;
                           sanitization + hidden-text scan set security_hold)
 ```
+
+LLM provider: `groq` is a placeholder (ADR-0002: the provider decision is open). The eval lab (clearauth-eval) measures candidates; its best so far is Qwen 3.5 0.8B via Ollama for flagged letter fields, with local token classifiers for de-identification. No Ollama provider exists here yet.
 
 Planned (not yet wired): Langfuse tracing (PHI-redacted), DSPy EHR extraction,
 Qdrant policy store — see the Roadmap. System structure and settled decisions
@@ -85,7 +87,7 @@ A live-LLM eval CLI (`evals/run_evals.py`) is planned for Sprint 4.
 | Milestone | Status |
 |---|---|
 | Demo UI — 6 fixture scenarios, full lifecycle UX, eval dashboard, guided tour | ✅ `demo` branch |
-| Live backend — 4-node pipeline, FastAPI SSE, HITL overrides, eval harness | ✅ `main` branch |
+| Live backend — LangGraph pipeline, FastAPI SSE, HITL overrides, eval harness | ✅ `demo` branch |
 | Data layer — Qdrant policy store, DSPy EHR extractor, denial letter ETL | In progress |
 | Security & compliance — Presidio PHI redaction, PostgreSQL audit log | Planned |
 | PA transmission — ePA rails (NCPDP/Da Vinci), payer submissions, determination tracking | Planned |

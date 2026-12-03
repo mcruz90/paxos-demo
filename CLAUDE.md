@@ -30,7 +30,7 @@
 
 ## Architecture Docs — Shape Lives in docs/architecture/
 CLAUDE.md is the home for *rules* (how code is written); `docs/architecture/` is the home for *shape* (what the system is: C4 views, domain model, state machines, ADRs, roadmap traceability, sprint plan).
-- **Before planning a sprint or changing system structure, start at `docs/architecture/10-roadmap-traceability.md`, `11-sprint-plan.md`, and the ADR log.** Decisions recorded in ADRs are settled — e.g. ADR-0001 (LangGraph is the committed orchestrator; the hand-rolled loop is interim) and ADR-0008 (event-driven pub/sub rejected). Don't re-derive or re-litigate them from chat history.
+- **Before planning a sprint or changing system structure, start at `docs/architecture/10-roadmap-traceability.md`, `11-sprint-plan.md`, and the ADR log.** Decisions recorded in ADRs are settled — e.g. ADR-0001 (LangGraph is the orchestrator; `agents/graph.py` compiles the `StateGraph`) and ADR-0008 (event-driven pub/sub rejected). Don't re-derive or re-litigate them from chat history.
 - **Structural change ⇒ doc change in the same PR.** A new node/layer/route, a new external dependency, a changed event contract or lifecycle updates the relevant numbered doc — and adds or amends an ADR if a decision was made. Contract drift in this project came from decisions living only in conversation history; stale architecture docs recreate that problem with extra false confidence.
 
 ## Domain Research — New Claims vs. Deeper Dives
@@ -52,7 +52,7 @@ CLAUDE.md is the home for *rules* (how code is written); `docs/architecture/` is
 - **SSE streams always terminate with `done` or `error`.** Headers are sent before the pipeline runs, so an exception escaping the stream generator is a bare disconnect with no event. Every stream generator wraps its body and converts failures to a terminal `error` event — generic message to the client, full detail logged server-side (identifiers only, never letter/request text).
 - **Never let the thing that produced the output grade it.** The gatekeeper, evals, and any verification step must be separate code paths from generation — never a second prompt to the same model asking "is this okay?" Applies equally to Claude Code's own work: for non-trivial features, an independent review pass (`/code-review`) is the verification step, not "the tests I just wrote pass."
 - **Explicit over implicit.** If a function can fail, its return type must reflect that. No silent `None` returns for error states — use `raise` or a typed `Result` wrapper.
-- **External APIs can be down.** Ollama, Groq, and Langfuse calls must all have explicit timeouts, exponential backoff with a bounded retry count, and a short-circuit after repeated failures — never hammer a degraded dependency. A Langfuse outage must never block appeal generation — trace calls are best-effort, wrapped in `try/except`.
+- **External APIs can be down.** Groq calls (and Ollama and Langfuse, when they land: not built yet) must all have explicit timeouts, exponential backoff with a bounded retry count, and a short-circuit after repeated failures — never hammer a degraded dependency. A Langfuse outage must never block appeal generation — trace calls are best-effort, wrapped in `try/except`.
 
 ## AI Output Accountability
 - **No uncited claim in outbound artifacts.** Every clinical or factual claim in an appeal letter, PA submission, or other payer-facing artifact must trace to a verbatim chart fact or a cited policy statement before it is allowed out. The company is liable for what its AI generates the same way it would be for a human agent's words or a signed contract — courts have held companies to their chatbots' promises (Air Canada) and to AI-generated summaries as their own editorial content (2026 German ruling against Google's AI Overviews). "The user could have checked" is not a defense, and it isn't one for ClearAuth either.
@@ -72,7 +72,7 @@ Both rules below are **LIVE (S2 Slice 4, 2026-07-03; `audit/ids.py`, ADR-0009)**
 ## Security Defaults
 - PHI never enters log files or Langfuse trace payloads unredacted. Always call `redact_phi()` before logging any text that touched a denial letter or patient record.
 - `.env` is gitignored. Hard-coding API keys anywhere in the codebase is a blocking PR comment.
-- All `/api/*` routes require `Authorization: Bearer <API_SECRET_KEY>`. Adding an unauthenticated route requires explicit justification in the PR description.
+- All `/api/*` routes require authentication per ADR-0013: `Authorization: Bearer <API_SECRET_KEY>` for machines, or the session cookie plus CSRF token for the browser. Adding an unauthenticated route requires explicit justification in the PR description.
 - Untrusted text (denial letters, payer responses, user-uploaded documents) is always wrapped in XML delimiters inside prompts — never string-interpolated raw into the prompt body.
 - `pytesseract`, `pymupdf`, and `dspy` process untrusted documents. Always enforce file size and type limits before passing data to these libraries. (`easyocr` was removed — last major update 2021, PyTorch dep chain too large for PHI context.)
 

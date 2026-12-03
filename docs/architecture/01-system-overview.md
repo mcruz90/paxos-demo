@@ -151,6 +151,6 @@ See the *Client consumption* section of [06-api-contract.md](06-api-contract.md)
 
 | Branch | Purpose |
 | --- | --- |
-| `main` | The real build. Backend work, golden set, CI gates. |
-| `demo` | The polished portfolio demo; deployed via `app.yaml` (DigitalOcean static site). |
-| feature branches | TDD vertical slices (`sprint-0-golden-set-etl`, `sprint-1-wiring`, `backend-security-debt`, `project-review-hardening`), merged to `main`. |
+| `demo` | The one product shell (ADR-0016): backend, frontend, CI gates; live mode off when deployed via `app.yaml` (DigitalOcean static site). All current work lands here. |
+| `main` | Not moved since 2026-07-10 (`e699763`); whether to retire it is open (ADR-0005, amendment 2026-12-03). |
+| feature branches | TDD vertical slices; merged to `demo` by pull request. |
