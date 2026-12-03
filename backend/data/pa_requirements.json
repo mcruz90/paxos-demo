@@ -29,6 +29,39 @@
       ],
       "_note": "2026-05-06 is the source revision date. The demo uses it as the earliest applicable date for this snapshot."
     },
+    "esomeprazole_granules_uhc": {
+      "drug_key": "esomeprazole_granules",
+      "drug_aliases": [
+        "esomeprazole granules",
+        "esomeprazole granules for oral suspension",
+        "esomeprazole for oral suspension"
+      ],
+      "plan_id": "UHC-CHOICE-2026",
+      "payer": "UnitedHealthcare",
+      "drug": "Esomeprazole granules for oral suspension",
+      "source_policy": "golden/policies/esomeprazole_granules_uhc.md",
+      "criteria_text": "Generic esomeprazole granules for oral suspension. The patient cannot ingest a tablet or capsule due to age, oral or motor difficulties, or dysphagia, or uses a feeding tube for medication administration. Approval period: 12 months.",
+      "indications": ["dysphagia", "inability to swallow solids", "feeding tube for medication administration"],
+      "effective_from": "2026-08-01",
+      "effective_until": "2026-12-01",
+      "icd10_codes": ["R13.10"]
+    },
+    "esomeprazole_granules_uhc_2040_40": {
+      "drug_key": "esomeprazole_granules",
+      "drug_aliases": [
+        "esomeprazole granules",
+        "esomeprazole granules for oral suspension",
+        "esomeprazole for oral suspension"
+      ],
+      "plan_id": "UHC-CHOICE-2026",
+      "payer": "UnitedHealthcare",
+      "drug": "Esomeprazole granules for oral suspension",
+      "source_policy": "golden/policies/esomeprazole_granules_uhc.md",
+      "criteria_text": "UHC program 2026 P 2040-40. Generic esomeprazole granules for oral suspension. The patient cannot ingest a tablet or capsule due to age, oral or motor difficulties, or dysphagia, or uses a feeding tube for medication administration. Approval period: 12 months.",
+      "indications": ["dysphagia", "inability to swallow solids", "unable to swallow tablets due to age", "unable to swallow capsules due to age", "oral or motor difficulties", "feeding tube for medication administration"],
+      "effective_from": "2026-12-01",
+      "icd10_codes": ["R13.10"]
+    },
     "esomeprazole_uhc_pediatric": {
       "anchor_id": "esomeprazole_uhc_pediatric",
       "drug_key": "esomeprazole",
