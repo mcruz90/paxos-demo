@@ -3,6 +3,7 @@
 from dataclasses import replace
 from hashlib import sha256
 
+import psycopg
 import pytest
 
 from cases.assessment_sources import PediatricFixtureReader
@@ -37,6 +38,16 @@ def discover(client, path):
 
 def command(item, key):
     return {"result_id": item["result_id"], "request_id": key, "expected_revision": 1}
+
+
+def test_attach_request_role_schema():
+    from main import app
+
+    schema = app.openapi()["components"]["schemas"]["AttachResult"]
+    role = schema["properties"]["role"]
+    assert "role" not in schema["required"]
+    assert role.get("default") is None
+    assert {"type": "null"} in role.get("anyOf", [])
 
 
 def test_independent_notes_and_exact_reload(anchor):
@@ -165,7 +176,10 @@ def test_literature_context_and_patient_evidence_rejection(anchor, monkeypatch, 
     assert response.status_code == 200 and response.json()["role"] == "context_only"
     assert client.post(url, json=explicit).json() == response.json()
     assert client.post(url, json=body).status_code == 409
-    assert client.post(url, json=command(item, "implicit")).json()["role"] == "context_only"
+    implicit = command(item, "implicit")
+    attached = client.post(url, json=implicit).json()
+    assert attached["role"] == "context_only"
+    assert client.post(url, json=implicit | {"role": None}).json() == attached
     assert client.get(path + "/assessment").json() == assessment.json()
 
 
@@ -184,10 +198,33 @@ def test_legacy_attachment_role_and_role_specific_replay(anchor):
     assert client.get(url).json()[0]["role"] == "patient_evidence"
     body = command(item, "note")
     first = client.post(url, json=body).json()
+    assert item["category"] == "clinical_note"
     assert first["role"] == "patient_evidence" and first["item"] == item
+    assert client.post(url, json=body | {"role": None}).json() == first
     assert client.post(url, json=body | {"role": "patient_evidence"}).status_code == 409
     explicit = command(item, "note-context") | {"role": "context_only"}
     second = client.post(url, json=explicit).json()
     assert second["role"] == "context_only"
     assert client.post(url, json=explicit | {"role": "patient_evidence"}).status_code == 409
     assert client.get(url).json()[-2:] == [first, second]
+
+
+def test_receipt_prevents_deleting_attachment(anchor):
+    client, path, target = anchor
+    item = discover(client, path)[0]
+    body = command(item, "protected-attachment")
+    response = client.post(path + "/attachments", json=body)
+    assert response.status_code == 200
+    attachment_id = response.json()["attachment_id"]
+
+    with connection_for(target) as conn:
+        with pytest.raises(psycopg.errors.ForeignKeyViolation), conn.transaction():
+            conn.execute(
+                "DELETE FROM discovery_attachments WHERE attachment_id = %s", (attachment_id,)
+            )
+        assert conn.execute(
+            "SELECT 1 FROM discovery_attachments WHERE attachment_id = %s", (attachment_id,)
+        ).fetchone() == (1,)
+        assert conn.execute(
+            "SELECT request_id FROM discovery_receipts WHERE attachment_id = %s", (attachment_id,)
+        ).fetchone() == (body["request_id"],)
