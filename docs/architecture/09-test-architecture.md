@@ -1,6 +1,6 @@
 # 09 — Test Architecture
 
-*Verified against source 2026-07-02 (branch `project-review-hardening`).*
+*Verified against source 2026-07-02 (branch `project-review-hardening`). Module counts re-checked 2026-12-03 on `demo`; the per-module prose below is still the July list.*
 
 Testing follows CLAUDE.md TDD: a failing test **before** production code
 (Red → Green → Refactor, committed separately — see the `test(hard-N): RED` /
@@ -13,16 +13,16 @@ behavior against it.
 ```mermaid
 flowchart TB
     e2e["Playwright E2E — e2e/*.spec.ts (13 specs + screenshot baselines)<br/>NOT in CI · 10/13 failing (known debt)"]
-    int["Backend integration — tests/integration/ (2 modules)<br/>full pipeline + SSE endpoint over MockLLMBackend, no network"]
+    int["Backend integration — tests/integration/ (20 modules)<br/>full pipeline + SSE endpoint over MockLLMBackend, no network"]
     contract["Contract & parity — tests/contract/test_fhi_compat.py ·<br/>tests/unit/test_schema_parity.py · src/data/scenarios_parity.test.ts"]
-    unit["Unit — backend tests/unit/ (23 modules) + frontend Vitest<br/>(pipeline/letter/payload/lifecycle/versioning + scenario data)"]
+    unit["Unit — backend tests/unit/ (68 modules) + frontend Vitest<br/>(pipeline/letter/payload/lifecycle/versioning + scenario data)"]
     evals2["Eval layer — evals/appeal_evals.py (5 deterministic dimensions) ·<br/>golden-set compliance CI gate · future run_evals.py (live-LLM, manual)"]
 
     e2e --- int --- contract --- unit
     unit -.- evals2
 ```
 
-### Backend unit (`backend/tests/unit/`, 23 modules)
+### Backend unit (`backend/tests/unit/`, 68 modules)
 
 One module per unit of behavior, mirroring the layer map: the four nodes
 (`test_ingestion_node`, `test_retrieval_node`, `test_synthesis_node`,

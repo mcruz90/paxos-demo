@@ -42,3 +42,5 @@ backend breaking the deployed demo).
   files).
 - Anyone reading the repo must know which branch they're on before judging
   it — the demo branch is *supposed* to be a mock. This ADR is the pointer.
+
+**Amendment (2026-12-03, fact check, no decision):** all current work lands on `demo` (the one product shell, ADR-0016); `main` has not moved since 2026-07-10 (`e699763`) — 410 commits ahead of `main` on 2026-12-02. The two-branch table above no longer describes the repo. Retiring `main`, or syncing it, is for the owner to decide.
