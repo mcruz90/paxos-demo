@@ -463,10 +463,9 @@ export interface components {
             result_id: string;
             /**
              * Role
-             * @description If omitted, literature defaults to context_only and other sources to patient_evidence.
-             * @enum {string}
+             * @description When role is omitted or null, the server selects the role by source category: context_only for literature and patient_evidence for clinical notes.
              */
-            role?: "patient_evidence" | "context_only";
+            role?: ("patient_evidence" | "context_only") | null;
         };
         /** AttachmentRequest */
         AttachmentRequest: {

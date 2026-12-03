@@ -17,7 +17,7 @@ def change_attachment(
     store: DiscoveryStore, body: AttachmentRequest, operation: str, target: str
 ) -> CaseAttachment:
     key = (*store.scope, store.actor, body.request_id)
-    requested_role = body.requested_role if isinstance(body, AttachResult) else None
+    requested_role = body.role if isinstance(body, AttachResult) else None
     binding = (operation, target, body.expected_revision)
     prior = store.conn.execute(
         "SELECT operation,target_id::text,revision,attachment_id::text,requested_role "

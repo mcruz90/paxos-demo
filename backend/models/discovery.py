@@ -39,14 +39,13 @@ def attachment_role(category: SourceCategory, requested: EvidenceRole | None) ->
 
 class AttachResult(AttachmentRequest):
     result_id: PersistentCaseId
-    role: EvidenceRole = Field(
-        default_factory=lambda: "patient_evidence",
-        description="If omitted, literature defaults to context_only and other sources to patient_evidence.",
+    role: EvidenceRole | None = Field(
+        default=None,
+        description=(
+            "When role is omitted or null, the server selects the role by source category: "
+            "context_only for literature and patient_evidence for clinical notes."
+        ),
     )
-
-    @property
-    def requested_role(self) -> EvidenceRole | None:
-        return self.role if "role" in self.model_fields_set else None
 
 
 class SourceIdentity(FrozenRecord):
