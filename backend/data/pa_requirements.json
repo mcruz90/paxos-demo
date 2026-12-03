@@ -98,7 +98,8 @@
       ],
       "effective_from": "2026-05-01",
       "icd10_categories": [
-        "M05"
+        "M05",
+        "M06"
       ]
     }
   }

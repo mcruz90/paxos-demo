@@ -4,7 +4,7 @@ from datetime import date
 
 import pytest
 
-from agents.requirements_lookup import resolve_requirements
+from agents.requirements_lookup import resolve_pack_with_trace, resolve_requirements
 
 _AS_OF = date(2026, 11, 19)
 _DEMO_REQUESTS = [
@@ -104,3 +104,21 @@ def test_normalization_cannot_turn_incompatible_requests_into_matches(
     assert resolution == "generic"
     assert reason in context
     assert "PA Requirements" not in context
+
+
+@pytest.mark.parametrize(
+    ("diagnosis", "pack_id", "hold_reason"),
+    [
+        ("M06.9", "humira_cigna", None),
+        ("M05.79", "humira_cigna", None),
+        ("M79.7", None, "indication_mismatch"),
+    ],
+)
+def test_humira_pack_diagnosis_categories(
+    diagnosis: str, pack_id: str | None, hold_reason: str | None
+) -> None:
+    trace = resolve_pack_with_trace(
+        "CIGNA-IP0652-2026", "humira", diagnosis=diagnosis, as_of=_AS_OF
+    )
+    assert trace.selected_pack_id == pack_id
+    assert trace.hold_reason == hold_reason
