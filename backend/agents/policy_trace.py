@@ -28,6 +28,7 @@ HoldReason = Literal[
     "missing_effective_date",
     "no_effective_version",
     "ambiguous_policy",
+    "formulary_exclusion",
 ]
 
 

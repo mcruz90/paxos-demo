@@ -59,6 +59,14 @@
       "source_policy": "golden/policies/esomeprazole_granules_uhc.md",
       "criteria_text": "UHC program 2026 P 2040-40. Generic esomeprazole granules for oral suspension. The patient cannot ingest a tablet or capsule due to age, oral or motor difficulties, or dysphagia, or uses a feeding tube for medication administration. Approval period: 12 months.",
       "indications": ["dysphagia", "inability to swallow solids", "unable to swallow tablets due to age", "unable to swallow capsules due to age", "oral or motor difficulties", "feeding tube for medication administration"],
+      "excluded_products": [
+        "Nexium for Oral Suspension (esomeprazole)",
+        "Nexium for Oral Suspension",
+        "Nexium suspension",
+        "Nexium (esomeprazole) for Oral Suspension",
+        "Nexium (esomeprazole) oral suspension",
+        "Nexium oral suspension"
+      ],
       "effective_from": "2026-12-01",
       "icd10_codes": ["R13.10"]
     },
@@ -129,6 +137,13 @@
       "indications": [
         "Rheumatoid Arthritis"
       ],
+      "initial_ra_binding": {
+        "policy_id": "PSM013",
+        "version_date": "2026-08-20",
+        "effective_from": "2026-12-01",
+        "clinical_policy": "IP0652 (2026-12-01) §7.A",
+        "note": "demo binding, decision 0061; plan drug list not stated by the source"
+      },
       "effective_from": "2026-05-01",
       "icd10_categories": [
         "M05",

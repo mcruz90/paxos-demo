@@ -11,6 +11,7 @@ from typing import Literal, Self
 
 from pydantic import BaseModel, Field, TypeAdapter, ValidationError, model_validator
 
+from agents.policy_exclusion import matches_label, matches_product
 from agents.policy_trace import (
     HoldReason,
     PolicyCandidateElimination,
@@ -22,13 +23,8 @@ from models.schemas import PaResolution
 
 _REQUIREMENTS_PATH = Path(__file__).parent.parent / "data" / "pa_requirements.json"
 _ICD10_CODE = re.compile(r"(?<![\w.])[A-Z][0-9][0-9A-Z](?:\.[0-9A-Z]{1,4})?(?!\w|\.[A-Z0-9])")
-_STRENGTH = re.compile(
-    r"(?<![\w./-])\d+(?:\.\d+)?\s*(?:mcg|mg|g|ml|units?)"
-    r"(?:\s*/\s*(?:\d+(?:\.\d+)?\s*)?ml)?(?![\w/-])"
-)
-_PRODUCT_WITH_INGREDIENT = re.compile(r"([^()]+) \(([^()]+)\)(.*)")
-
 _HOLD_MESSAGES: dict[HoldReason, str] = {
+    "formulary_exclusion": "Hold for a formulary exception request.",
     "missing_policy": "Obtain the policy for the requested plan.",
     "product_mismatch": "Confirm the requested product and formulation.",
     "missing_indication": "Confirm the indication for the request.",
@@ -45,7 +41,17 @@ class AutoProcessRule(BaseModel):
     quote: str = Field(min_length=1)
 
 
+class InitialRaBinding(BaseModel):
+    policy_id: str
+    version_date: date
+    effective_from: date
+    clinical_policy: str
+    note: str
+
+
 class _PaPack(BaseModel):
+    initial_ra_binding: InitialRaBinding | None = None
+    excluded_products: list[str] = Field(default_factory=list)
     pack_id: str | None = None
     anchor_id: str | None = None
     plan_id: str
@@ -93,30 +99,10 @@ def _load_requirements() -> dict[str, list[_PaPack]]:
 _BY_PLAN_ID = _load_requirements()
 
 
-def _normalize_label(value: str) -> str:
-    return " ".join(value.casefold().split())
-
-
-def _matches(value: str, labels: list[str]) -> bool:
-    normalized = _normalize_label(value)
-    return bool(normalized) and any(normalized == _normalize_label(label) for label in labels)
-
-
-def _matches_product(value: str, pack: _PaPack) -> bool:
-    label = _normalize_label(_STRENGTH.sub(" ", value.casefold()))
-    if _matches(label, pack.drug_aliases):
-        return True
-    pair = _PRODUCT_WITH_INGREDIENT.fullmatch(label)
-    if pair is None:
-        return False
-    first, second, formulation = pair.groups()
-    return _matches(f"{second} ({first}){formulation}", pack.drug_aliases)
-
-
 def _matches_indication(value: str, pack: _PaPack) -> bool:
     codes = _ICD10_CODE.findall(value.upper())
     if not codes:
-        return _matches(value, pack.indications)
+        return matches_label(value, pack.indications)
     return all(
         code in pack.icd10_codes or code.partition(".")[0] in pack.icd10_categories
         for code in codes
@@ -156,7 +142,14 @@ def _evaluate_candidate(
     has_diagnosis: bool,
     as_of: date | None,
 ) -> tuple[PolicyStage, HoldReason | None]:
-    if not _matches_product(drug, pack):
+    if (
+        matches_product(drug, pack.excluded_products)
+        and as_of is not None
+        and pack.applies_on(as_of)
+        and _matches_indication(diagnosis, pack)
+    ):
+        return "product", "formulary_exclusion"
+    if not matches_product(drug, pack.drug_aliases):
         return "product", "product_mismatch"
     if not has_diagnosis:
         return "indication", "missing_indication"
@@ -204,6 +197,7 @@ def _scan_candidates(
     furthest_stage: PolicyStage = "product"
     furthest_reason: HoldReason = "product_mismatch"
     stage_rank = {"product": 1, "indication": 2, "effective_date": 3}
+    highest_rank = 1
 
     for idx, pack in enumerate(candidates):
         pack_id = _pack_label(pack, idx)
@@ -212,7 +206,9 @@ def _scan_candidates(
             survivors.append((pack_id, pack))
             continue
         rows.append(_record(pack, pack_id, "eliminated", stage, reason))
-        if stage_rank[stage] > stage_rank[furthest_stage]:
+        rank = 4 if reason == "formulary_exclusion" else stage_rank[stage]
+        if rank > highest_rank:
+            highest_rank = rank
             furthest_stage = stage
             furthest_reason = reason
     return rows, survivors, furthest_stage, furthest_reason

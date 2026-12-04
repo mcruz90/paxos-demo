@@ -608,10 +608,12 @@ export interface components {
             duration_approval?: components["schemas"]["DurationApproval"] | null;
             /** Findings */
             findings: components["schemas"]["AssessmentCriterion"][];
+            /** Hold Reason */
+            hold_reason?: ("missing_policy" | "product_mismatch" | "missing_indication" | "indication_mismatch" | "missing_effective_date" | "no_effective_version" | "ambiguous_policy" | "formulary_exclusion") | null;
             /** Next Action */
             next_action: string | null;
             /** Pathway */
-            pathway: ("no_pa_required" | "step_therapy" | "swallowing" | "feeding_tube") | null;
+            pathway: ("no_pa_required" | "step_therapy" | "swallowing" | "feeding_tube" | "exception_request" | "initial_pa") | null;
             /** Policy Sha256 */
             policy_sha256: string | null;
             /** Ready */

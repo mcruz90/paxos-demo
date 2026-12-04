@@ -11,7 +11,8 @@ from dataclasses import replace
 from datetime import date
 from hashlib import sha256
 
-from agents.requirements_lookup import AutoProcessRule, resolve_pack
+from agents.requirements_lookup import AutoProcessRule, resolve_pack_with_trace
+from cases import granules_assessment, humira_assessment
 from cases.assessment_records import MAX_AGE_YEARS, Assessment, Finding
 from cases.dose_fixture import DoseDocuments
 from cases.dose_review import dose_review
@@ -23,6 +24,7 @@ from cases.pediatric_findings import (
     finding,
     observations,
     patient_values,
+    validated_citations,
 )
 from models.case_evidence import CaseRecord, SourceVersion
 
@@ -168,18 +170,55 @@ def assess_case(
     duration_decision: DurationDecision | None = None,
     dose_documents: DoseDocuments | None = None,
 ) -> Assessment:
-    """Derive findings for the pinned pediatric appeal. Other valid packs require review."""
-    facts = observations(case, sources)
-    pack, _ = resolve_pack(plan_id, drug, diagnosis=diagnosis, as_of=as_of)
-    if isinstance(pack, str):
-        return _policy_hold(case, "policy", pack, dose_documents)
+    """Assess the applicable versioned policy using the original scoped records."""
+    citations = tuple(validated_citations(case, sources))
+    trace = resolve_pack_with_trace(plan_id, drug, diagnosis=diagnosis, as_of=as_of)
+    pack = trace.pack
+    if pack is None:
+        if not trace.hold_reason or not trace.hold_message:
+            return _policy_hold(
+                case, "policy_review", "Review the incomplete policy resolution.", dose_documents
+            )
+        held = _policy_hold(case, "policy", trace.hold_message, dose_documents)
+        pathway = "exception_request" if trace.hold_reason == "formulary_exclusion" else None
+        return replace(held, hold_reason=trace.hold_reason, pathway=pathway)
     text = pack.criteria_text
     digest = sha256(text.encode()).hexdigest()
-    if (
-        digest != _PEDIATRIC_POLICY
-        or pack.auto_process is None
-        or _rule_digest(pack.auto_process) != _RULE_DIGEST
-    ):
+    patient = tuple(cite for cite in citations if cite.role == "patient")
+    if (pack.pack_id, digest) == ("esomeprazole_granules_uhc_2040_40", granules_assessment.DIGEST):
+        result = granules_assessment.assess_granules(case, text, patient)
+        return replace(result, dose_review=dose_review(dose_documents, False))
+    if (pack.pack_id, digest) == (
+        "humira_cigna",
+        humira_assessment.DIGEST,
+    ) and humira_assessment.bound(pack.initial_ra_binding, as_of):
+        result = humira_assessment.assess_humira(case, text, patient, dob, service_date)
+        return replace(result, dose_review=dose_review(dose_documents, False))
+    return _assess_pediatric(
+        case,
+        text,
+        digest,
+        pack.auto_process,
+        observations(citations),
+        dob,
+        service_date,
+        duration_decision,
+        dose_documents,
+    )
+
+
+def _assess_pediatric(
+    case: CaseRecord,
+    text: str,
+    digest: str,
+    rule: AutoProcessRule | None,
+    facts: dict[str, list[Observation]],
+    dob: date | None,
+    service_date: date | None,
+    duration_decision: DurationDecision | None,
+    dose_documents: DoseDocuments | None,
+) -> Assessment:
+    if digest != _PEDIATRIC_POLICY or rule is None or _rule_digest(rule) != _RULE_DIGEST:
         return _policy_hold(
             case,
             "policy_review",
@@ -188,7 +227,7 @@ def assess_case(
             text,
             digest,
         )
-    result = _pediatric(case, text, facts, dob, service_date, pack.auto_process.under_years)
+    result = _pediatric(case, text, facts, dob, service_date, rule.under_years)
     result = replace(result, dose_review=dose_review(dose_documents, True))
     if duration_decision and result.ready:
         approval = duration_approval(duration_decision)
