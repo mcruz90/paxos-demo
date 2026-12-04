@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from typing import Literal
 
+from agents.policy_trace import HoldReason
 from cases.dose_review import DoseReview
 from cases.duration_approval import DurationApproval
 from models.case_evidence import CaseRecord, SourceVersion
@@ -58,6 +59,8 @@ class Assessment:
     duration_approval: DurationApproval | None = None
 
     dose_review: DoseReview | None = None
+
+    hold_reason: HoldReason | None = None
 
     @property
     def revision(self) -> int:

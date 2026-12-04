@@ -558,6 +558,27 @@
             "title": "Findings",
             "type": "array"
           },
+          "hold_reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "missing_policy",
+                  "product_mismatch",
+                  "missing_indication",
+                  "indication_mismatch",
+                  "missing_effective_date",
+                  "no_effective_version",
+                  "ambiguous_policy",
+                  "formulary_exclusion"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hold Reason"
+          },
           "next_action": {
             "anyOf": [
               {
@@ -578,7 +599,9 @@
                   "no_pa_required",
                   "step_therapy",
                   "swallowing",
-                  "feeding_tube"
+                  "feeding_tube",
+                  "exception_request",
+                  "initial_pa"
                 ],
                 "type": "string"
               },

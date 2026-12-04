@@ -87,10 +87,7 @@ class Observation:
     citation: Citation
 
 
-def observations(
-    case: CaseRecord, sources: Iterable[SourceVersion]
-) -> dict[str, list[Observation]]:
-    rows: dict[str, list[Observation]] = defaultdict(list)
+def validated_citations(case: CaseRecord, sources: Iterable[SourceVersion]) -> Iterable[Citation]:
     seen: set[str] = set()
     for source in sources:
         if (source.case_id, source.tenant_id) != (case.case_id, case.tenant_id):
@@ -107,9 +104,15 @@ def observations(
             line = raw.rstrip("\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029")
             if line.strip():
                 cite = Citation.from_line(source, offset, line)
-                for key, value in classify(line):
-                    rows[key].append(Observation(value, cite))
+                yield cite
             offset += len(raw)
+
+
+def observations(citations: Iterable[Citation]) -> dict[str, list[Observation]]:
+    rows: dict[str, list[Observation]] = defaultdict(list)
+    for cite in citations:
+        for key, value in classify(cite.excerpt):
+            rows[key].append(Observation(value, cite))
     return rows
 
 

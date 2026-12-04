@@ -6,6 +6,7 @@ from typing import Annotated, Literal
 from fastapi import Request
 from pydantic import BaseModel, Field
 
+from agents.policy_trace import HoldReason
 from cases.assessment import assess_case
 from cases.assessment_records import MAX_AGE_YEARS, Assessment, Finding
 from cases.assessment_sources import SourceReader
@@ -42,7 +43,18 @@ class CaseAssessment(BaseModel):
     revision: Revision
     findings: tuple[AssessmentCriterion, ...] = Field(max_length=16)
     ready: bool
-    pathway: Literal["no_pa_required", "step_therapy", "swallowing", "feeding_tube"] | None
+    pathway: (
+        Literal[
+            "no_pa_required",
+            "step_therapy",
+            "swallowing",
+            "feeding_tube",
+            "exception_request",
+            "initial_pa",
+        ]
+        | None
+    )
+    hold_reason: HoldReason | None = Field(default=None, exclude_if=lambda value: value is None)
     blockers: tuple[RecordId, ...] = Field(max_length=16)
     policy_sha256: Digest | None
     duration_approval: DurationApproval | None = None
@@ -105,6 +117,7 @@ def public_assessment(case: CaseRecord, reader: SourceReader) -> CaseAssessment:
             "ready": result.ready,
             "pathway": result.pathway,
             "blockers": result.blockers,
+            "hold_reason": result.hold_reason,
             "policy_sha256": result.policy_sha256,
             "age_years": result.age_years,
             "duration_approval": result.duration_approval,

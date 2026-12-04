@@ -53,3 +53,28 @@ def test_bound_fixture_returns_only_its_case_and_revision(browser, monkeypatch):
     assert client.get(ROOT + "/" + other["case_id"] + "/assessment").json()["blockers"] == [
         "sources"
     ]
+
+
+def test_group_a_brand_hold_exposes_exception_contract(browser, monkeypatch):
+    from dataclasses import replace
+    from datetime import date
+
+    from api.assessment import assessment_reader
+    from cases.assessment_sources import PediatricFixtureReader
+    from main import app
+
+    client, _ = browser
+    case = client.post(ROOT, json=KEY).json()
+    bound = PediatricFixtureReader(case["case_id"], case["tenant_id"], case["patient_ref"])
+
+    class GroupAReader:
+        def read(self, record):
+            return replace(bound.read(record), diagnosis="R13.10", policy_date=date(2026, 12, 2))
+
+    monkeypatch.setitem(app.dependency_overrides, assessment_reader, GroupAReader)
+    response = client.get(ROOT + "/" + case["case_id"] + "/assessment")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["ready"] is False and data["pathway"] == "exception_request"
+    assert data["blockers"] == ["policy"] and data["hold_reason"] == "formulary_exclusion"
+    assert "exception request" in data["next_action"]
