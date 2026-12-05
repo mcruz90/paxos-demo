@@ -64,7 +64,7 @@ const _golden = goldenRaw as unknown as GoldenFixture
 
 // ---------------------------------------------------------------------------
 // Canonical anchor → frontend scenario key mapping
-// Only the three primary anchors (one per drug); clinical_pa scenarios only.
+// Only the primary anchors (one per drug); clinical_pa scenarios only.
 // ---------------------------------------------------------------------------
 
 const ANCHOR_JOIN: Array<{
@@ -97,6 +97,35 @@ const ANCHOR_JOIN: Array<{
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
+
+const criterionLabels: Record<string, Record<string, string>> = {
+  ozempic_cigna: {
+    t2dm_diagnosis: 'Confirmed Diagnosis: Type 2 Diabetes Mellitus (T2DM)',
+    adult_age_threshold: 'Patient Age ≥ 18 Years (Ozempic Minimum Age Threshold)',
+    no_concomitant_glp1: 'No Concomitant GLP-1 or GLP-1/GIP Agonist on Active Medication List',
+    indication_t2dm_only: 'Indication Confirmed as T2DM Glycemic Control (Not Weight Loss)',
+  },
+  esomeprazole_uhc_pediatric: {
+    gerd_diagnosis: 'Confirmed GERD Diagnosis with Erosive Esophagitis (K21.0)',
+    age_6_or_older: 'Patient Age ≥ 6 Years',
+    ppi_step_therapy: 'Tablet PPI Step Therapy — Bypassed via Swallowing-Limitation Pathway (No Tablet Trial)',
+    swallowing_limitation: 'Documented Oral-Motor Dysphagia — Tablet/Capsule PPIs Cannot Be Safely Swallowed',
+  },
+  livdelzi_cigna_hepatology: {
+    pbc_diagnosis: 'Confirmed PBC Diagnosis (≥2 of 3 AASLD criteria)',
+    adult_age_18: 'Patient Age ≥ 18 Years',
+    no_decompensation: 'No Current or Prior Hepatic Decompensation Event',
+    specialist_prescriber: 'Specialist Prescriber (Gastroenterologist / Hepatologist / Transplant Physician)',
+    udca_trial_duration: 'Inadequate Response to Ursodiol ≥12 Months',
+  },
+  humira_cigna: {
+    ra_diagnosis: 'Confirmed Diagnosis: Seropositive Rheumatoid Arthritis (M05.79)',
+    adult_age_18: 'Patient Age ≥ 18 Years (IP0652 §7.A.i)',
+    csdmard_trial_methotrexate: 'Conventional Synthetic DMARD Trial ≥ 3 Months — Methotrexate (IP0652 §7.A.ii)',
+    rheumatologist_prescriber: 'Prescribed by or in Consultation with a Rheumatologist (IP0652 §7.A.iii)',
+    preferred_product_exception: 'Preferred-Product Step Therapy / Exception — Non-Preferred Brand Humira',
+  },
+}
 
 function goldenClinicalPaFor(anchorId: string): GoldenScenario {
   const s = _golden.scenarios.find(
@@ -160,6 +189,28 @@ describe('Anchor-join parity: golden scenarios.json ↔ frontend scenarios.tsx',
         expect(feFirst).toBe(goldenFirst)
       })
 
+      it('covers every golden and frontend criterion exactly once', () => {
+        const labels = criterionLabels[anchorId]
+        expect(Object.keys(labels).sort()).toEqual(golden.criteria.map(c => c.key).sort())
+        expect(fe.criteriaResults.map(c => c.rule.label).sort()).toEqual(Object.values(labels).sort())
+        expect(new Set(Object.values(labels)).size).toBe(golden.criteria.length)
+      })
+
+      for (const { key, ground_truth_status } of golden.criteria) {
+        it(`matches golden status for ${key}`, () => {
+          expect(['found', 'needs_review', 'conflict', 'not_required']).toContain(ground_truth_status)
+          const label = criterionLabels[anchorId][key]
+          const row = fe.criteriaResults.find(c => c.rule.label === label)
+          expect(row?.status).toBe(ground_truth_status)
+        })
+      }
+
+      it('matches appealability and resolution path to the frontend lifecycle', () => {
+        const lifecycle = fe.lifecycle ?? 'appeal'
+        expect(golden.expected_outcome.appealable).toBe(lifecycle === 'appeal')
+        expect(golden.expected_outcome.resolution_path).toBe(lifecycle)
+      })
+
       it('plan_id agrees', () => {
         expect(fe.planId).toBe(golden.plan_id)
       })
@@ -198,4 +249,28 @@ describe('client DOB agrees with every DOB the scenario narrative states', () =>
       expect(stated).toEqual([client.patientDob])
     })
   }
+})
+
+describe('Livdelzi dated evidence', () => {
+  const fe = scenarios['gilead-livdelzi']
+  const labels = criterionLabels.livdelzi_cigna_hepatology
+  const golden = goldenRaw.scenarios.find(s => s.scenario_id === 'livdelzi_cigna_hepatology_clinical_pa')!
+  for (const key of ['adult_age_18', 'no_decompensation', 'udca_trial_duration']) {
+    it(`preserves the golden dates in the finding and citation for ${key}`, () => {
+      const evidence = golden.criteria.find(c => c.key === key)!.evidence_summary
+      const dates = evidence.match(/\b\d{2}\/(?:\d{2}\/)?\d{4}\b/g) ?? []
+      expect(dates.length).toBeGreaterThan(0)
+      const label = labels[key]
+      for (const date of dates) {
+        expect(fe.criteriaResults.find(c => c.rule.label === label)?.note).toContain(date)
+        expect(fe.citations[label].text).toContain(date)
+      }
+    })
+  }
+
+  it('dates the filing to the request in the medication history', () => {
+    const requestDate = golden.criteria.find(c => c.key === 'udca_trial_duration')!.evidence_summary.match(/PA request \(([^)]+)\)/)?.[1]
+    expect(requestDate).toBeTruthy()
+    expect(fe.timeline?.find(e => e.label === 'PA Filed')?.date).toBe(requestDate)
+  })
 })

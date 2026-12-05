@@ -1,3 +1,4 @@
+import { conflictScenario } from './conflictScenario.fixture'
 import { describe, expect, it } from 'vitest'
 import { patientProfiles } from '../../data/patients'
 import { scenarios } from '../../data/scenarios'
@@ -10,7 +11,7 @@ import {
 } from './previewHelpers'
 
 describe('sortCriteriaForReview', () => {
-  const livdelzi = scenarios['gilead-livdelzi']
+  const livdelzi = conflictScenario
 
   it('sorts open conflicts before needs_review before satisfied while preserving origIdx', () => {
     const sorted = sortCriteriaForReview(livdelzi.criteriaResults, EMPTY_LOCAL_CASE_STATE)
@@ -48,7 +49,7 @@ describe('buildQaSuggestions', () => {
 })
 
 describe('classifyCriterionTaxonomy', () => {
-  const livdelzi = scenarios['gilead-livdelzi']
+  const livdelzi = conflictScenario
   const humira = scenarios['humira-cigna']
   const ozempicDocGap = scenarios['novo-ozempic-docgap']
 
@@ -63,7 +64,7 @@ describe('classifyCriterionTaxonomy', () => {
     expect(classifyCriterionTaxonomy(docGap, EMPTY_LOCAL_CASE_STATE).code).toBe('records_needed')
 
     const spec = livdelzi.criteriaResults.find(c => c.status === 'needs_review')!
-    expect(classifyCriterionTaxonomy(spec, EMPTY_LOCAL_CASE_STATE).code).toBe('records_needed')
+    expect(classifyCriterionTaxonomy(spec, EMPTY_LOCAL_CASE_STATE).code).toBe('not_documented')
 
     const foundCrit = livdelzi.criteriaResults.find(c => c.status === 'found')!
     expect(classifyCriterionTaxonomy(foundCrit, EMPTY_LOCAL_CASE_STATE).code).toBe('met')
