@@ -128,7 +128,7 @@ export function createLiveCaseQueueController({
     }
   }
 
-  const loadFirstPage = async () => {
+  const loadFirstPage = async (clearAssessments = false) => {
     if (disposed) return
     listController?.abort()
     loadMoreController?.abort()
@@ -142,6 +142,11 @@ export function createLiveCaseQueueController({
     try {
       const page = await api.listCases({ limit: pageSize }, { signal: ctrl.signal })
       if (disposed || ctrl.signal.aborted) return
+      if (clearAssessments) {
+        abortAllAssessments()
+        assessmentsByKey = {}
+        errorsByKey = {}
+      }
       items = page.cases
       nextCursor = page.next_cursor ?? null
       loading = false
@@ -195,10 +200,7 @@ export function createLiveCaseQueueController({
 
   const refresh = async () => {
     if (disposed) return
-    abortAllAssessments()
-    assessmentsByKey = {}
-    errorsByKey = {}
-    await loadFirstPage()
+    await loadFirstPage(true)
   }
 
   const dispose = () => {
@@ -210,5 +212,5 @@ export function createLiveCaseQueueController({
     abortAllAssessments()
   }
 
-  return { getState: () => snapshot, loadFirstPage, loadMore, refresh, dispose }
+  return { getState: () => snapshot, loadFirstPage: () => loadFirstPage(false), loadMore, refresh, dispose }
 }
