@@ -79,6 +79,21 @@ jobs:
   backend-integration:
     name: Backend integration tests (MockLLMBackend)
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18.7-bookworm@sha256:ece55f7868da684e400f82f1030a050718adbdd65c23aa500c486f6e2950dc0f
+        env:
+          POSTGRES_DB: clearauth_integration_test
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci_only
+        ports:
+          - "127.0.0.1:55432:5432"
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -p 5432 -U ci -d clearauth_integration_test"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql://ci:ci_only@127.0.0.1:55432/clearauth_integration_test
+      REQUIRE_POSTGRES_TESTS: "1"
     steps:
       - uses: actions/checkout@v4
       - name: Install Tesseract OCR (required by pytesseract)
