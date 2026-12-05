@@ -76,6 +76,8 @@ SEEDS: dict[str, AnchorSeed] = {
             "indication not confirmed as limited to glycemic management in Type II Diabetes; "
             "concurrent obesity documentation may indicate weight-loss use outside policy scope"
         ),
+        determination_date="2026-06-08",
+        prescription_date="2026-06-03",
         icd_code="E11.9",
     ),
     "esomeprazole_uhc_pediatric": AnchorSeed(
@@ -128,7 +130,7 @@ PROFILES: dict[str, ScenarioProfile] = {
                 rule_type="diagnostic",
                 status="met",
                 evidence=(
-                    "HbA1c 8.2% on 03/14/2024 (ref range < 5.7%). "
+                    "HbA1c 8.2% on 06/05/2026 (ref range < 5.7%). "
                     "ICD-10 E11.9 documented in chart since 2019. "
                     "Fasting glucose 187 mg/dL confirming active T2DM."
                 ),
@@ -139,7 +141,7 @@ PROFILES: dict[str, ScenarioProfile] = {
                 rule_type="diagnostic",
                 status="met",
                 evidence=(
-                    "Patient DOB 03/14/1972; age 52 at time of request. "
+                    "Patient DOB 03/14/1972; age 54 at time of request. "
                     "Cigna GLP-1 policy minimum age 18 years met."
                 ),
             ),
@@ -149,7 +151,7 @@ PROFILES: dict[str, ScenarioProfile] = {
                 rule_type="safety",
                 status="met",
                 evidence=(
-                    "Current medication list reviewed 03/14/2024: metformin 1000 mg BID, "
+                    "Current medication list reviewed 06/05/2026: metformin 1000 mg BID, "
                     "lisinopril 10 mg, atorvastatin 40 mg. "
                     "No other GLP-1 or GLP-1/GIP agonist (Wegovy, Trulicity, Mounjaro, "
                     "Saxenda, Zepbound) on active list."
@@ -162,7 +164,7 @@ PROFILES: dict[str, ScenarioProfile] = {
                 status="needs_review",
                 review_note=(
                     "Chart includes BMI 33.2 kg/m2 and a notation 'weight management goals "
-                    "discussed' from 01/10/2024 visit. Payer requests clarification that "
+                    "discussed' from 04/02/2026 visit. Payer requests clarification that "
                     "Ozempic is prescribed solely for T2DM glycemic control and not for "
                     "obesity/weight-loss management, which falls under a separate policy."
                 ),

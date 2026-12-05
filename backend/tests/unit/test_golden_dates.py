@@ -1,4 +1,4 @@
-"""Date-consistency guards for generated golden-set documents (Livdelzi)."""
+"""Date-consistency guards for generated golden-set documents (Livdelzi and Ozempic)."""
 
 from __future__ import annotations
 
@@ -25,6 +25,33 @@ def _livdelzi_dates() -> tuple[date, date]:
     ursodiol_start = datetime.strptime(start_match.group(1), "%m/%d/%Y").date()
     request_date = datetime.strptime(req_match.group(1), "%m/%d/%Y").date()
     return ursodiol_start, request_date
+
+
+def _ozempic_dates() -> tuple[date, date]:
+    profile = PROFILES["ozempic_cigna"]
+    by_key = {c.key: c for c in profile.criteria}
+    visit_match = re.search(
+        r"from (\d{2}/\d{2}/\d{4}) visit",
+        by_key["indication_t2dm_only"].review_note,
+    )
+    med_match = re.search(
+        r"reviewed (\d{2}/\d{2}/\d{4})",
+        by_key["no_concomitant_glp1"].evidence,
+    )
+    hba1c_match = re.search(
+        r"HbA1c 8\.2% on (\d{2}/\d{2}/\d{4})",
+        by_key["t2dm_diagnosis"].evidence,
+    )
+    assert visit_match is not None, "Missing office visit date in Ozempic profile"
+    assert med_match is not None, "Missing medication review date in Ozempic profile"
+    assert hba1c_match is not None, "Missing HbA1c date in Ozempic profile"
+    visit_date = datetime.strptime(visit_match.group(1), "%m/%d/%Y").date()
+    med_review_date = datetime.strptime(med_match.group(1), "%m/%d/%Y").date()
+    hba1c_date = datetime.strptime(hba1c_match.group(1), "%m/%d/%Y").date()
+    assert med_review_date == hba1c_date, (
+        f"Ozempic med review date {med_review_date} != HbA1c date {hba1c_date}"
+    )
+    return visit_date, med_review_date
 
 
 def test_livdelzi_determination_and_snippet_dates_on_or_after_request() -> None:
@@ -58,4 +85,37 @@ def test_livdelzi_rx_date_brackets_between_ursodiol_start_and_request() -> None:
     assert ursodiol_start <= rx_date <= request_date, (
         f"Livdelzi Rx date {rx_date} must lie between ursodiol start {ursodiol_start} "
         f"and PA request {request_date}"
+    )
+
+
+def test_ozempic_determination_and_snippet_dates_on_or_after_request() -> None:
+    """Generated Ozempic denial letter and snippets must not predate the request."""
+    doc = generate_documents(
+        SEEDS["ozempic_cigna"],
+        PROFILES["ozempic_cigna"],
+    )
+    _, request_date = _ozempic_dates()
+    denial_date = _header_date(doc.denial_letter_text)
+    assert denial_date >= request_date, (
+        f"Ozempic denial letter date {denial_date} precedes request {request_date}"
+    )
+    for idx, snippet in enumerate(doc.clinical_snippets):
+        snippet_date = _header_date(snippet)
+        assert snippet_date >= request_date, (
+            f"Ozempic clinical snippet[{idx}] date {snippet_date} precedes request {request_date}"
+        )
+
+
+def test_ozempic_rx_date_brackets_between_visit_and_request() -> None:
+    """Generated Ozempic Rx snippet must set prescription_date between visit and request."""
+    seed = SEEDS["ozempic_cigna"]
+    doc = generate_documents(seed, PROFILES["ozempic_cigna"])
+    visit_date, request_date = _ozempic_dates()
+    rx_date = _header_date(doc.rx_snippet)
+    assert seed.prescription_date is not None, (
+        "Ozempic seed must set prescription_date explicitly instead of falling back to "
+        "determination_date"
+    )
+    assert visit_date <= rx_date <= request_date, (
+        f"Ozempic Rx date {rx_date} must lie between visit {visit_date} and request {request_date}"
     )
