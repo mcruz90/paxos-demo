@@ -196,7 +196,7 @@
           "rule_type": "diagnostic",
           "ground_truth_status": "found",
           "confidence": 0.99,
-          "evidence_summary": "DOB 11/07/1970; age 54 at time of request",
+          "evidence_summary": "DOB 11/07/1970; age 55 at time of request",
           "grounding": {
             "doc_ref": "clinical_01_adult_age_18.txt",
             "section": "Finding"
@@ -208,7 +208,7 @@
           "rule_type": "safety",
           "ground_truth_status": "found",
           "confidence": 0.93,
-          "evidence_summary": "No ascites, variceal bleeding, or hepatic encephalopathy through 03/2024; MELD score 9",
+          "evidence_summary": "No ascites, variceal bleeding, or hepatic encephalopathy through 05/2026; MELD score 9",
           "grounding": {
             "doc_ref": "clinical_02_no_decompensation.txt",
             "section": "Finding"
@@ -232,7 +232,7 @@
           "rule_type": "temporal",
           "ground_truth_status": "needs_review",
           "confidence": 0.72,
-          "evidence_summary": "Ursodiol initiated 06/15/2023; duration at PA request (02/20/2024) ~8 months; ALP still elevated but 12-month minimum not yet reached",
+          "evidence_summary": "Ursodiol initiated 10/02/2025; duration at PA request (06/09/2026) ~8 months; ALP still elevated but 12-month minimum not yet reached",
           "grounding": {
             "doc_ref": "clinical_04_udca_trial_duration.txt",
             "section": "Finding"

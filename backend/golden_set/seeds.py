@@ -222,8 +222,8 @@ PROFILES: dict[str, ScenarioProfile] = {
                 rule_type="diagnostic",
                 status="met",
                 evidence=(
-                    "ALP 198 U/L (ref < 115 U/L) on 02/20/2024. "
-                    "AMA positive (titer 1:640) on 01/08/2024. "
+                    "ALP 198 U/L (ref < 115 U/L) on 05/20/2026. "
+                    "AMA positive (titer 1:640) on 04/27/2026. "
                     "Meets AASLD 2021 diagnostic criteria: 2 of 3 criteria present "
                     "(elevated ALP above ULN + positive AMA); liver biopsy not required."
                 ),
@@ -234,7 +234,7 @@ PROFILES: dict[str, ScenarioProfile] = {
                 rule_type="diagnostic",
                 status="met",
                 evidence=(
-                    "Patient DOB 11/07/1970; age 54 at time of request. "
+                    "Patient DOB 11/07/1970; age 55 at time of request. "
                     "Cigna Livdelzi policy requires patient be at least 18 years old."
                 ),
             ),
@@ -244,9 +244,9 @@ PROFILES: dict[str, ScenarioProfile] = {
                 rule_type="safety",
                 status="met",
                 evidence=(
-                    "Hepatology notes reviewed through 03/2024: no history of ascites, "
+                    "Hepatology notes reviewed through 05/2026: no history of ascites, "
                     "variceal bleeding, or hepatic encephalopathy. MELD score 9. "
-                    "Liver function compensated per Dr. Okonkwo attestation 02/20/2024."
+                    "Liver function compensated per Dr. Okonkwo attestation 06/09/2026."
                 ),
             ),
             CriterionSpec(
@@ -266,8 +266,8 @@ PROFILES: dict[str, ScenarioProfile] = {
                 rule_type="temporal",
                 status="needs_review",
                 review_note=(
-                    "Ursodiol 300 mg TID initiated 06/15/2023 per pharmacy records. "
-                    "Duration at time of PA request (02/20/2024): approximately 8 months. "
+                    "Ursodiol 300 mg TID initiated 10/02/2025 per pharmacy records. "
+                    "Duration at time of PA request (06/09/2026): approximately 8 months. "
                     "Cigna policy requires at least 12 continuous months before Livdelzi "
                     "is considered. ALP remains elevated (198 U/L) but duration requirement "
                     "is not yet met."
