@@ -106,6 +106,8 @@ SEEDS: dict[str, AnchorSeed] = {
             "inadequate documentation of UDCA trial duration; "
             "prescriber attestation of at least twelve continuous months required"
         ),
+        determination_date="2026-07-02",
+        prescription_date="2026-05-28",
         # K74.3 = Primary Biliary Cholangitis (PBC).
         # K83.01 = Primary SCLEROSING Cholangitis — a different disease; corrected here.
         icd_code="K74.3",
