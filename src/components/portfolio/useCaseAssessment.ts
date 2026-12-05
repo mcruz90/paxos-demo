@@ -1,22 +1,27 @@
 import { useEffect, useState } from 'react'
 import { ApiError, getCaseAssessment } from '../../lib/api'
 import type { CaseAssessment } from '../../lib/wire'
-import type { Client } from '../../types'
 import type { LiveShellSession } from '../live/SessionGate'
 
 const BOUND_PEDIATRIC_CASE_ID: string | undefined = import.meta.env.VITE_PEDIATRIC_CASE_ID
 
-export function resolveBackendCaseId(client: Client | null): string | undefined {
-  if (!client) return undefined
-  if (client.backendCaseId) return client.backendCaseId
-  if (client.scenarioId === 'pediatric-esomeprazole' && BOUND_PEDIATRIC_CASE_ID) {
+export type BackendCaseTarget = {
+  patientRef?: string
+  backendCaseId?: string
+  scenarioId?: string
+} | null
+
+export function resolveBackendCaseId(target: BackendCaseTarget): string | undefined {
+  if (!target) return undefined
+  if (target.backendCaseId) return target.backendCaseId
+  if (target.scenarioId === 'pediatric-esomeprazole' && BOUND_PEDIATRIC_CASE_ID) {
     return BOUND_PEDIATRIC_CASE_ID
   }
   return undefined
 }
 
 export function useCaseAssessment(
-  client: Client | null,
+  target: BackendCaseTarget,
   live?: LiveShellSession,
 ): { assessment: CaseAssessment | null; loading: boolean; error: string | null } {
   const [state, setState] = useState<{
@@ -25,8 +30,8 @@ export function useCaseAssessment(
     error: string | null
   }>({ key: '', assessment: null, error: null })
 
-  const caseId = resolveBackendCaseId(client)
-  const patientRef = client?.patientRef
+  const caseId = resolveBackendCaseId(target)
+  const patientRef = target?.patientRef
   const key = live && patientRef && caseId ? `${patientRef}:${caseId}` : ''
 
   useEffect(() => {

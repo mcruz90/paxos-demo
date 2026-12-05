@@ -34,6 +34,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 
 from api.auth import router as auth_router
+from api.cases import list_router as cases_list_router
 from api.cases import router as cases_router
 from api.discovery import router as discovery_router
 from api.observations import router as observations_router
@@ -107,6 +108,7 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(observations_router)
 app.include_router(cases_router)
+app.include_router(cases_list_router)
 app.include_router(discovery_router)
 
 # ---------------------------------------------------------------------------

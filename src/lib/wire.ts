@@ -35,8 +35,10 @@ export type InitialPaDoneEvent = Schemas['InitialPaDoneEvent']
 export type AuditRecordsResponse = Schemas['AuditRecordsResponse']
 export type PendingReviewsResponse = Schemas['PendingReviewsResponse']
 
-// Patient-scoped case metadata & assessment (T-04..T-16).
+// Patient-scoped case metadata & assessment (T-04..T-16) and bounded queue list (G-20).
 export type CaseCreateRequest = Schemas['CaseCreateRequest']
+export type CaseListItem = Schemas['CaseListItem']
+export type CaseListResponse = Schemas['CaseListResponse']
 export type CaseRecord = Schemas['CaseRecord']
 export type CaseAssessment = Schemas['CaseAssessment']
 export type AssessmentCriterion = Schemas['AssessmentCriterion']
