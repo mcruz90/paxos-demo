@@ -3,7 +3,15 @@
 from collections.abc import Iterator
 from contextlib import contextmanager
 
-from models.schemas import CaseAccess, CaseCreateRequest, CaseEventRecord, CaseIdentity, CaseRecord
+from cases.store_rules import DEFAULT_CASE_LIST_LIMIT, CaseListCursor
+from models.schemas import (
+    CaseAccess,
+    CaseCreateRequest,
+    CaseEventRecord,
+    CaseIdentity,
+    CaseListResponse,
+    CaseRecord,
+)
 from storage.case_authorization import CaseAccessDenied, resolve_case_access
 from storage.case_repository import CaseRepository
 from storage.config import DatabaseConfig
@@ -41,6 +49,15 @@ class CaseService:
                 raise CaseAccessDenied()
             result = repo.events_for_case(grant, case_id)
         return result
+
+    def list_cases(
+        self,
+        *,
+        limit: int = DEFAULT_CASE_LIST_LIMIT,
+        cursor: CaseListCursor | None = None,
+    ) -> CaseListResponse:
+        with checked_connection(self.config) as conn:
+            return CaseRepository(conn).list_cases(self.identity, limit=limit, cursor=cursor)
 
     @contextmanager
     def discovery(

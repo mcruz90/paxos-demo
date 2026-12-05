@@ -28,7 +28,7 @@ export function EvidencePane({
   sourceBodies,
   discovery,
 }: {
-  scenario: ScenarioConfig
+  scenario?: ScenarioConfig
   phi: PhiDictionary | null
   showCitations: boolean
   onToggleCitations: () => void
@@ -42,7 +42,7 @@ export function EvidencePane({
   sourceBodies?: Record<string, string>
   discovery?: CaseDiscoveryRailProps
 }) {
-  const docs = ensureSourceDocuments(scenario)
+  const docs = scenario ? ensureSourceDocuments(scenario) : []
   const wiredDocs = assessment ? buildAssessmentSourceDocs(assessment, sourceBodies) : null
   const activeCriterionId = assessment && activeCiteIndex !== null
     ? assessment.findings[activeCiteIndex]?.criterion_id ?? null
@@ -138,7 +138,7 @@ export function EvidencePane({
               sourceBodies={sourceBodies}
               onOpenDiscovery={discovery ? () => setCiteView('discovery') : undefined}
             />
-          ) : docCount && citeView === 'source' ? (
+          ) : scenario && docCount && citeView === 'source' ? (
             <SourceDocViewer
               scenario={scenario}
               activeCiteIndex={activeCiteIndex}

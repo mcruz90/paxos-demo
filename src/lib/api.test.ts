@@ -6,6 +6,7 @@ import {
   streamPaSubmit,
   getAuditRecords,
   getPendingReviews,
+  listCases,
   login,
   logout,
   me,
@@ -150,6 +151,39 @@ describe('getPendingReviews', () => {
     const body = await getPendingReviews()
     expect(fetchMock.mock.calls[0][0]).toBe('/api/reviews/pending')
     expect(body.reviews).toEqual([])
+  })
+})
+
+describe('listCases', () => {
+  it('GETs /api/cases with optional limit and cursor and cookie credentials', async () => {
+    const fetchMock = stubFetch(
+      new Response('{"cases":[],"next_cursor":null}', {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    )
+    const body = await listCases({ limit: 10, cursor: 'abc_1' })
+    const [url, init] = fetchMock.mock.calls[0]
+    expect(url).toBe('/api/cases?limit=10&cursor=abc_1')
+    expect(init?.method).toBe('GET')
+    expect(init?.credentials).toBe('include')
+    expect(body.cases).toEqual([])
+  })
+
+  it('GETs bare /api/cases when no params are passed and throws ApiError(401)', async () => {
+    const fetchMock = stubFetch(
+      new Response('{"cases":[],"next_cursor":null}', {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }),
+    )
+    await listCases()
+    expect(fetchMock.mock.calls[0][0]).toBe('/api/cases')
+
+    stubFetch(new Response('{"detail":"Session required"}', { status: 401 }))
+    const err = await listCases().catch(e => e)
+    expect(err).toBeInstanceOf(ApiError)
+    expect((err as ApiError).status).toBe(401)
   })
 })
 

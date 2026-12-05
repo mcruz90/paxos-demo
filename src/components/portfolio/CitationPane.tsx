@@ -112,7 +112,7 @@ export function CitationPane({
   compactHeader = false,
   assessment,
 }: {
-  scenario: ScenarioConfig
+  scenario?: ScenarioConfig
   highlightedIndex: number | null
   onSelectIndex: (idx: number | null) => void
   compactHeader?: boolean
@@ -144,7 +144,7 @@ export function CitationPane({
       <div ref={containerRef} className="flex-1 overflow-y-auto p-4 space-y-3">
         {assessment ? (
           <WiredAssessmentCitations assessment={assessment} highlightedIndex={highlightedIndex} onSelectIndex={onSelectIndex} />
-        ) : scenario.criteriaResults.map((cr, idx) => {
+        ) : scenario ? scenario.criteriaResults.map((cr, idx) => {
           const cite = scenario.citations[cr.rule.label]
           const isHighlighted = highlightedIndex === idx
 
@@ -202,7 +202,7 @@ export function CitationPane({
               )}
             </button>
           )
-        })}
+        }) : null}
       </div>
     </div>
   )

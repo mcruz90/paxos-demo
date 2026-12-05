@@ -15,6 +15,7 @@ describe('buildManifest — demo (simulated) mode', () => {
 
   it('keeps the fixture-driven portfolio queue as the simulated demo tree', () => {
     expect(manifest.O7_portfolio_queue_sim).toBe('simulated')
+    expect((manifest as Record<string, string>).O7_portfolio_queue).toBe('simulated')
   })
 
   it('hides the live-only units — the demo tells its own simulated story', () => {
@@ -43,6 +44,10 @@ describe('buildManifest — live mode', () => {
 
   it('marks O4_generate live — SU slice 2 wires the real generate SSE stream', () => {
     expect(manifest.O4_generate).toBe('live')
+  })
+
+  it('marks O7_portfolio_queue live — G-20 wires the live Case Queue', () => {
+    expect((manifest as Record<string, string>).O7_portfolio_queue).toBe('live')
   })
 })
 

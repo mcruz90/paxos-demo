@@ -19,6 +19,7 @@ import { ROLE_DEFAULT_VIEW, VIEW_ROLE } from './navConfig'
 import { OnboardingView } from './OnboardingView'
 import { PlatformView } from './PlatformView'
 import { applyPayerDecision, quickApproveClient, resolveSidebarNav, setClientStatus } from './portfolio/caseQueue'
+import { LiveCaseQueueView } from './portfolio/LiveCaseQueueView'
 import { SplitPortfolioView } from './portfolio/SplitPortfolioView'
 import { Sidebar } from './Sidebar'
 import { SponsorView } from './SponsorView'
@@ -61,6 +62,57 @@ function ShellViewRouter({
     case 'inspector':
       return <ConceptBInspectorView selectedScenarioId={inspectScenarioId} onSelectScenarioId={setInspectScenarioId} live={live} manifest={manifest} />
   }
+}
+
+export function PortfolioShellSlot({
+  live,
+  manifest,
+  clients,
+  onOpenCase,
+  onQuickApprove,
+  onPayerDecision,
+  onUpdateClientStatus,
+  onCaseOpenChange,
+  onInspectInBuild,
+  activeScenarioOverride,
+  queueResetNonce,
+}: {
+  live?: LiveShellSession
+  manifest: ReturnType<typeof buildManifest>
+  clients: Client[]
+  onOpenCase: (sid: string, status: CaseStatus) => void
+  onQuickApprove: (sid: string) => void
+  onPayerDecision: (sid: string, decision: 'accepted' | 'disputed') => void
+  onUpdateClientStatus: (sid: string, status: CaseStatus) => void
+  onCaseOpenChange: (open: boolean) => void
+  onInspectInBuild: (sid: string) => void
+  activeScenarioOverride: string | null | undefined
+  queueResetNonce: number
+}) {
+  const basePortfolio = (
+    <SplitPortfolioView
+      clients={clients} onOpenCase={onOpenCase} onQuickApprove={onQuickApprove} onPayerDecision={onPayerDecision}
+      onUpdateClientStatus={onUpdateClientStatus} generateCap={manifest.O4_generate} live={live}
+      onCaseOpenChange={onCaseOpenChange} onInspectInBuild={onInspectInBuild} activeScenarioOverride={activeScenarioOverride} queueResetNonce={queueResetNonce}
+    />
+  )
+  if (!live) return basePortfolio
+
+  const isLiveQueue = manifest.O7_portfolio_queue === 'live'
+  return (
+    <div className="flex-1 flex flex-col overflow-hidden">
+      <div className="px-4 py-1.5 border-b border-slate-800 flex items-center gap-2 text-xs text-slate-400">
+        <CapabilityChip cap={isLiveQueue ? manifest.O7_portfolio_queue : manifest.O7_portfolio_queue_sim} />
+        {isLiveQueue ? 'Case Queue — live backend cases' : 'Fixture-driven case queue — not live backend data'}
+      </div>
+      <div className="flex-1 flex overflow-hidden min-h-0">
+        {isLiveQueue ? (
+          <LiveCaseQueueView live={live} resetNonce={queueResetNonce} onCaseOpenChange={onCaseOpenChange} />
+        ) : basePortfolio}
+        <LiveOpsRail manifest={manifest} live={live} />
+      </div>
+    </div>
+  )
 }
 
 // The single product shell (ADR-0016). In demo mode (`live` absent — every
@@ -151,28 +203,21 @@ export function AppShell({ live }: { live?: LiveShellSession }) {
     } else setTourStepIndex(next)
   }
 
-  const basePortfolio = (
-    <SplitPortfolioView
-      clients={clients} onOpenCase={openCase} onQuickApprove={handleQuickApprove} onPayerDecision={handlePayerDecision}
-      onUpdateClientStatus={handleUpdateClientStatus} generateCap={manifest.O4_generate} live={live}
-      onCaseOpenChange={setIsSidebarCollapsed} onInspectInBuild={handleInspectInBuild} activeScenarioOverride={portfolioScenarioOverride} queueResetNonce={queueResetNonce}
+  const portfolioEl = (
+    <PortfolioShellSlot
+      live={live}
+      manifest={manifest}
+      clients={clients}
+      onOpenCase={openCase}
+      onQuickApprove={handleQuickApprove}
+      onPayerDecision={handlePayerDecision}
+      onUpdateClientStatus={handleUpdateClientStatus}
+      onCaseOpenChange={setIsSidebarCollapsed}
+      onInspectInBuild={handleInspectInBuild}
+      activeScenarioOverride={portfolioScenarioOverride}
+      queueResetNonce={queueResetNonce}
     />
   )
-
-  // Live mode: the fixture queue wears its SIMULATED label and the slice-1
-  // live units (O7 queue, O5 resume, B8 audit) rail alongside.
-  const portfolioEl = live ? (
-    <div className="flex-1 flex flex-col overflow-hidden">
-      <div className="px-4 py-1.5 border-b border-slate-800 flex items-center gap-2 text-xs text-slate-400">
-        <CapabilityChip cap={manifest.O7_portfolio_queue_sim} />
-        Fixture-driven case queue — not live backend data
-      </div>
-      <div className="flex-1 flex overflow-hidden min-h-0">
-        {basePortfolio}
-        <LiveOpsRail manifest={manifest} live={live} />
-      </div>
-    </div>
-  ) : basePortfolio
 
   return (
     <div className="flex flex-col h-screen bg-slate-950 text-white overflow-hidden">
