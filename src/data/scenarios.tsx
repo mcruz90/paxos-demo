@@ -116,7 +116,7 @@ export const initialClients: Client[] = [
     id: 3, name: 'Case #PH-2847', patientRef: 'PT-2847', drug: 'Livdelzi', categoryLabel: 'Hepatology',
     patientDisplayName: 'Diane Okafor',   patientDob: '11/07/1970',  payer: 'Cigna',
     gapSummary: 'Ursodiol trial duration falls short of the 12-month requirement',
-    status: 'exception',        clientType: 'patient', lastUpdated: 'Jun 9, 2026',
+    status: 'exception',        clientType: 'patient', lastUpdated: 'Nov 17, 2026',
     scenarioId: 'gilead-livdelzi',        deadline: 'Due today',      urgency: 'today',
   },
   {

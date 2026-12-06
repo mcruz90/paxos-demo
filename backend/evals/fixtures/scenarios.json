@@ -208,7 +208,7 @@
           "rule_type": "safety",
           "ground_truth_status": "found",
           "confidence": 0.93,
-          "evidence_summary": "No ascites, variceal bleeding, or hepatic encephalopathy through 05/2026; MELD score 9",
+          "evidence_summary": "No ascites, variceal bleeding, or hepatic encephalopathy through 10/2026; MELD score 9",
           "grounding": {
             "doc_ref": "clinical_02_no_decompensation.txt",
             "section": "Finding"
@@ -232,7 +232,7 @@
           "rule_type": "temporal",
           "ground_truth_status": "needs_review",
           "confidence": 0.72,
-          "evidence_summary": "Ursodiol initiated 10/02/2025; duration at PA request (06/09/2026) ~8 months; ALP still elevated but 12-month minimum not yet reached",
+          "evidence_summary": "Ursodiol initiated 02/26/2026; duration at PA request (11/03/2026) ~8 months; ALP still elevated but 12-month minimum not yet reached",
           "grounding": {
             "doc_ref": "clinical_04_udca_trial_duration.txt",
             "section": "Finding"

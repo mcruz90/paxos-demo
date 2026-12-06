@@ -108,8 +108,8 @@ SEEDS: dict[str, AnchorSeed] = {
             "inadequate documentation of UDCA trial duration; "
             "prescriber attestation of at least twelve continuous months required"
         ),
-        determination_date="2026-07-02",
-        prescription_date="2026-05-28",
+        determination_date="2026-11-17",
+        prescription_date="2026-10-22",
         # K74.3 = Primary Biliary Cholangitis (PBC).
         # K83.01 = Primary SCLEROSING Cholangitis — a different disease; corrected here.
         icd_code="K74.3",
@@ -226,8 +226,8 @@ PROFILES: dict[str, ScenarioProfile] = {
                 rule_type="diagnostic",
                 status="met",
                 evidence=(
-                    "ALP 198 U/L (ref < 115 U/L) on 05/20/2026. "
-                    "AMA positive (titer 1:640) on 04/27/2026. "
+                    "ALP 198 U/L (ref < 115 U/L) on 10/14/2026. "
+                    "AMA positive (titer 1:640) on 09/21/2026. "
                     "Meets AASLD 2021 diagnostic criteria: 2 of 3 criteria present "
                     "(elevated ALP above ULN + positive AMA); liver biopsy not required."
                 ),
@@ -248,9 +248,9 @@ PROFILES: dict[str, ScenarioProfile] = {
                 rule_type="safety",
                 status="met",
                 evidence=(
-                    "Hepatology notes reviewed through 05/2026: no history of ascites, "
+                    "Hepatology notes reviewed through 10/2026: no history of ascites, "
                     "variceal bleeding, or hepatic encephalopathy. MELD score 9. "
-                    "Liver function compensated per Dr. Okonkwo attestation 06/09/2026."
+                    "Liver function compensated per Dr. Okonkwo attestation 11/03/2026."
                 ),
             ),
             CriterionSpec(
@@ -270,8 +270,8 @@ PROFILES: dict[str, ScenarioProfile] = {
                 rule_type="temporal",
                 status="needs_review",
                 review_note=(
-                    "Ursodiol 300 mg TID initiated 10/02/2025 per pharmacy records. "
-                    "Duration at time of PA request (06/09/2026): approximately 8 months. "
+                    "Ursodiol 300 mg TID initiated 02/26/2026 per pharmacy records. "
+                    "Duration at time of PA request (11/03/2026): approximately 8 months. "
                     "Cigna policy requires at least 12 continuous months before Livdelzi "
                     "is considered. ALP remains elevated (198 U/L) but duration requirement "
                     "is not yet met."

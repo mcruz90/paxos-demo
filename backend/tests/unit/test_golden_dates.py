@@ -88,6 +88,33 @@ def test_livdelzi_rx_date_brackets_between_ursodiol_start_and_request() -> None:
     )
 
 
+def test_livdelzi_reanchored_dates_and_intervals() -> None:
+    """Livdelzi dates match the +147d re-anchor with 250-day UDCA gap and <=15d decision."""
+    seed = SEEDS["livdelzi_cigna_hepatology"]
+    profile = PROFILES["livdelzi_cigna_hepatology"]
+    by_key = {c.key: c for c in profile.criteria}
+    ursodiol_start, request_date = _livdelzi_dates()
+    rx_date = date.fromisoformat(seed.prescription_date or "")
+    denial_date = date.fromisoformat(seed.determination_date)
+
+    alp_match = re.search(r"on (\d{2}/\d{2}/\d{4})", by_key["pbc_diagnosis"].evidence)
+    ama_match = re.search(r"titer 1:640\) on (\d{2}/\d{2}/\d{4})", by_key["pbc_diagnosis"].evidence)
+    att_match = re.search(r"attestation (\d{2}/\d{2}/\d{4})", by_key["no_decompensation"].evidence)
+    assert alp_match and ama_match and att_match
+
+    assert ursodiol_start == date(2026, 2, 26)
+    assert datetime.strptime(ama_match.group(1), "%m/%d/%Y").date() == date(2026, 9, 21)
+    assert datetime.strptime(alp_match.group(1), "%m/%d/%Y").date() == date(2026, 10, 14)
+    assert rx_date == date(2026, 10, 22)
+    assert request_date == date(2026, 11, 3)
+    assert datetime.strptime(att_match.group(1), "%m/%d/%Y").date() == date(2026, 11, 3)
+    assert denial_date == date(2026, 11, 17)
+    assert (request_date - ursodiol_start).days == 250
+    assert (request_date - ursodiol_start).days < 365
+    assert 0 <= (denial_date - request_date).days <= 15
+    assert rx_date <= request_date <= denial_date
+
+
 def test_ozempic_determination_and_snippet_dates_on_or_after_request() -> None:
     """Generated Ozempic denial letter and snippets must not predate the request."""
     doc = generate_documents(
