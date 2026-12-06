@@ -86,14 +86,14 @@ export const initialClients: Client[] = [
     id: 4, name: 'Case #PH-3101', patientRef: 'PT-3101', drug: 'Ozempic', categoryLabel: 'Endocrinology',
     patientDisplayName: 'Robert Chen',   patientDob: '03/14/1972', payer: 'Cigna',
     gapSummary: 'Prescriber attestation needed — BMI note triggers T2DM-only indication review',
-    status: 'exception',        clientType: 'patient', lastUpdated: 'Jun 5, 2026',
-    scenarioId: 'novo-ozempic-docgap',    deadline: 'Due tomorrow',   urgency: 'soon',
+    status: 'exception',        clientType: 'patient', lastUpdated: 'Dec 4, 2026',
+    scenarioId: 'novo-ozempic-docgap',    deadline: 'Due in 3 days',  urgency: 'soon',
   },
   {
     id: 0, name: 'Case #PH-3098', patientRef: 'PT-3098', drug: 'Ozempic', categoryLabel: 'Endocrinology',
     patientDisplayName: 'Anita Patel',   patientDob: '08/22/1985', payer: 'Cigna',
     gapSummary: 'All criteria satisfied — ready for coordinator sign-off and PAS submission',
-    status: 'ready_for_review', clientType: 'patient', lastUpdated: 'Jun 17, 2026',
+    status: 'ready_for_review', clientType: 'patient', lastUpdated: 'Dec 4, 2026',
     scenarioId: 'novo-ozempic-initial',   deadline: 'Due in 2 days',  urgency: 'soon',
   },
   {
@@ -102,7 +102,7 @@ export const initialClients: Client[] = [
     // parity guard requires the banner to agree with the rendered chart.
     patientDisplayName: 'Margaret Vance', patientDob: '03/14/1972', payer: 'Cigna',
     gapSummary: 'Appeal letter drafted — T2DM indication dispute, coordinator review needed',
-    status: 'ready_for_review', clientType: 'patient', lastUpdated: 'Jun 8, 2026',
+    status: 'ready_for_review', clientType: 'patient', lastUpdated: 'Nov 23, 2026',
     scenarioId: 'novo-ozempic',           deadline: 'Due today',      urgency: 'today',
   },
   {

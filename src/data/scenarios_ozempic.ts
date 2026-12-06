@@ -1,4 +1,5 @@
 import type { CriterionResult, ScenarioConfig, SourceDocument } from '../types'
+import { ozempicDocgapCitations, ozempicDocgapCriteria } from './scenarios_ozempic_docgap'
 
 // Single source of truth for the Ozempic × Cigna policy pack — shared by the
 // initial-PA case and the appeal case, since both resolve the SAME registry pack
@@ -24,11 +25,9 @@ const ozempicCignaConfigJson = `{
   ]
 }`
 
-// One patient's evidence, shared across the PH-3101 (denied initial PA) → PH-3102
-// (appeal) journey. The initial PA is filed with all four criteria satisfied;
-// Cigna denies it on an indication-clarification technicality (BMI + weight-management
-// note triggers payer scrutiny); the appeal asserts the very same documented evidence.
-// Single source of truth so both stages can't drift apart.
+// Appeal evidence for PH-3102 (novo-ozempic). PH-3101 (novo-ozempic-docgap)
+// carries its own current-dated fork in scenarios_ozempic_docgap.ts so the
+// pre-submission documentation gap and the denied appeal retain distinct dates.
 //
 // cnf_360 criteria (no HbA1c threshold, no metformin step therapy, no MTC gate):
 //   1. Confirmed T2DM diagnosis
@@ -51,13 +50,13 @@ const ozempicCriteria: CriterionResult[] = [
   {
     rule: { type: 'safety', label: 'No Concomitant GLP-1 or GLP-1/GIP Agonist on Active Medication List' },
     status: 'found',
-    note: 'Page 3 — Current medication list reviewed 06/05/2026: metformin 1000mg BID, lisinopril 10mg, atorvastatin 40mg. No other GLP-1 or GLP-1/GIP agonist (Wegovy, Trulicity, Mounjaro, Saxenda, Zepbound) on active list.',
+    note: 'Page 3 — Current medication list reviewed 11/20/2026: metformin 1000mg BID, lisinopril 10mg, atorvastatin 40mg. No other GLP-1 or GLP-1/GIP agonist (Wegovy, Trulicity, Mounjaro, Saxenda, Zepbound) on active list.',
     docSource: 'Medication List',
   },
   {
     rule: { type: 'custom', label: 'Indication Confirmed as T2DM Glycemic Control (Not Weight Loss)' },
     status: 'needs_review',
-    note: 'Chart includes BMI 33.2 kg/m² and notation "weight management goals discussed" from 04/02/2026 visit. Cigna cnf_360 excludes weight-loss use — payer requests prescriber attestation that Ozempic is prescribed solely for T2DM glycemic control.',
+    note: 'Chart includes BMI 33.2 kg/m² and notation "weight management goals discussed" from 09/17/2026 visit. Cigna cnf_360 excludes weight-loss use — payer requests prescriber attestation that Ozempic is prescribed solely for T2DM glycemic control.',
     docSource: 'Office Visit Notes',
     suggestedAction: 'Obtain a brief prescriber attestation confirming Ozempic is prescribed for T2DM glycemic control (not weight management). The BMI documentation alone does not displace the T2DM indication; a single-sentence clinical rationale from the endocrinologist is sufficient.',
     workflowPlan: {
@@ -71,13 +70,13 @@ const ozempicCriteria: CriterionResult[] = [
 
 const ozempicCitations: ScenarioConfig['citations'] = {
   'Confirmed Diagnosis: Type 2 Diabetes Mellitus (T2DM)':
-    { source: 'Specialist Consult (Endocrinology)', page: 'p. 1', text: 'Endocrinology consult 05/01/2026 — T2DM (E11.9) established 2021. ICD-10 on file since 2019. Fasting glucose 187 mg/dL confirming active disease.' },
+    { source: 'Specialist Consult (Endocrinology)', page: 'p. 1', text: 'Endocrinology consult 10/16/2026 — T2DM (E11.9) established 2021. ICD-10 on file since 2019. Fasting glucose 187 mg/dL confirming active disease.' },
   'Patient Age ≥ 18 Years (Ozempic Minimum Age Threshold)':
-    { source: 'Specialist Consult (Endocrinology)', page: 'p. 1', text: 'Patient DOB 03/14/1972 — age 54 at time of request (06/05/2026). Cigna GLP-1 policy minimum age 18 years met.' },
+    { source: 'Specialist Consult (Endocrinology)', page: 'p. 1', text: 'Patient DOB 03/14/1972 — age 54 at time of request (11/20/2026). Cigna GLP-1 policy minimum age 18 years met.' },
   'No Concomitant GLP-1 or GLP-1/GIP Agonist on Active Medication List':
-    { source: 'Medication List', page: 'p. 3', text: 'Active medication list 06/05/2026: metformin 1000mg BID, lisinopril 10mg, atorvastatin 40mg. No GLP-1 or GLP-1/GIP agonist active.' },
+    { source: 'Medication List', page: 'p. 3', text: 'Active medication list 11/20/2026: metformin 1000mg BID, lisinopril 10mg, atorvastatin 40mg. No GLP-1 or GLP-1/GIP agonist active.' },
   'Indication Confirmed as T2DM Glycemic Control (Not Weight Loss)':
-    { source: 'Office Visit Notes', page: 'p. 2', text: 'Office visit 04/02/2026 — BMI 33.2 kg/m². Note: "weight management goals discussed." Prescriber attestation required confirming T2DM glycemic control as sole indication for Ozempic.' },
+    { source: 'Office Visit Notes', page: 'p. 2', text: 'Office visit 09/17/2026 — BMI 33.2 kg/m². Note: "weight management goals discussed." Prescriber attestation required confirming T2DM glycemic control as sole indication for Ozempic.' },
 }
 
 // Rendered source-document bodies behind the Ozempic appeal (novo-ozempic).
@@ -90,7 +89,7 @@ const ozempicSourceDocuments: SourceDocument[] = [
     id: 'doc-denial',
     title: 'Cigna — Coverage Determination',
     source: 'Cigna Coverage Determination Letter',
-    meta: 'CIGNA-CNF360-2024 · issued Jun 8, 2026 · ref DEN-77120',
+    meta: 'CIGNA-CNF360-2024 · issued Nov 23, 2026 · ref DEN-77120',
     blocks: [
       { text: 'Dear Ms. Vance,' },
       { text: 'This letter concerns the prior authorization request for Ozempic (semaglutide) submitted under plan Cigna Connect 500 PPO.' },
@@ -102,11 +101,11 @@ const ozempicSourceDocuments: SourceDocument[] = [
     id: 'doc-consult',
     title: 'Specialist Consult — Endocrinology',
     source: 'Specialist Consult (Endocrinology)',
-    meta: 'encounter 05/01/2026 · p. 1 · source: Epic',
+    meta: 'encounter 10/16/2026 · p. 1 · source: Epic',
     blocks: [
       { text: 'Endocrinology consultation — reason for visit: glycemic management, GLP-1 initiation review.' },
-      { text: 'Endocrinology consult 05/01/2026 — T2DM (E11.9) established 2021. ICD-10 on file since 2019. Fasting glucose 187 mg/dL confirming active disease.', criterionLabel: 'Confirmed Diagnosis: Type 2 Diabetes Mellitus (T2DM)' },
-      { text: 'Patient DOB 03/14/1972 — age 54 at time of request (06/05/2026). Cigna GLP-1 policy minimum age 18 years met.', criterionLabel: 'Patient Age ≥ 18 Years (Ozempic Minimum Age Threshold)' },
+      { text: 'Endocrinology consult 10/16/2026 — T2DM (E11.9) established 2021. ICD-10 on file since 2019. Fasting glucose 187 mg/dL confirming active disease.', criterionLabel: 'Confirmed Diagnosis: Type 2 Diabetes Mellitus (T2DM)' },
+      { text: 'Patient DOB 03/14/1972 — age 54 at time of request (11/20/2026). Cigna GLP-1 policy minimum age 18 years met.', criterionLabel: 'Patient Age ≥ 18 Years (Ozempic Minimum Age Threshold)' },
       { text: 'Plan: continue metformin; initiate GLP-1 agonist for glycemic control per ADA guidance.' },
     ],
   },
@@ -114,19 +113,19 @@ const ozempicSourceDocuments: SourceDocument[] = [
     id: 'doc-meds',
     title: 'Active Medication List',
     source: 'Medication List',
-    meta: 'reviewed 06/05/2026 · p. 3 · source: Epic',
+    meta: 'reviewed 11/20/2026 · p. 3 · source: Epic',
     blocks: [
-      { text: 'Active medication list 06/05/2026: metformin 1000mg BID, lisinopril 10mg, atorvastatin 40mg. No GLP-1 or GLP-1/GIP agonist active.', criterionLabel: 'No Concomitant GLP-1 or GLP-1/GIP Agonist on Active Medication List' },
-      { text: 'Allergies: NKDA. Reconciliation performed at 06/05/2026 visit.' },
+      { text: 'Active medication list 11/20/2026: metformin 1000mg BID, lisinopril 10mg, atorvastatin 40mg. No GLP-1 or GLP-1/GIP agonist active.', criterionLabel: 'No Concomitant GLP-1 or GLP-1/GIP Agonist on Active Medication List' },
+      { text: 'Allergies: NKDA. Reconciliation performed at 11/20/2026 visit.' },
     ],
   },
   {
     id: 'doc-visit',
     title: 'Office Visit Notes',
     source: 'Office Visit Notes',
-    meta: 'visit 04/02/2026 · p. 2 · source: Epic',
+    meta: 'visit 09/17/2026 · p. 2 · source: Epic',
     blocks: [
-      { text: 'Office visit 04/02/2026 — BMI 33.2 kg/m². Note: "weight management goals discussed." Prescriber attestation required confirming T2DM glycemic control as sole indication for Ozempic.', criterionLabel: 'Indication Confirmed as T2DM Glycemic Control (Not Weight Loss)' },
+      { text: 'Office visit 09/17/2026 — BMI 33.2 kg/m². Note: "weight management goals discussed." Prescriber attestation required confirming T2DM glycemic control as sole indication for Ozempic.', criterionLabel: 'Indication Confirmed as T2DM Glycemic Control (Not Weight Loss)' },
       { text: 'Follow-up scheduled; labs ordered. Counseling on diet and activity documented.' },
     ],
   },
@@ -152,8 +151,8 @@ export const ozempicScenarios: Record<string, ScenarioConfig> = {
     sourceDocuments: ozempicSourceDocuments,
     configJson: ozempicCignaConfigJson,
     timeline: [
-      { label: 'PA Filed',      date: 'Jun 5, 2026',  status: 'done'    as const, note: 'Cigna GLP-1 review'    },
-      { label: 'Denial',        date: 'Jun 8, 2026',  status: 'done'    as const, note: 'Indication unclear'    },
+      { label: 'PA Filed',      date: 'Nov 20, 2026', status: 'done'    as const, note: 'Cigna GLP-1 review'    },
+      { label: 'Denial',        date: 'Nov 23, 2026', status: 'done'    as const, note: 'Indication unclear'    },
       { label: 'Coord. Review', date: 'Pending',       status: 'pending' as const, note: 'Appeal letter drafted' },
     ],
   },
@@ -185,19 +184,19 @@ export const ozempicScenarios: Record<string, ScenarioConfig> = {
       {
         rule: { type: 'diagnostic', label: 'Confirmed Diagnosis: Type 2 Diabetes Mellitus (T2DM)' },
         status: 'found',
-        note: 'Page 1 — Endocrinology consult 06/12/2026 confirms T2DM (E11.9), established 2022.',
+        note: 'Page 1 — Endocrinology consult 12/02/2026 confirms T2DM (E11.9), established 2022.',
         docSource: 'Specialist Consult (Endocrinology)',
       },
       {
         rule: { type: 'diagnostic', label: 'Patient Age ≥ 18 Years (Ozempic Minimum Age Threshold)' },
         status: 'found',
-        note: 'Page 1 — Patient DOB 08/22/1985; age 40 at time of request. Cigna cnf_360 minimum age 18 years met.',
+        note: 'Page 1 — Patient DOB 08/22/1985; age 41 at time of request. Cigna cnf_360 minimum age 18 years met.',
         docSource: 'Specialist Consult (Endocrinology)',
       },
       {
         rule: { type: 'safety', label: 'No Concomitant GLP-1 or GLP-1/GIP Agonist on Active Medication List' },
         status: 'found',
-        note: 'Page 3 — Medication list reviewed 06/12/2026: metformin 500mg BID, empagliflozin 10mg. No GLP-1 or GLP-1/GIP agonist on active list.',
+        note: 'Page 3 — Medication list reviewed 12/02/2026: metformin 500mg BID, empagliflozin 10mg. No GLP-1 or GLP-1/GIP agonist on active list.',
         docSource: 'Medication List',
       },
       {
@@ -209,13 +208,13 @@ export const ozempicScenarios: Record<string, ScenarioConfig> = {
     ],
     citations: {
       'Confirmed Diagnosis: Type 2 Diabetes Mellitus (T2DM)':
-        { source: 'Specialist Consult (Endocrinology)', page: 'p. 1', text: 'Endocrinology consult 06/12/2026 — T2DM (E11.9) established 2022. HbA1c trend: 8.1% → 8.6% over 12 months on oral therapy.' },
+        { source: 'Specialist Consult (Endocrinology)', page: 'p. 1', text: 'Endocrinology consult 12/02/2026 — T2DM (E11.9) established 2022. HbA1c trend: 8.1% → 8.6% over 12 months on oral therapy.' },
       'Patient Age ≥ 18 Years (Ozempic Minimum Age Threshold)':
-        { source: 'Specialist Consult (Endocrinology)', page: 'p. 1', text: 'Patient DOB 08/22/1985 — age 40 at time of request (06/2026). Cigna GLP-1 policy minimum age 18 years met.' },
+        { source: 'Specialist Consult (Endocrinology)', page: 'p. 1', text: 'Patient DOB 08/22/1985 — age 41 at time of request (12/2026). Cigna GLP-1 policy minimum age 18 years met.' },
       'No Concomitant GLP-1 or GLP-1/GIP Agonist on Active Medication List':
-        { source: 'Medication List', page: 'p. 3', text: 'Active medication list 06/12/2026: metformin 500mg BID, empagliflozin 10mg. No GLP-1 or GLP-1/GIP agonist active.' },
+        { source: 'Medication List', page: 'p. 3', text: 'Active medication list 12/02/2026: metformin 500mg BID, empagliflozin 10mg. No GLP-1 or GLP-1/GIP agonist active.' },
       'Indication Confirmed as T2DM Glycemic Control (Not Weight Loss)':
-        { source: 'Office Visit Notes', page: 'p. 2', text: 'Prescriber attestation 06/12/2026 — Ozempic prescribed for T2DM glycemic control per ADA 2024 guidelines. No weight-management indication documented.' },
+        { source: 'Office Visit Notes', page: 'p. 2', text: 'Prescriber attestation 12/02/2026 — Ozempic prescribed for T2DM glycemic control per ADA 2024 guidelines. No weight-management indication documented.' },
     },
     configJson: ozempicCignaConfigJson,
     paOutcome: {
@@ -225,9 +224,9 @@ export const ozempicScenarios: Record<string, ScenarioConfig> = {
       note: 'Cigna approved the request as filed via Da Vinci PAS. Authorization valid 12 months. Patient can begin therapy without delay.',
     },
     timeline: [
-      { label: 'Order Received', date: 'Jun 16, 2026', status: 'done'    as const, note: 'Rx from Epic'         },
-      { label: 'PA Required',    date: 'Jun 16, 2026', status: 'done'    as const, note: 'CRD: PA needed'       },
-      { label: 'Request Assembled', date: 'Jun 17, 2026', status: 'done' as const, note: 'DTR + PAS bundle'     },
+      { label: 'Order Received', date: 'Dec 3, 2026', status: 'done'    as const, note: 'Rx from Epic'         },
+      { label: 'PA Required',    date: 'Dec 3, 2026', status: 'done'    as const, note: 'CRD: PA needed'       },
+      { label: 'Request Assembled', date: 'Dec 4, 2026', status: 'done' as const, note: 'DTR + PAS bundle'     },
       { label: 'Coord. Review',  date: 'Pending',        status: 'pending' as const, note: 'Ready to file'      },
     ],
   },
@@ -257,13 +256,13 @@ export const ozempicScenarios: Record<string, ScenarioConfig> = {
       basis: "CRD pre-check: Cigna requires prior authorization for GLP-1 agonists under CIGNA-CNF360-2024 (nonformulary GLP-1 tier, cnf_360). PA required for semaglutide — proceed to assemble the request.",
     },
     requestedTherapy: 'Ozempic (semaglutide) 0.5 mg subcutaneous once weekly — 90-day supply, 3 refills',
-    criteriaResults: ozempicCriteria,
-    citations: ozempicCitations,
+    criteriaResults: ozempicDocgapCriteria,
+    citations: ozempicDocgapCitations,
     configJson: ozempicCignaConfigJson,
     timeline: [
-      { label: 'Order Received',    date: 'Jun 3, 2026', status: 'done'    as const, note: 'Rx from Epic'                 },
-      { label: 'PA Required',       date: 'Jun 3, 2026', status: 'done'    as const, note: 'CRD: PA needed'               },
-      { label: 'Documentation Gap', date: 'Jun 5, 2026', status: 'flagged' as const, note: 'Indication attestation needed' },
+      { label: 'Order Received',    date: 'Dec 3, 2026', status: 'done'    as const, note: 'Rx from Epic'                 },
+      { label: 'PA Required',       date: 'Dec 3, 2026', status: 'done'    as const, note: 'CRD: PA needed'               },
+      { label: 'Documentation Gap', date: 'Dec 4, 2026', status: 'flagged' as const, note: 'Indication attestation needed' },
     ],
   },
 

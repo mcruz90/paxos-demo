@@ -146,3 +146,18 @@ def test_ozempic_rx_date_brackets_between_visit_and_request() -> None:
     assert visit_date <= rx_date <= request_date, (
         f"Ozempic Rx date {rx_date} must lie between visit {visit_date} and request {request_date}"
     )
+
+
+def test_ozempic_reanchored_dates_and_intervals() -> None:
+    """Ozempic Variant A dates match +168d with Rx <= request <= denial and <=15d decision."""
+    seed = SEEDS["ozempic_cigna"]
+    visit_date, request_date = _ozempic_dates()
+    rx_date = date.fromisoformat(seed.prescription_date or "")
+    denial_date = date.fromisoformat(seed.determination_date)
+
+    assert visit_date == date(2026, 9, 17)
+    assert rx_date == date(2026, 11, 18)
+    assert request_date == date(2026, 11, 20)
+    assert denial_date == date(2026, 11, 23)
+    assert 0 <= (denial_date - request_date).days <= 15
+    assert visit_date <= rx_date <= request_date <= denial_date
