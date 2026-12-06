@@ -20,6 +20,7 @@
 import { describe, it, expect } from 'vitest'
 import { initialClients, scenarios } from './scenarios'
 import goldenRaw from '../../backend/evals/fixtures/scenarios.json'
+import seedsRaw from '../../backend/golden_set/seeds.py?raw'
 
 // ---------------------------------------------------------------------------
 // Load the golden scenarios fixture (static JSON import via Vite bundler)
@@ -273,4 +274,59 @@ describe('Livdelzi dated evidence', () => {
     expect(requestDate).toBeTruthy()
     expect(fe.timeline?.find(e => e.label === 'PA Filed')?.date).toBe(requestDate)
   })
+})
+
+const MONTH_INDEX: Record<string, string> = {
+  Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06',
+  Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12',
+}
+
+/** Parse MM/DD/YYYY, Mon D, YYYY, or YYYY-MM-DD into ISO YYYY-MM-DD without local-TZ drift. */
+function normalizeDateToIso(raw: string): string {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(raw)) return raw
+  let y: number
+  let m: number
+  let d: number
+  const slash = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/)
+  const named = raw.match(/^([A-Za-z]{3})\s+(\d{1,2}),\s*(\d{4})$/)
+  if (slash) {
+    m = Number(slash[1])
+    d = Number(slash[2])
+    y = Number(slash[3])
+  } else if (named && MONTH_INDEX[named[1]]) {
+    m = Number(MONTH_INDEX[named[1]])
+    d = Number(named[2])
+    y = Number(named[3])
+  } else {
+    throw new Error(`Unrecognized timeline date format: "${raw}"`)
+  }
+  const dt = new Date(Date.UTC(y, m - 1, d))
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
+    throw new Error(`Invalid calendar date: "${raw}"`)
+  }
+  return `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+}
+
+/** Extract determination_date (ISO YYYY-MM-DD) for an anchor from backend/golden_set/seeds.py. */
+function seedDeterminationDate(anchorId: string): string {
+  const escaped = anchorId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  // Match through the 4-space-indented closing paren so nested AppealHistory(...) does not truncate.
+  const block = seedsRaw.match(new RegExp(`["']${escaped}["']\\s*:\\s*AnchorSeed\\([\\s\\S]*?\\n {4}\\),?`))?.[0]
+  if (!block) throw new Error(`AnchorSeed block not found for "${anchorId}" in backend/golden_set/seeds.py`)
+  const dateMatch = block.match(/determination_date\s*=\s*["'](\d{4}-\d{2}-\d{2})["']/)
+  if (!dateMatch) throw new Error(`determination_date not found for "${anchorId}" in backend/golden_set/seeds.py`)
+  return dateMatch[1]
+}
+
+describe('Denial timeline parity: backend seeds.py determination_date ↔ frontend Denial row', () => {
+  for (const { anchorId, frontendKey } of [
+    { anchorId: 'livdelzi_cigna_hepatology', frontendKey: 'gilead-livdelzi' },
+    { anchorId: 'ozempic_cigna', frontendKey: 'novo-ozempic' },
+  ]) {
+    it(`dates ${anchorId} (${frontendKey}) Denial timeline row to seeds.py determination_date`, () => {
+      const denialDate = scenarios[frontendKey].timeline?.find(e => e.label === 'Denial')?.date
+      expect(denialDate).toBeTruthy()
+      expect(normalizeDateToIso(denialDate!)).toBe(seedDeterminationDate(anchorId))
+    })
+  }
 })

@@ -153,7 +153,7 @@ export const ozempicScenarios: Record<string, ScenarioConfig> = {
     timeline: [
       { label: 'PA Filed',      date: 'Nov 20, 2026', status: 'done'    as const, note: 'Cigna GLP-1 review'    },
       { label: 'Denial',        date: 'Nov 23, 2026', status: 'done'    as const, note: 'Indication unclear'    },
-      { label: 'Coord. Review', date: 'Pending',       status: 'pending' as const, note: 'Appeal letter drafted' },
+      { label: 'Appeal Review', date: 'Pending',       status: 'pending' as const, note: 'Appeal letter drafted' },
     ],
   },
 
