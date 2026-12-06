@@ -123,7 +123,7 @@ export const initialClients: Client[] = [
     id: 5, name: 'Case #PH-5177', patientRef: 'PT-5177', drug: 'Humira', categoryLabel: 'Rheumatology',
     patientDisplayName: 'Yvonne Castellano', patientDob: '05/19/1968', payer: 'Cigna',
     gapSummary: 'Non-preferred brand denial — preferred-product exception needs documented biosimilar failure',
-    status: 'exception',        clientType: 'patient', lastUpdated: 'Jun 27, 2026',
+    status: 'exception',        clientType: 'patient', lastUpdated: 'Nov 20, 2026',
     scenarioId: 'humira-cigna',           deadline: 'Due in 2 days',  urgency: 'soon',
   },
 ]
