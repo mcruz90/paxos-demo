@@ -1,8 +1,10 @@
 import { AlertTriangle, Eye, FileText, Loader2, Paperclip, Search, Trash2, X } from 'lucide-react'
 import type { CaseAttachment, DiscoveryItem, DiscoveryResults } from '../../lib/wire'
 import { formatAttachmentSpan, inspectDiscoveryItem } from './caseDiscovery'
+import { guardDiscoveryForCase } from './caseDiscoveryCache'
 
 export interface CaseDiscoveryRailProps {
+  caseKey: string
   queryInput: string
   setQueryInput: (q: string) => void
   results: DiscoveryResults | null
@@ -191,11 +193,7 @@ function DiscoveryResultsSection({
   )
 }
 
-function AttachedEvidenceList({
-  discovery,
-}: {
-  discovery: CaseDiscoveryRailProps
-}) {
+function AttachedEvidenceList({ discovery }: { discovery: CaseDiscoveryRailProps }) {
   return (
     <div className="space-y-2 pt-2 border-t border-slate-800">
       <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
@@ -226,53 +224,63 @@ function AttachedEvidenceList({
   )
 }
 
+function DiscoverySearchForm({ discovery }: { discovery: CaseDiscoveryRailProps }) {
+  return (
+    <form
+      onSubmit={e => { e.preventDefault(); void discovery.onSearch(discovery.queryInput) }}
+      className="flex items-center gap-2"
+    >
+      <input
+        type="text"
+        aria-label="Discovery query"
+        value={discovery.queryInput}
+        onChange={e => discovery.setQueryInput(e.target.value)}
+        placeholder="Search clinical notes or index…"
+        className="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-500"
+      />
+      <button
+        type="submit"
+        disabled={discovery.isSearching}
+        className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 disabled:opacity-45 text-white shrink-0"
+      >
+        {discovery.isSearching ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
+        Find evidence
+      </button>
+    </form>
+  )
+}
+
 export function DiscoveryEvidencePanel({
   discovery,
+  expectedCaseKey,
   sourceBodies,
 }: {
   discovery: CaseDiscoveryRailProps
+  expectedCaseKey?: string
   sourceBodies?: Record<string, string>
 }) {
-  const attachedIds = new Set(discovery.attachments.map(a => a.item.result_id))
-  const errors = [discovery.actionError, discovery.discoveryError].filter((e): e is string => !!e)
+  const guarded = guardDiscoveryForCase(discovery, expectedCaseKey)
+  if (!guarded) return null
+  const attachedIds = new Set(guarded.attachments.map(a => a.item.result_id))
+  const errors = [guarded.actionError, guarded.discoveryError].filter((e): e is string => !!e)
 
   return (
     <div className="h-full overflow-y-auto p-3.5 space-y-3">
       <div className="rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-2 text-[11px] text-slate-400">
         Reassessment is not built yet — attaching or removing evidence does not change criteria, blockers, or readiness.
       </div>
-      <form
-        onSubmit={e => { e.preventDefault(); void discovery.onSearch(discovery.queryInput) }}
-        className="flex items-center gap-2"
-      >
-        <input
-          type="text"
-          aria-label="Discovery query"
-          value={discovery.queryInput}
-          onChange={e => discovery.setQueryInput(e.target.value)}
-          placeholder="Search clinical notes or index…"
-          className="flex-1 min-w-0 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-500"
-        />
-        <button
-          type="submit"
-          disabled={discovery.isSearching}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 disabled:opacity-45 text-white shrink-0"
-        >
-          {discovery.isSearching ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Search className="w-3.5 h-3.5" />}
-          Find evidence
-        </button>
-      </form>
+      <DiscoverySearchForm discovery={guarded} />
       {errors.map((err, idx) => (
         <div key={idx} className="rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-xs text-red-200 flex items-start gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0 text-red-400 mt-0.5" />
           <span>{err}</span>
         </div>
       ))}
-      {discovery.inspectedItem && (
-        <InspectedSpanCard item={discovery.inspectedItem} sourceBodies={sourceBodies} onClose={() => discovery.onInspectItem(null)} />
+      {guarded.inspectedItem && (
+        <InspectedSpanCard item={guarded.inspectedItem} sourceBodies={sourceBodies} onClose={() => guarded.onInspectItem(null)} />
       )}
-      <DiscoveryResultsSection discovery={discovery} attachedIds={attachedIds} />
-      <AttachedEvidenceList discovery={discovery} />
+      <DiscoveryResultsSection discovery={guarded} attachedIds={attachedIds} />
+      <AttachedEvidenceList discovery={guarded} />
     </div>
   )
 }
