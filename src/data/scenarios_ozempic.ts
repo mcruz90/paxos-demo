@@ -93,7 +93,7 @@ const ozempicSourceDocuments: SourceDocument[] = [
     blocks: [
       { text: 'Dear Ms. Vance,' },
       { text: 'This letter concerns the prior authorization request for Ozempic (semaglutide) submitted under plan Cigna Connect 500 PPO.' },
-      { text: 'Coverage is denied: the indication is not confirmed as limited to Type 2 Diabetes Mellitus glycemic control. The chart documents BMI 33.2 kg/m² and weight-management goals, which may indicate weight-loss use excluded under policy cnf_360.' },
+      { text: 'Coverage is denied: the indication is not confirmed as limited to Type 2 Diabetes Mellitus glycemic control. The chart documents BMI 33.2 kg/m² and weight-management goals, which may indicate weight-loss use excluded under Cigna CNF360 (06/03/2026 revision).' },
       { text: 'You may appeal this determination within 180 days. A prescriber attestation addressing the indication may be included with the appeal.' },
     ],
   },

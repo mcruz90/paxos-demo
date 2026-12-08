@@ -18,16 +18,16 @@
       "payer": "Cigna",
       "drug": "Ozempic (semaglutide)",
       "source_policy": "golden/policies/ozempic_cigna.md",
-      "criteria_text": "PA Requirements — Ozempic (semaglutide) / Cigna Connect 500 PPO (cnf_360)\nSource: Cigna GLP-1 Agonists PA Policy (cnf_360); last revised 05/06/2026.\n\nCriteria (all must be met):\n1. Confirmed diagnosis of Type 2 Diabetes Mellitus (T2DM) — ICD-10 E11.x.\n2. Patient age >= 18 years at time of request (Ozempic injection and tablets).\n3. Indication limited to glycemic management in T2DM. Weight-loss use is excluded; Ozempic prescribed for obesity/weight management (not T2DM) is out of scope. Payer may request prescriber attestation when chart documents BMI or weight-management goals alongside T2DM.\n4. No concomitant GLP-1 or GLP-1/GIP agonist on the active medication list (including weight-management agents Wegovy, Saxenda, Zepbound).\n\nNote: No HbA1c threshold is stated in this policy. No prior metformin or oral antidiabetic step therapy is required. Approval period: 1 year.\n\nConditions not covered: Type 1 DM; prediabetes without T2DM diagnosis; metabolic syndrome without T2DM; concomitant GLP-1/GIP agonist use.",
+      "criteria_text": "PA Requirements — Ozempic (semaglutide) / Cigna Connect 500 PPO (cnf_360)\nSource: Cigna GLP-1 Agonists PA Policy (cnf_360); annual revision 06/03/2026.\n\nCriteria (all must be met):\n1. Confirmed diagnosis of Type 2 Diabetes Mellitus (T2DM) — ICD-10 E11.x.\n2. Patient age >= 18 years at time of request (Ozempic injection and tablets).\n3. Indication limited to glycemic management in T2DM. Weight-loss use is excluded; Ozempic prescribed for obesity/weight management (not T2DM) is out of scope. In this demo case, weight-management chart notes leave the intended use unclear and the denial requests prescriber clarification.\n4. No concomitant GLP-1 or GLP-1/GIP agonist on the active medication list (including weight-management agents Wegovy, Saxenda, Zepbound).\n\nNote: No HbA1c threshold is stated in this policy. No prior metformin or oral antidiabetic step therapy is required. Approval period: 1 year.\n\nConditions not covered: Type 1 DM; prediabetes without T2DM diagnosis; metabolic syndrome without T2DM; concomitant GLP-1/GIP agonist use.",
       "indications": [
         "Type 2 Diabetes Mellitus",
         "T2DM"
       ],
-      "effective_from": "2026-05-06",
+      "effective_from": "2026-07-06",
       "icd10_categories": [
         "E11"
       ],
-      "_note": "2026-05-06 is the source revision date. The demo uses it as the earliest applicable date for this snapshot."
+      "_note": "This demo uses the 06/03/2026 revision and the publisher timestamp, 2026-07-06, as its earliest applicability date."
     },
     "esomeprazole_granules_uhc": {
       "drug_key": "esomeprazole_granules",
@@ -112,12 +112,12 @@
       "payer": "Cigna",
       "drug": "Livdelzi (seladelpar)",
       "source_policy": "golden/policies/livdelzi_cigna_hepatology.md",
-      "criteria_text": "PA Requirements — Livdelzi (seladelpar) / Cigna (cnf_877)\nSource: Cigna Hepatology – Livdelzi PA Policy (cnf_877); effective 08/13/2025.\n\nCriteria (all must be met):\n1. Confirmed PBC diagnosis in adult (age >= 18): at least 2 of 3 AASLD criteria:\n   a. ALP elevated above ULN per lab reference values\n   b. Positive AMA, or PBC-specific auto-antibodies (sp100 or gp210) if AMA-negative\n   c. Histologic evidence from liver biopsy (not required if both a and b are met)\n2. Specialist prescriber: gastroenterologist, hepatologist, or liver transplant physician.\n3. UDCA step therapy — ONE of:\n   a. Ursodiol therapy for >= 12 months with inadequate response (prescriber attestation)\n   b. Patient unable to tolerate ursodiol (prescriber attestation)\n4. No current or prior hepatic decompensation (ascites, variceal bleeding, hepatic encephalopathy, coagulopathy) — absolute contraindication for both initial and renewal.\n\nConditions not covered: alcoholic liver disease; MASLD/NAFLD/MASH/NASH; concomitant Ocaliva (obeticholic acid) or Iqirvo (elafibranor) use.\nAuthorization periods: 6 months initial, 12 months continuation (continuation requires demonstrated response + no decompensation).",
+      "criteria_text": "PA Requirements — Livdelzi (seladelpar) / Cigna (cnf_877)\nSource: Cigna Hepatology – Livdelzi PA Policy (cnf_877); early annual revision 06/03/2026.\n\nCriteria (all must be met):\n1. Confirmed PBC diagnosis in adult (age >= 18): at least 2 of 3 AASLD criteria:\n   a. ALP elevated above ULN per lab reference values\n   b. Positive AMA, or PBC-specific auto-antibodies (sp100 or gp210) if AMA-negative\n   c. Histologic evidence from liver biopsy (not required if both a and b are met)\n2. Specialist prescriber: gastroenterologist, hepatologist, or liver transplant physician.\n3. UDCA step therapy — ONE of:\n   a. Ursodiol therapy for >= 12 months with inadequate response (prescriber attestation)\n   b. Patient unable to tolerate ursodiol (prescriber attestation)\n4. No current or prior hepatic decompensation (ascites, variceal bleeding, hepatic encephalopathy, coagulopathy) — absolute contraindication for both initial and renewal.\n\nConditions not covered: alcoholic liver disease; MASLD/NAFLD/MASH/NASH; concomitant Iqirvo (elafibranor) or Lynavoy (linerixibat) use.\nAuthorization periods: 6 months initial, 12 months continuation (continuation requires demonstrated response + no decompensation).",
       "indications": [
         "Primary Biliary Cholangitis",
         "PBC"
       ],
-      "effective_from": "2025-08-13",
+      "effective_from": "2026-07-06",
       "icd10_codes": [
         "K74.3"
       ]
