@@ -102,8 +102,8 @@ export const initialClients: Client[] = [
     // parity guard requires the banner to agree with the rendered chart.
     patientDisplayName: 'Margaret Vance', patientDob: '03/14/1972', payer: 'Cigna',
     gapSummary: 'Appeal letter drafted — T2DM indication dispute, coordinator review needed',
-    status: 'ready_for_review', clientType: 'patient', lastUpdated: 'Nov 23, 2026',
-    scenarioId: 'novo-ozempic',           deadline: 'Due today',      urgency: 'today',
+    status: 'ready_for_review', clientType: 'patient', lastUpdated: 'Nov 9, 2026',
+    scenarioId: 'novo-ozempic',           deadline: 'Appeal by May 8, 2027', urgency: 'later',
   },
   {
     id: 2, name: 'Case #PH-4201', patientRef: 'PT-4201', drug: 'Esomeprazole Susp.', categoryLabel: 'Gastroenterology',

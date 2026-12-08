@@ -7,7 +7,7 @@ export const livdelziScenario: ScenarioConfig = {
   drug: 'Livdelzi (seladelpar)',
   manufacturer: 'Gilead Sciences',
   plan: 'Cigna Healthcare PPO',
-  planId: 'CIGNA-CNF877-2024',
+  planId: 'CIGNA-CNF877-2026',
   categoryKey: 'hepatology',
   categoryLabel: 'Hepatology',
   diagnosis: 'Primary Biliary Cholangitis (PBC) — K74.3',

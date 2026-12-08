@@ -58,7 +58,7 @@ from security.tenancy import TenancyScope  # noqa: E402
 # A real Cigna pack (resolves via plan_id → pa_resolution="plan_id", so tier is
 # driven by criteria confidence, not a generic-fallback exception signal).
 _PLAN = "Cigna Connect 500 PPO"
-_PLAN_ID = "CIGNA-CNF360-2024"
+_PLAN_ID = "CIGNA-CNF360-2026"
 _DRUG = "Ozempic (semaglutide)"
 _DIAGNOSIS = "Type 2 Diabetes Mellitus"
 

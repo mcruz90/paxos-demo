@@ -14,7 +14,7 @@
         "Ozempic (semaglutide) injection",
         "Ozempic (semaglutide) tablets"
       ],
-      "plan_id": "CIGNA-CNF360-2024",
+      "plan_id": "CIGNA-CNF360-2026",
       "payer": "Cigna",
       "drug": "Ozempic (semaglutide)",
       "source_policy": "golden/policies/ozempic_cigna.md",
@@ -108,7 +108,7 @@
         "Livdelzi capsules",
         "Livdelzi (seladelpar) capsules"
       ],
-      "plan_id": "CIGNA-CNF877-2024",
+      "plan_id": "CIGNA-CNF877-2026",
       "payer": "Cigna",
       "drug": "Livdelzi (seladelpar)",
       "source_policy": "golden/policies/livdelzi_cigna_hepatology.md",

@@ -47,7 +47,7 @@ def _initial_pa_request(**overrides: Any) -> InitialPaRequest:
         "drug": "Ozempic (semaglutide)",
         "diagnosis": "Type 2 Diabetes Mellitus",
         "plan": "Cigna Connect 500 PPO",
-        "plan_id": "CIGNA-CNF360-2024",
+        "plan_id": "CIGNA-CNF360-2026",
         "requested_therapy": "Ozempic 0.5 mg subcutaneous weekly",
         "criteria_results": [
             CriterionResult(

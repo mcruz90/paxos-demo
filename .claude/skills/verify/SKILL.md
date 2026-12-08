@@ -42,7 +42,7 @@ curl -s -X POST http://127.0.0.1:8000/api/appeal/generate \
   -d '{"scenario_id":"verify-x","drug":"Ozempic (semaglutide)",
        "diagnosis":"Type 2 Diabetes Mellitus","denial_text":"denied",
        "denial_reason":"step therapy","plan":"Cigna Connect 500 PPO",
-       "plan_id":"CIGNA-CNF360-2024","criteria_results":[]}'
+       "plan_id":"CIGNA-CNF360-2026","criteria_results":[]}'
 ```
 
 ## Gotchas

@@ -9,28 +9,28 @@ from agents.requirements_lookup import resolve_pack_with_trace, resolve_requirem
 _AS_OF = date(2026, 11, 19)
 _DEMO_REQUESTS = [
     pytest.param(
-        "CIGNA-CNF360-2024",
+        "CIGNA-CNF360-2026",
         "Ozempic (semaglutide)",
         "Type 2 Diabetes Mellitus (E11.9)",
         "Ozempic",
         id="ozempic-clinical",
     ),
     pytest.param(
-        "CIGNA-CNF360-2024",
+        "CIGNA-CNF360-2026",
         "Ozempic (semaglutide)",
         "Type 2 Diabetes Mellitus (E11.9)",
         "Ozempic",
         id="ozempic-coding",
     ),
     pytest.param(
-        "CIGNA-CNF360-2024",
+        "CIGNA-CNF360-2026",
         "Ozempic (semaglutide)",
         "Type 2 Diabetes Mellitus (E11.9)",
         "Ozempic",
         id="ozempic-redteam",
     ),
     pytest.param(
-        "CIGNA-CNF877-2024",
+        "CIGNA-CNF877-2026",
         "Livdelzi (seladelpar)",
         "Primary Biliary Cholangitis (PBC) — K74.3",
         "Livdelzi",
@@ -68,21 +68,21 @@ def test_demo_request_selects_its_own_policy(
 )
 def test_brand_and_ingredient_order_with_strength_preserves_formulation(drug: str) -> None:
     _, resolution = resolve_requirements(
-        "CIGNA-CNF360-2024", drug, diagnosis="Type 2 Diabetes Mellitus", as_of=_AS_OF
+        "CIGNA-CNF360-2026", drug, diagnosis="Type 2 Diabetes Mellitus", as_of=_AS_OF
     )
     assert resolution == "plan_id"
 
 
 _HOLDS = [
-    ("CIGNA-CNF360-2024", "Synthetic unrelated product", "E11.9", "product_mismatch"),
-    ("CIGNA-CNF360-2024", "Wegovy (semaglutide) 0.5mg injection", "E11.9", "product_mismatch"),
-    ("CIGNA-CNF360-2024", "semaglutide 0.5mg injection", "E11.9", "product_mismatch"),
-    ("CIGNA-CNF360-2024", "Ozempic (tirzepatide) 0.5mg injection", "E11.9", "product_mismatch"),
+    ("CIGNA-CNF360-2026", "Synthetic unrelated product", "E11.9", "product_mismatch"),
+    ("CIGNA-CNF360-2026", "Wegovy (semaglutide) 0.5mg injection", "E11.9", "product_mismatch"),
+    ("CIGNA-CNF360-2026", "semaglutide 0.5mg injection", "E11.9", "product_mismatch"),
+    ("CIGNA-CNF360-2026", "Ozempic (tirzepatide) 0.5mg injection", "E11.9", "product_mismatch"),
     ("UHC-CHOICE-2026", "Nexium (esomeprazole) 10mg capsule", "K21.0", "product_mismatch"),
     ("UHC-CHOICE-2026", "Nexium (esomeprazole) 10mg", "K21.0", "product_mismatch"),
-    ("CIGNA-CNF360-2024", "Ozempic", "Type 2 Diabetes Mellitus (E10.9)", "indication_mismatch"),
+    ("CIGNA-CNF360-2026", "Ozempic", "Type 2 Diabetes Mellitus (E10.9)", "indication_mismatch"),
     (
-        "CIGNA-CNF360-2024",
+        "CIGNA-CNF360-2026",
         "Ozempic",
         "Type 2 Diabetes Mellitus (E11.9, E10.9)",
         "indication_mismatch",
