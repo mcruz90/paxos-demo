@@ -121,28 +121,7 @@ class ReviewRepository:
         fingerprint = sha256(request.model_dump_json().encode()).digest()
         artifact = uuid4()
         self.version(artifact, 1, None, state["appeal_text"], True, self.revision)
-        self.cursor.execute(
-            """INSERT INTO case_artifact_reviews (tenant_id,case_id,attempt,correlation_id,
-               kind,artifact_id,draft_version,state,review_seq,replaces_attempt,scenario_id,drug,plan,
-               diagnosis,denial_reason,criterion_labels,model_name,pa_resolution,retry_count)
-               VALUES (%s,%s,%s,%s,'appeal_letter',%s,1,'pending',%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
-            (
-                *self.key,
-                f"{self.key[1]}:a{self.key[2]}",
-                artifact,
-                seq,
-                request.replaces_attempt,
-                request.scenario_id,
-                request.drug,
-                request.plan,
-                request.diagnosis,
-                request.denial_reason,
-                labels,
-                state["model_name"],
-                state["pa_resolution"],
-                state["retry_count"],
-            ),
-        )
+        self._insert_pending_review(state, labels, artifact, seq)
         self.event(
             artifact,
             1,
@@ -168,6 +147,31 @@ class ReviewRepository:
                 target["attempt"],
                 request.attempt,
             )
+
+    def _insert_pending_review(self, state: PipelineState, labels, artifact, seq):
+        request = state["request"]
+        self.cursor.execute(
+            """INSERT INTO case_artifact_reviews (tenant_id,case_id,attempt,correlation_id,
+               kind,artifact_id,draft_version,state,review_seq,replaces_attempt,scenario_id,drug,plan,
+               diagnosis,denial_reason,criterion_labels,model_name,pa_resolution,retry_count)
+               VALUES (%s,%s,%s,%s,'appeal_letter',%s,1,'pending',%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+            (
+                *self.key,
+                f"{self.key[1]}:a{self.key[2]}",
+                artifact,
+                seq,
+                request.replaces_attempt,
+                request.scenario_id,
+                request.drug,
+                request.plan,
+                request.diagnosis,
+                request.denial_reason,
+                labels,
+                state["model_name"],
+                state["pa_resolution"],
+                state["retry_count"],
+            ),
+        )
 
     def event(
         self, artifact, version, action, key, fingerprint, seq, attempt=None, replacement=None

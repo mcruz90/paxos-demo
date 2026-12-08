@@ -27,6 +27,53 @@ def clone(conn, table, changes):
     )
 
 
+def _write_invalid_history(conn, invalid, header, seq):
+    if invalid in ("released", "superseded"):
+        if invalid == "released":
+            header.update(state="released", released_version=1)
+        else:
+            header.update(state="superseded", superseded_by_attempt=4)
+        clone(conn, "case_artifact_reviews", header)
+        conn.execute("SET CONSTRAINTS ALL IMMEDIATE")
+    elif invalid in ("alias", "draft", "second_replacement"):
+        if invalid == "alias":
+            del header["artifact_id"]
+        elif invalid == "draft":
+            header["draft_version"] = 2
+        else:
+            header["replaces_attempt"] = 1
+        clone(conn, "case_artifact_reviews", header)
+    elif invalid == "mutate_target":
+        conn.execute(
+            "UPDATE case_artifact_reviews SET review_seq=%s,replaces_attempt=1 WHERE attempt=1",
+            (seq,),
+        )
+    elif invalid == "reversed_replacement":
+        clone(
+            conn,
+            "case_artifact_reviews",
+            header | {"replaces_attempt": 1, "review_seq": seq + 1},
+        )
+        conn.execute(
+            """UPDATE case_artifact_reviews SET state='superseded',
+            superseded_by_attempt=3,review_seq=%s WHERE attempt=1""",
+            (seq,),
+        )
+        clone(
+            conn,
+            "case_artifact_review_events",
+            {
+                "action": "review_superseded",
+                "review_seq": seq,
+                "replacement_attempt": 3,
+                "idempotency_key": "supersede",
+            },
+        )
+    else:
+        value = {"backwards": seq - 1, "gap": seq + 1, "missing_header": seq}[invalid]
+        clone(conn, "case_artifact_review_events", {"review_seq": value})
+
+
 @pytest.mark.parametrize(
     "invalid",
     [
@@ -69,50 +116,7 @@ def test_r9_direct_history_constraints(review_client, bound_case, invalid):
         if invalid == "draft":
             clone(conn, "case_artifact_versions", version | {"version": 2, "parent_version": 1})
         with pytest.raises(psycopg.IntegrityError) as error, conn.transaction():
-            if invalid in ("released", "superseded"):
-                if invalid == "released":
-                    header.update(state="released", released_version=1)
-                else:
-                    header.update(state="superseded", superseded_by_attempt=4)
-                clone(conn, "case_artifact_reviews", header)
-                conn.execute("SET CONSTRAINTS ALL IMMEDIATE")
-            elif invalid in ("alias", "draft", "second_replacement"):
-                if invalid == "alias":
-                    del header["artifact_id"]
-                elif invalid == "draft":
-                    header["draft_version"] = 2
-                else:
-                    header["replaces_attempt"] = 1
-                clone(conn, "case_artifact_reviews", header)
-            elif invalid == "mutate_target":
-                conn.execute(
-                    "UPDATE case_artifact_reviews SET review_seq=%s,replaces_attempt=1 WHERE attempt=1",
-                    (seq,),
-                )
-            elif invalid == "reversed_replacement":
-                clone(
-                    conn,
-                    "case_artifact_reviews",
-                    header | {"replaces_attempt": 1, "review_seq": seq + 1},
-                )
-                conn.execute(
-                    """UPDATE case_artifact_reviews SET state='superseded',
-                    superseded_by_attempt=3,review_seq=%s WHERE attempt=1""",
-                    (seq,),
-                )
-                clone(
-                    conn,
-                    "case_artifact_review_events",
-                    {
-                        "action": "review_superseded",
-                        "review_seq": seq,
-                        "replacement_attempt": 3,
-                        "idempotency_key": "supersede",
-                    },
-                )
-            else:
-                value = {"backwards": seq - 1, "gap": seq + 1, "missing_header": seq}[invalid]
-                clone(conn, "case_artifact_review_events", {"review_seq": value})
+            _write_invalid_history(conn, invalid, header, seq)
         if invalid == "reversed_replacement":
             assert error.value.diag.message_primary == "supersede_before_replacement_park"
             assert conn.execute("SELECT attempt,state FROM case_artifact_reviews").fetchall() == [
