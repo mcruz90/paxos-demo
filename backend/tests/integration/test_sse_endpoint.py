@@ -13,6 +13,7 @@ def client(monkeypatch) -> TestClient:
     monkeypatch.setenv("API_SECRET_KEY", "test-secret-key")
     monkeypatch.setenv("LLM_BACKEND", "mock")
     from main import app
+
     return TestClient(app, raise_server_exceptions=False)
 
 
@@ -36,7 +37,14 @@ def _valid_payload() -> dict:
         "denial_reason": "indication not confirmed as limited to T2DM glycemic control",
         "plan": "Cigna Connect 500 PPO",
         "plan_id": "CIGNA-CNF360-2024",
-        "criteria_results": [],
+        "criteria_results": [
+            {
+                "rule": {"type": "diagnostic", "label": "Type 2 Diabetes Mellitus"},
+                "status": "found",
+                "note": "",
+                "confidence": 0.99,
+            }
+        ],
         "company_names": ["Cigna"],
     }
 

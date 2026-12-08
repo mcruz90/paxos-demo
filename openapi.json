@@ -29,6 +29,18 @@
             "title": "Attempt",
             "type": "integer"
           },
+          "case_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Id"
+          },
           "company_names": {
             "items": {
               "type": "string"
@@ -85,6 +97,19 @@
             "maxLength": 100,
             "title": "Plan Id",
             "type": "string"
+          },
+          "replaces_attempt": {
+            "anyOf": [
+              {
+                "maximum": 2147483647.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replaces Attempt"
           },
           "scenario_id": {
             "maxLength": 64,
@@ -1184,6 +1209,18 @@
             "title": "Pa Resolution",
             "type": "string"
           },
+          "pending_target_attempt": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Pending Target Attempt"
+          },
           "ref": {
             "title": "Ref",
             "type": "string"
@@ -2019,7 +2056,7 @@
         "type": "object"
       },
       "PendingReviewItem": {
-        "description": "One parked exception-tier run awaiting human review (S3 Task 3).\n\nMetadata only \u2014 never the letter/request text (CLAUDE.md PHI rule). A\nreviewer surfaces the queue with this; the draft body is a deferred Slice\n4c surface. ``parked_at`` is the timestamp of the exception ``done`` audit\nrecord (when the run parked at ``hold``). ``tier`` is always ``exception``\ntoday (only that tier parks), carried explicitly so the shape survives if\nanother tier ever gains a review checkpoint.",
+        "description": "Queue metadata for a committed pending case review, ordered by its park time.",
         "properties": {
           "correlation_id": {
             "title": "Correlation Id",
@@ -2074,7 +2111,7 @@
         "type": "object"
       },
       "ResumeAppealRequest": {
-        "description": "Strict-validated HTTP request body for POST /api/appeal/resume (S3\nSlice 4b): a human clears a parked exception-tier run for submission.\n\n``correlation_id`` is the parked run's handle \u2014 the value carried on that\nrun's terminal ``DoneEvent`` (= its checkpoint ``thread_id``). When\n``edited_text`` is present it replaces the drafted letter as the outbound\nartifact; the resume records ``provenance=human_edited`` when the text\nactually changed and ``human_approved`` when the draft was cleared as-is.",
+        "description": "Strict-validated HTTP request body for POST /api/appeal/resume (S3\nSlice 4b): a human clears a parked exception-tier run for submission.\n\n``correlation_id`` is the parked run's handle \u2014 the value carried on that\nrun's terminal ``DoneEvent`` (its durable review reference). When\n``edited_text`` is present it replaces the drafted letter as the outbound\nartifact; the resume records ``provenance=human_edited`` when the text\nactually changed and ``human_approved`` when the draft was cleared as-is.",
         "properties": {
           "correlation_id": {
             "maxLength": 200,
@@ -3255,7 +3292,7 @@
     },
     "/api/reviews/pending": {
       "get": {
-        "description": "List exception-tier runs awaiting human review (S3 Task 3).\n\nAuthentication + tenant scoping: enforced by the auth_middleware, which\nresolves the caller's :class:`TenancyScope` onto ``request.state``. Metadata\nonly \u2014 never the draft body (a deferred Slice 4c surface). The queue is\nderived from the audit trail (ADR-0011); the handler wires the tenant-scoped\nstore snapshot and the live parked-check into the pure derivation, so the\nqueue is scoped through the same fail-closed store boundary as the audit\nlisting (a session sees only its tenant's parked runs; a service caller all).",
+        "description": "List committed pending reviews visible to this caller.",
         "operationId": "list_pending_reviews_api_reviews_pending_get",
         "responses": {
           "200": {
@@ -3267,6 +3304,12 @@
               }
             },
             "description": "Successful Response"
+          },
+          "403": {
+            "description": "A tenant-scoped case identity is required."
+          },
+          "503": {
+            "description": "The case store is unavailable."
           }
         },
         "summary": "List Pending Reviews"

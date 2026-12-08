@@ -320,15 +320,7 @@ export interface paths {
         };
         /**
          * List Pending Reviews
-         * @description List exception-tier runs awaiting human review (S3 Task 3).
-         *
-         *     Authentication + tenant scoping: enforced by the auth_middleware, which
-         *     resolves the caller's :class:`TenancyScope` onto ``request.state``. Metadata
-         *     only — never the draft body (a deferred Slice 4c surface). The queue is
-         *     derived from the audit trail (ADR-0011); the handler wires the tenant-scoped
-         *     store snapshot and the live parked-check into the pure derivation, so the
-         *     queue is scoped through the same fail-closed store boundary as the audit
-         *     listing (a session sees only its tenant's parked runs; a service caller all).
+         * @description List committed pending reviews visible to this caller.
          */
         get: operations["list_pending_reviews_api_reviews_pending_get"];
         put?: never;
@@ -383,6 +375,8 @@ export interface components {
              * @default 1
              */
             attempt: number;
+            /** Case Id */
+            case_id?: string | null;
             /** Company Names */
             company_names?: string[];
             /** Criteria Results */
@@ -401,6 +395,8 @@ export interface components {
             plan: string;
             /** Plan Id */
             plan_id: string;
+            /** Replaces Attempt */
+            replaces_attempt?: number | null;
             /** Scenario Id */
             scenario_id: string;
             /**
@@ -830,6 +826,11 @@ export interface components {
              * @enum {string}
              */
             pa_resolution: "plan_id" | "drug_alias" | "generic" | "";
+            /**
+             * Pending Target Attempt
+             * @default null
+             */
+            pending_target_attempt: number | null;
             /** Ref */
             ref: string;
             /**
@@ -1253,14 +1254,7 @@ export interface components {
         };
         /**
          * PendingReviewItem
-         * @description One parked exception-tier run awaiting human review (S3 Task 3).
-         *
-         *     Metadata only — never the letter/request text (CLAUDE.md PHI rule). A
-         *     reviewer surfaces the queue with this; the draft body is a deferred Slice
-         *     4c surface. ``parked_at`` is the timestamp of the exception ``done`` audit
-         *     record (when the run parked at ``hold``). ``tier`` is always ``exception``
-         *     today (only that tier parks), carried explicitly so the shape survives if
-         *     another tier ever gains a review checkpoint.
+         * @description Queue metadata for a committed pending case review, ordered by its park time.
          */
         PendingReviewItem: {
             /** Correlation Id */
@@ -1292,7 +1286,7 @@ export interface components {
          *     Slice 4b): a human clears a parked exception-tier run for submission.
          *
          *     ``correlation_id`` is the parked run's handle — the value carried on that
-         *     run's terminal ``DoneEvent`` (= its checkpoint ``thread_id``). When
+         *     run's terminal ``DoneEvent`` (its durable review reference). When
          *     ``edited_text`` is present it replaces the drafted letter as the outbound
          *     artifact; the resume records ``provenance=human_edited`` when the text
          *     actually changed and ``human_approved`` when the draft was cleared as-is.
@@ -2068,6 +2062,20 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PendingReviewsResponse"];
                 };
+            };
+            /** @description A tenant-scoped case identity is required. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The case store is unavailable. */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

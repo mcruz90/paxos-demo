@@ -1,6 +1,6 @@
 # ADR-0010: In-memory checkpointer for the exception-tier interrupt
 
-- **Status:** Accepted
+- **Status:** To be superseded by [ADR-0025](0025-human-holds-in-the-case-store.md) (Proposed)
 - **Date:** 2026-07-04 (Sprint 3 Slice 4a)
 - **Decided by:** May (sprint plan named the interrupt as Slice 4; the scoping
   fork — how much of the interrupt→resume round-trip to build now — was

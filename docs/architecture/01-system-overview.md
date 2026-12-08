@@ -7,8 +7,8 @@ platform: it ingests denial letters, checks payer PA criteria, and generates
 cited, gatekept appeal letters with a human reviewer in the loop. The repo
 holds two things at once: a **polished demo UI** (scenario-driven, runs fully
 offline) and a **real backend build** (FastAPI + a LangGraph generation
-pipeline with confidence-tiered HITL routing and a resumable exception
-checkpoint). See [ADR-0005](adr/0005-dual-branch-strategy.md) for why.
+pipeline with confidence-tiered HITL routing and a durable exception hold
+in the case store). See [ADR-0005](adr/0005-dual-branch-strategy.md) for why.
 
 ## Level 1 — System context
 
@@ -64,9 +64,9 @@ flowchart TB
 
     subgraph backend["FastAPI backend — backend/"]
         main["main.py<br>auth middleware • LLM factory • SSE routes"]
-        orchestrator["agents/graph.py<br>appeal LangGraph StateGraph<br>+ InMemorySaver checkpoint — ADR-0001/0010"]
+        orchestrator["agents/graph.py<br>appeal LangGraph StateGraph<br>stateless per request (ADR-0025)"]
         pa_orch["agents/initial_pa_graph.py<br>initial-PA StateGraph (no LLM)"]
-        nodes["agents/nodes<br>ingestion • retrieval • synthesis • gatekeeper<br>tier_router • finalize • hold/resume<br>crd_check • pa_assembly • pas_submit • determination"]
+        nodes["agents/nodes<br>ingestion • retrieval • synthesis • gatekeeper<br>tier_router • finalize<br>crd_check • pa_assembly • pas_submit • determination"]
         ml["ml<br>LLMBackend Protocol • groq • mock"]
         audit["audit/<br>boundary • store • correlation IDs<br>writes AuditRecord before terminal event — ADR-0009"]
         etl["etl<br>denial_letter → AppealRequest • pas_rail (X12-278)"]
@@ -74,11 +74,11 @@ flowchart TB
         evals["evals<br>structural scorer • fixtures adapter"]
     end
 
-    subgraph data["Data (JSON on disk today)"]
+    subgraph data["Case storage and reference data"]
         pareq["data/pa_requirements.json"]
         golden["golden/<br>evals/fixtures/scenarios.json"]
         qdrant["Qdrant vector store"]
-        pg["PostgreSQL audit log"]
+        pg["PostgreSQL case store and immutable letter versions"]
     end
 
     groq2["Groq API"]
@@ -88,6 +88,8 @@ flowchart TB
     portfolio --> scenarios
     main --> orchestrator
     main --> pa_orch
+    orchestrator -->|persist exception hold| pg
+    main -->|resume and list pending reviews| pg
     orchestrator --> nodes
     pa_orch --> nodes
     orchestrator --> ml
@@ -103,7 +105,6 @@ flowchart TB
     qdrant -.-> nodes
 
     style qdrant stroke-dasharray:5 5
-    style pg stroke-dasharray:5 5
 ```
 
 ### Container responsibilities
@@ -113,15 +114,15 @@ flowchart TB
 | Demo UI | `src/` | Role-based demo views; entirely scenario-fixture-driven; works with no backend | Live |
 | Queue workspace | `src/components/portfolio/` | Three-pane case queue (case list · criteria/letter workspace · citation ground truth); pure queue/transition logic in `caseQueue.ts`, patient-context resolution in `src/data/patientContext.ts` | Live |
 | POC view | `src/components/poc/` | The one UI surface that calls the real backend (SSE streaming appeal generation), with offline fallback | Live |
-| API | `backend/main.py` | Bearer auth on `/api/*`, LLM backend factory, SSE framing; two live SSE routes: `POST /api/appeal/generate` and `POST /api/pa/submit`, plus `POST /api/appeal/resume` | Live |
-| Appeal pipeline | `backend/agents/graph.py` (+ `generate.py`, `resume.py`) | LangGraph appeal generation: ingestion → retrieval → synthesis⇄gatekeeper (retry) → tier_router → finalize, with a security-hold gate and a resumable exception checkpoint (`interrupt`/`InMemorySaver`). `graph.py` owns the graph definition + compiled singleton; the two entrypoints that drive it — `generate.py` (`run_pipeline`) and `resume.py` (`run_resume`) — are its clients | Live (LangGraph `StateGraph` — [ADR-0001](adr/0001-langgraph-target-orchestrator.md); migrated S2 Slice 0) |
+| API | `backend/main.py` | Session and bearer authentication, LLM backend factory and SSE routes for appeal generation, appeal review and initial PA submission | Live |
+| Appeal pipeline | `backend/agents/graph.py`, `generate.py`, `resume.py` | LangGraph runs synthesis and gatekeeper retries within one request. Exception drafts require an authorized case and commit to PostgreSQL before the terminal event. Resume validates edits against the stored draft. | Live ([ADR-0025](adr/0025-human-holds-in-the-case-store.md)) |
 | Initial-PA pipeline | `backend/agents/initial_pa_graph.py` | Second LangGraph `StateGraph` (over `InitialPaState`), **no LLM**: pa_ingestion → crd_check → [PA required?] → pa_assembly → pas_submit → determination⟲ → finalize; submits over the stub PAS rail (`etl/pas_rail/`, X12-278 shape) | Live |
 | Audit boundary | `backend/audit/` | Single interception point (`boundary.with_audit`): stamps `correlation_id` and writes exactly one `AuditRecord` to the in-memory store **before** the terminal SSE event | Live (in-memory list; [ADR-0009](adr/0009-idempotency-key-and-audit-writes.md)) |
 | LLM layer | `backend/ml/` | Provider-neutral `LLMBackend` Protocol; Groq + mock implementations; circuit breaker | Live |
 | ETL | `backend/etl/` | Adapters: `denial_letter/` (untrusted document → validated `AppealRequest`, not yet an HTTP route) and `pas_rail/` (canonical `PaSubmission` → X12-278, deterministic `submission_ref`) | Live as library |
 | Security | `backend/security/` | Cross-cutting: text sanitization, hidden-PDF-text detection, PHI redaction | Live |
 | Evals | `backend/evals/` | Deterministic structural scoring; golden-set fixture bridge | Live |
-| Vector store / DB | — | Qdrant (policy retrieval), PostgreSQL (durable audit + checkpointer) | Target ([10-roadmap-traceability.md](10-roadmap-traceability.md)) |
+| Vector store / DB | — | Qdrant (policy retrieval), durable audit history (case-store review history is live) | Target ([10-roadmap-traceability.md](10-roadmap-traceability.md)) |
 
 ### The frontend/backend seam
 

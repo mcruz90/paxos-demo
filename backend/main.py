@@ -33,6 +33,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 
+from api.appeal_review_dependencies import review_service
 from api.auth import router as auth_router
 from api.cases import router as cases_router
 from api.discovery import router as discovery_router
@@ -222,7 +223,7 @@ async def health() -> dict:
 
 
 @app.post("/api/appeal/generate")
-async def generate_appeal(body: AppealRequest) -> StreamingResponse:
+async def generate_appeal(body: AppealRequest, request: Request) -> StreamingResponse:
     """Stream an appeal letter as Server-Sent Events.
 
     Authentication: enforced by the auth_middleware before this is reached.
@@ -231,7 +232,7 @@ async def generate_appeal(body: AppealRequest) -> StreamingResponse:
     ``done``, and ``error`` events.
     """
     return StreamingResponse(
-        stream_events(body, _build_llm_backend),
+        stream_events(body, _build_llm_backend, review_service(request)),
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",
@@ -256,7 +257,7 @@ async def resume_appeal(body: ResumeAppealRequest, request: Request) -> Streamin
     given ``correlation_id``).
     """
     return StreamingResponse(
-        stream_resume_events(body, request.state.session_user_id),
+        stream_resume_events(body, request.state.session_user_id, review_service(request)),
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",
