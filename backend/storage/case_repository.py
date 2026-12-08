@@ -10,14 +10,24 @@ from psycopg.rows import dict_row
 from pydantic import TypeAdapter, ValidationError
 
 from cases.store_errors import CaseConflict, CaseStoreError
-from cases.store_rules import validate_create_replay
+from cases.store_rules import (
+    DEFAULT_CASE_LIST_LIMIT,
+    MAX_CASE_LIST_LIMIT,
+    CaseListCursor,
+    encode_case_cursor,
+    validate_create_replay,
+)
 from models.schemas import (
     CaseAccess,
     CaseCreateRequest,
     CaseEventRecord,
+    CaseIdentity,
+    CaseListItem,
+    CaseListResponse,
     CaseRecord,
     PersistentCaseId,
 )
+from storage.case_authorization import GRANT_JOIN_AND_FILTER
 
 _CASE_COLUMNS = "tenant_id, case_id::text AS case_id, patient_ref, revision"
 _CASE_ID = TypeAdapter(PersistentCaseId)
@@ -36,6 +46,22 @@ JOIN clearauth_cases c ON c.tenant_id = e.tenant_id AND c.case_id = e.case_id
 WHERE c.tenant_id = %s AND c.patient_ref = %s AND c.case_id = %s
 ORDER BY e.event_sequence
 """
+_LIST_CASES = (
+    """
+SELECT c.case_id::text AS case_id, c.patient_ref, c.revision, c.created_at
+FROM clearauth_cases c
+WHERE c.tenant_id = %s
+  AND EXISTS (
+    SELECT 1
+"""
+    + GRANT_JOIN_AND_FILTER.format(tenant_expr="c.tenant_id", patient_expr="c.patient_ref")
+    + """
+  )
+  AND (%s::timestamptz IS NULL OR (c.created_at, c.case_id) < (%s::timestamptz, %s::uuid))
+ORDER BY c.created_at DESC, c.case_id DESC
+LIMIT %s
+"""
+)
 
 
 class CaseRepository:
@@ -124,6 +150,61 @@ class CaseRepository:
             raise CaseStoreError("case_read_failed") from None
         except ValidationError:
             raise CaseStoreError("stored_case_invalid") from None
+
+    def list_cases(
+        self,
+        identity: CaseIdentity,
+        *,
+        limit: int = DEFAULT_CASE_LIST_LIMIT,
+        cursor: CaseListCursor | None = None,
+    ) -> CaseListResponse:
+        identity, limit, cursor = _validated_list(identity, limit, cursor)
+        cursor_ts = None if cursor is None else cursor.created_at
+        cursor_id = None if cursor is None else cursor.case_id
+        try:
+            with self.connection.cursor(row_factory=dict_row) as cur:
+                cur.execute(
+                    _LIST_CASES,
+                    (
+                        identity.tenant_id,
+                        identity.subject_id,
+                        cursor_ts,
+                        cursor_ts,
+                        cursor_id,
+                        limit + 1,
+                    ),
+                )
+                items = tuple(CaseListItem.model_validate(row) for row in cur.fetchall())
+        except psycopg.Error:
+            raise CaseStoreError("case_read_failed") from None
+        except ValidationError:
+            raise CaseStoreError("stored_case_invalid") from None
+        page = items[:limit]
+        next_cursor = encode_case_cursor(page[-1]) if len(items) > limit else None
+        return CaseListResponse(cases=page, next_cursor=next_cursor)
+
+
+def _validated_list(
+    identity: CaseIdentity, limit: int, cursor: CaseListCursor | None
+) -> tuple[CaseIdentity, int, CaseListCursor | None]:
+    if (
+        not isinstance(identity, CaseIdentity)
+        or isinstance(limit, bool)
+        or not isinstance(limit, int)
+    ):
+        raise CaseStoreError("case_input_invalid")
+    if not (1 <= limit <= MAX_CASE_LIST_LIMIT):
+        raise CaseStoreError("case_input_invalid")
+    if cursor is not None and not isinstance(cursor, CaseListCursor):
+        raise CaseStoreError("case_input_invalid")
+    try:
+        valid_identity = CaseIdentity.model_validate(identity.model_dump())
+        valid_cursor = (
+            None if cursor is None else CaseListCursor.model_validate(cursor.model_dump())
+        )
+        return valid_identity, limit, valid_cursor
+    except ValidationError:
+        raise CaseStoreError("case_input_invalid") from None
 
 
 def _validated_read(scope: CaseAccess, case_id: str) -> tuple[CaseAccess, str]:

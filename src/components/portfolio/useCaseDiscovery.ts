@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as api from '../../lib/api'
-import type { Client } from '../../types'
 import type { LiveShellSession } from '../live/SessionGate'
 import { createDiscoveryController, type DiscoveryState } from './caseDiscovery'
 import type { CaseDiscoveryRailProps } from './DiscoveryEvidencePanel'
-import { resolveBackendCaseId } from './useCaseAssessment'
+import { type BackendCaseTarget, resolveBackendCaseId } from './useCaseAssessment'
 
 const INITIAL_STATE: DiscoveryState = {
   revision: null,
@@ -21,12 +20,12 @@ const INITIAL_STATE: DiscoveryState = {
 }
 
 export function useCaseDiscovery(
-  client: Client | null,
+  target: BackendCaseTarget,
   live?: LiveShellSession,
   assessmentRevision?: number | null,
 ): CaseDiscoveryRailProps | undefined {
-  const caseId = resolveBackendCaseId(client)
-  const patientRef = client?.patientRef
+  const caseId = resolveBackendCaseId(target)
+  const patientRef = target?.patientRef
   const enabled = !!(live && patientRef && caseId)
 
   const [queryInput, setQueryInput] = useState('')

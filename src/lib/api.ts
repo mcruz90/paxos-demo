@@ -25,6 +25,7 @@ import type {
   PendingReviewsResponse,
   CaseAssessment,
   CaseAttachment,
+  CaseListResponse,
   CaseRecord,
   AttachResult,
   AttachmentRequest,
@@ -158,6 +159,17 @@ export function getAuditRecords(opts?: RequestOpts): Promise<AuditRecordsRespons
 
 export function getPendingReviews(opts?: RequestOpts): Promise<PendingReviewsResponse> {
   return getJson<PendingReviewsResponse>('/api/reviews/pending', opts)
+}
+
+export function listCases(
+  params?: { limit?: number; cursor?: string },
+  opts?: RequestOpts,
+): Promise<CaseListResponse> {
+  const search = new URLSearchParams()
+  if (params?.limit !== undefined) search.set('limit', String(params.limit))
+  if (params?.cursor) search.set('cursor', params.cursor)
+  const qs = search.toString()
+  return getJson<CaseListResponse>(qs ? `/api/cases?${qs}` : '/api/cases', opts)
 }
 
 function caseBasePath(patientRef: string, caseId: string): string {

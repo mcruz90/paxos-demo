@@ -2,14 +2,23 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
+from fastapi.exceptions import RequestValidationError
 
 from api.assessment import CaseAssessment, assessment_reader, public_assessment
 from api.case_dependencies import case_errors, case_service
 from cases.assessment_sources import SourceReader
+from cases.store_rules import (
+    DEFAULT_CASE_LIST_LIMIT,
+    MAX_CASE_LIST_CURSOR_LEN,
+    MAX_CASE_LIST_LIMIT,
+    InvalidCaseCursor,
+    decode_case_cursor,
+)
 from models.schemas import (
     CaseCreateRequest,
     CaseEventRecord,
+    CaseListResponse,
     CaseRecord,
     PatientRef,
     PersistentCaseId,
@@ -17,6 +26,7 @@ from models.schemas import (
 from storage.case_service import CaseService
 
 router = APIRouter(prefix="/api/patients/{patient_ref}/cases", tags=["cases"])
+list_router = APIRouter(prefix="/api/cases", tags=["cases"])
 Service = Annotated[CaseService, Depends(case_service)]
 
 
@@ -50,3 +60,28 @@ def read_case_assessment(
     with case_errors():
         case = service.read(patient_ref, case_id)
         return public_assessment(case, reader)
+
+
+@list_router.get("")
+def list_cases(
+    service: Service,
+    limit: Annotated[int, Query(ge=1, le=MAX_CASE_LIST_LIMIT)] = DEFAULT_CASE_LIST_LIMIT,
+    cursor: Annotated[
+        str | None,
+        Query(min_length=1, max_length=MAX_CASE_LIST_CURSOR_LEN, pattern=r"^[A-Za-z0-9_-]+$"),
+    ] = None,
+) -> CaseListResponse:
+    try:
+        decoded_cursor = None if cursor is None else decode_case_cursor(cursor)
+    except InvalidCaseCursor:
+        raise RequestValidationError(
+            [
+                {
+                    "loc": ("query", "cursor"),
+                    "msg": "Invalid pagination cursor",
+                    "type": "value_error",
+                }
+            ]
+        ) from None
+    with case_errors():
+        return service.list_cases(limit=limit, cursor=decoded_cursor)

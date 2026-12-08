@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import AwareDatetime, Field
 
-from models.case_evidence import FrozenRecord, RecordId
+from models.case_evidence import FrozenRecord, RecordId, Revision
 from models.requests import PatientRef, TenantId
 
 PersistentCaseId = Annotated[
@@ -39,3 +39,20 @@ class CaseEventRecord(FrozenRecord):
     case_revision: Literal[1]
     idempotency_key: RecordId
     occurred_at: AwareDatetime
+
+
+CaseListCursorToken = Annotated[
+    str, Field(min_length=1, max_length=256, pattern=r"^[A-Za-z0-9_-]+$")
+]
+
+
+class CaseListItem(FrozenRecord):
+    case_id: PersistentCaseId
+    patient_ref: PatientRef
+    revision: Revision
+    created_at: AwareDatetime
+
+
+class CaseListResponse(FrozenRecord):
+    cases: tuple[CaseListItem, ...]
+    next_cursor: CaseListCursorToken | None = None

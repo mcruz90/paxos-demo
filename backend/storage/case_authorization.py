@@ -8,19 +8,23 @@ from cases.store_errors import CaseStoreError
 from models.schemas import CaseAccess, CaseIdentity, PatientRef
 
 _PATIENT = TypeAdapter(PatientRef)
-_GRANT = """
-SELECT p.actor_id
+GRANT_JOIN_AND_FILTER = """
 FROM clearauth_case_principals p
 JOIN clearauth_panel_members m
   ON m.tenant_id = p.tenant_id AND m.actor_id = p.actor_id
 JOIN clearauth_panel_patients a
   ON a.tenant_id = m.tenant_id AND a.group_id = m.group_id
-WHERE p.tenant_id = %s AND p.subject_id = %s AND p.active
-  AND p.role IN ('coordinator', 'clinician', 'admin') AND a.patient_ref = %s
-ORDER BY m.group_id
-LIMIT 1
-FOR SHARE OF p, m, a
+WHERE p.tenant_id = {tenant_expr}
+  AND p.subject_id = %s
+  AND p.active
+  AND p.role IN ('coordinator', 'clinician', 'admin')
+  AND a.patient_ref = {patient_expr}
 """
+_GRANT = (
+    "SELECT p.actor_id\n"
+    + GRANT_JOIN_AND_FILTER.format(tenant_expr="%s", patient_expr="%s").strip()
+    + "\nORDER BY m.group_id\nLIMIT 1\nFOR SHARE OF p, m, a\n"
+)
 
 
 class CaseAccessDenied(RuntimeError):

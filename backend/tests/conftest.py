@@ -13,6 +13,7 @@ Fixture names are STABLE across refactors so downstream tests don't churn:
 
 from __future__ import annotations
 
+import os
 from collections.abc import AsyncIterator
 
 import pytest
@@ -30,6 +31,44 @@ from models.schemas import (
     PipelineState,
     ScenarioConfig,
 )
+
+
+class RequiredPostgresTests:
+    def __init__(self) -> None:
+        self.selected: set[str] = set()
+        self.ran: set[str] = set()
+        self.skipped: set[str] = set()
+
+    def pytest_collection_finish(self, session: pytest.Session) -> None:
+        self.selected = {
+            item.nodeid for item in session.items if item.get_closest_marker("postgres")
+        }
+
+    def pytest_runtest_logreport(self, report: pytest.TestReport) -> None:
+        if report.nodeid in self.selected:
+            if report.skipped:
+                self.skipped.add(report.nodeid)
+            elif report.when == "call":
+                self.ran.add(report.nodeid)
+
+    def pytest_sessionfinish(self, session: pytest.Session) -> None:
+        if session.exitstatus != pytest.ExitCode.OK:
+            return
+        if not self.ran or self.ran != self.selected or self.skipped:
+            reporter = session.config.pluginmanager.get_plugin("terminalreporter")
+            if reporter:
+                reporter.write_line("")
+                reporter.write_line(
+                    f"Required PostgreSQL tests: {len(self.selected)} selected, "
+                    f"{len(self.ran)} ran, {len(self.skipped)} skipped."
+                )
+            session.exitstatus = pytest.ExitCode.TESTS_FAILED
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    if os.environ.get("REQUIRE_POSTGRES_TESTS") == "1":
+        config.pluginmanager.register(RequiredPostgresTests())
+
 
 # ---------------------------------------------------------------------------
 # Hardcoded minimal appeal text that passes all structural gatekeeper checks.

@@ -3,6 +3,7 @@ import { test, expect, type Locator, type Page } from '@playwright/test'
 declare const process: { env: Record<string, string | undefined> }
 
 const NOTICE_RE = /Reassessment is not built yet/i
+const PEDIATRIC_CASE_ID = '42010000-0000-4000-8000-000000000001'
 
 async function loginIfLiveMode(page: Page): Promise<boolean> {
   const loginHeading = page.getByRole('heading', { name: 'ClearAuth — live sign in' })
@@ -19,8 +20,9 @@ async function loginIfLiveMode(page: Page): Promise<boolean> {
 
 async function openPediatricAndRecordReadiness(page: Page) {
   await page.getByRole('button', { name: 'Case Queue' }).click()
-  await expect(page.locator('#tour-case-pediatric')).toBeVisible()
-  await page.locator('#tour-case-pediatric').click()
+  const caseRow = page.locator(`[data-case-id="${PEDIATRIC_CASE_ID}"]`)
+  await expect(caseRow).toBeVisible()
+  await caseRow.click()
 
   const checklist = page.locator('#tour-criteria-checklist')
   const header = checklist.getByText(/backend assessment rev \d+/i)
@@ -64,18 +66,22 @@ async function searchDiscoverySources(page: Page): Promise<Locator> {
 }
 
 async function attachAndRemoveFullText(page: Page, fullTextCard: Locator) {
-  await fullTextCard.getByRole('button', { name: 'Attach', exact: true }).click()
-  await expect(fullTextCard.getByRole('button', { name: 'Attached', exact: true })).toBeDisabled()
-
-  const attachedRow = page
+  const attachedRows = page
     .locator('div.rounded-lg')
     .filter({ hasText: 'gi-2026-10-21-v1' })
     .filter({ has: page.getByRole('button', { name: 'Remove gi-2026-10-21-v1' }) })
-  await expect(attachedRow).toBeVisible()
-  await expect(attachedRow).toContainText('gi-2026-10-21-v1 [0..')
+  const initialCount = await attachedRows.count()
 
-  await attachedRow.getByRole('button', { name: 'Remove gi-2026-10-21-v1' }).click()
-  await expect(attachedRow).toHaveCount(0)
+  await fullTextCard.getByRole('button', { name: 'Attach', exact: true }).click()
+  await expect(fullTextCard.getByRole('button', { name: 'Attached', exact: true })).toBeDisabled()
+  await expect(attachedRows).toHaveCount(initialCount + 1)
+
+  const newRow = attachedRows.last()
+  await expect(newRow).toBeVisible()
+  await expect(newRow).toContainText('gi-2026-10-21-v1 [0..')
+
+  await newRow.getByRole('button', { name: 'Remove gi-2026-10-21-v1' }).click()
+  await expect(attachedRows).toHaveCount(initialCount)
   await expect(fullTextCard.getByRole('button', { name: 'Attach', exact: true })).toBeEnabled()
 }
 

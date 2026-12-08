@@ -28,6 +28,8 @@ export const UNIT_IDS = [
   'O5_resume',
   /** O7 — pending-review queue over GET /api/reviews/pending (ADR-0011). */
   'O7_pending_queue',
+  /** O7 — Operate Case Queue over GET /api/cases + /assessment (G-20 / F-WIRE). */
+  'O7_portfolio_queue',
   /** The fixture-driven portfolio case queue — the simulated demo tree. */
   'O7_portfolio_queue_sim',
   /** B8 — audit-trail explorer over GET /api/audit/records (ADR-0009). */
@@ -51,6 +53,7 @@ export function buildManifest(liveMode: boolean): CapabilityManifest {
     O4_generate: liveMode ? 'live' : 'simulated',
     O5_resume: liveMode ? 'live' : 'hidden',
     O7_pending_queue: liveMode ? 'live' : 'hidden',
+    O7_portfolio_queue: liveMode ? 'live' : 'simulated',
     O7_portfolio_queue_sim: 'simulated',
     B8_audit_trail: liveMode ? 'live' : 'hidden',
   }
