@@ -7,7 +7,7 @@ export const ozempicDocgapCriteria: CriterionResult[] = [
   {
     rule: { type: 'diagnostic', label: 'Confirmed Diagnosis: Type 2 Diabetes Mellitus (T2DM)' },
     status: 'found',
-    note: 'Page 1 — Endocrinology consult confirms T2DM (E11.9), established 2021. ICD-10 documented in chart since 2019; fasting glucose 187 mg/dL confirming active disease.',
+    note: 'Page 1 — Endocrinology consult confirms T2DM (E11.9), established 2019. ICD-10 documented in chart since 2019; fasting glucose 187 mg/dL confirming active disease.',
     docSource: 'Specialist Consult (Endocrinology)',
   },
   {
@@ -39,7 +39,7 @@ export const ozempicDocgapCriteria: CriterionResult[] = [
 
 export const ozempicDocgapCitations: ScenarioConfig['citations'] = {
   'Confirmed Diagnosis: Type 2 Diabetes Mellitus (T2DM)':
-    { source: 'Specialist Consult (Endocrinology)', page: 'p. 1', text: 'Endocrinology consult 11/19/2026 — T2DM (E11.9) established 2021. ICD-10 on file since 2019. Fasting glucose 187 mg/dL confirming active disease.' },
+    { source: 'Specialist Consult (Endocrinology)', page: 'p. 1', text: 'Endocrinology consult 11/19/2026 — T2DM (E11.9) established 2019. ICD-10 on file since 2019. Fasting glucose 187 mg/dL confirming active disease.' },
   'Patient Age ≥ 18 Years (Ozempic Minimum Age Threshold)':
     { source: 'Specialist Consult (Endocrinology)', page: 'p. 1', text: 'Patient DOB 03/14/1972 — age 54 at time of request (12/04/2026). Cigna GLP-1 policy minimum age 18 years met.' },
   'No Concomitant GLP-1 or GLP-1/GIP Agonist on Active Medication List':
