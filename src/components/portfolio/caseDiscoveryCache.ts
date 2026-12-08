@@ -36,6 +36,12 @@ export interface DiscoveryCache {
   size: () => number
 }
 
+export interface DiscoverySnapshot {
+  cache: DiscoveryCache
+  state: DiscoveryState
+  query: string
+}
+
 function projectWithRevision(state: DiscoveryState, revision: number | null): DiscoveryState {
   if (revision === null) return state
   if (state.revision !== null && revision <= state.revision) return state
@@ -55,15 +61,16 @@ export function guardDiscoveryForCase<T extends { caseKey?: string }>(
   return discovery
 }
 
-export function selectVisibleDiscoveryState(
-  hookState: DiscoveryState,
+export function selectVisibleDiscoverySnapshot(
+  snapshot: DiscoverySnapshot,
   activeKey: string,
   cache: DiscoveryCache,
   revision: number | null,
-): DiscoveryState {
-  if (!activeKey) return createInitialDiscoveryState()
-  if (hookState.caseKey === activeKey) return projectWithRevision(hookState, revision)
-  return cache.peekState(activeKey, revision)
+): DiscoverySnapshot {
+  if (snapshot.cache === cache && snapshot.state.caseKey === activeKey) {
+    return { ...snapshot, state: projectWithRevision(snapshot.state, revision) }
+  }
+  return { cache, state: cache.peekState(activeKey, revision), query: cache.getQueryInput(activeKey) }
 }
 
 function activateTargetOnCache(

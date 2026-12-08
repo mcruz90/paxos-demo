@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { CaseAttachment, DiscoveryResults, FullTextResult } from '../../lib/wire'
-import { createInitialDiscoveryState, type DiscoveryApiDeps, type DiscoveryState } from './caseDiscovery'
-import { createDiscoveryCache, selectVisibleDiscoveryState } from './caseDiscoveryCache'
+import type { DiscoveryApiDeps, DiscoveryState } from './caseDiscovery'
+import { createDiscoveryCache, selectVisibleDiscoverySnapshot } from './caseDiscoveryCache'
 
 const CASE_A = '11111111-2222-4333-8444-555555555555'
 const CASE_B = '99999999-8888-4777-8666-555555555555'
@@ -150,13 +150,53 @@ describe('FE-G01 synchronous Render-1 key selection and same-caseId isolation', 
     cache.activate({ patientRef: 'PT-A', caseId: CASE_A, revision: 1 })
     await cache.getController('PT-A', CASE_A).search('PT-A')
 
-    const staleHookState = cache.peekState(KEY_A)
-    const onSwitchToB = selectVisibleDiscoveryState(staleHookState, `PT-B:${CASE_A}`, cache, 1)
-    expect(onSwitchToB.caseKey).toBe(`PT-B:${CASE_A}`)
-    expect(onSwitchToB.results).toBeNull()
+    const snapshotA = { cache, state: cache.peekState(KEY_A), query: 'alpha' }
+    const onSwitchToB = selectVisibleDiscoverySnapshot(snapshotA, `PT-B:${CASE_A}`, cache, 1)
+    expect(onSwitchToB.state.caseKey).toBe(`PT-B:${CASE_A}`)
+    expect(onSwitchToB.state.results).toBeNull()
+    expect(onSwitchToB.query).toBe('')
 
-    const onReturnToA = selectVisibleDiscoveryState(createInitialDiscoveryState(`PT-B:${CASE_A}`, 1), KEY_A, cache, 1)
-    expect(onReturnToA.caseKey).toBe(KEY_A)
-    expect(onReturnToA.results?.query).toBe('PT-A')
+    const onReturnToA = selectVisibleDiscoverySnapshot(onSwitchToB, KEY_A, cache, 1)
+    expect(onReturnToA.state.caseKey).toBe(KEY_A)
+    expect(onReturnToA.state.results?.query).toBe('PT-A')
+  })
+})
+
+it('selects discovery data from the replacement cache when the case stays selected', async () => {
+  const previousCache = createDiscoveryCache({
+    api: {
+      searchCaseDiscovery: vi.fn(async () => RESULTS_A),
+      listCaseAttachments: vi.fn(async () => [ATT_A]),
+      attachDiscoveryResult: vi.fn(async () => ATT_A),
+      removeCaseAttachment: vi.fn(async () => ATT_A),
+    },
+  })
+  const replacementCache = createDiscoveryCache({
+    api: {
+      searchCaseDiscovery: vi.fn(async () => RESULTS_B),
+      listCaseAttachments: vi.fn(async () => [ATT_B]),
+      attachDiscoveryResult: vi.fn(async () => ATT_B),
+      removeCaseAttachment: vi.fn(async () => ATT_B),
+    },
+  })
+  const previousController = previousCache.getController('PT-A', CASE_A, 1)
+  await previousController.loadAttachments()
+  await previousController.search('alpha')
+  previousCache.setQueryInput(KEY_A, 'alpha')
+  const snapshot = { cache: previousCache, state: previousCache.peekState(KEY_A), query: 'alpha' }
+
+  expect(selectVisibleDiscoverySnapshot(snapshot, KEY_A, previousCache, 1)).toMatchObject({
+    state: { caseKey: KEY_A, results: RESULTS_A, attachments: [ATT_A] }, query: 'alpha',
+  })
+  expect(selectVisibleDiscoverySnapshot(snapshot, KEY_A, replacementCache, 1)).toMatchObject({
+    state: { caseKey: KEY_A, results: null, attachments: [] }, query: '',
+  })
+
+  const replacementController = replacementCache.getController('PT-A', CASE_A, 1)
+  await replacementController.loadAttachments()
+  await replacementController.search('beta')
+  replacementCache.setQueryInput(KEY_A, 'beta')
+  expect(selectVisibleDiscoverySnapshot(snapshot, KEY_A, replacementCache, 1)).toMatchObject({
+    state: { caseKey: KEY_A, results: RESULTS_B, attachments: [ATT_B] }, query: 'beta',
   })
 })
