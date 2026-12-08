@@ -36,3 +36,23 @@ def test_generic_pack_december_revision_and_non_code_indications():
         assert trace.pack is not None
         assert trace.pack.effective_from == date(2026, 12, 1)
         assert "2040-40" in trace.criteria_text
+
+
+def test_generic_pack_august_window_supports_all_group_a_indications():
+    for day in (date(2026, 8, 1), date(2026, 11, 30)):
+        for indication in (
+            "R13.10",
+            "dysphagia",
+            "inability to swallow solids",
+            "unable to swallow tablets due to age",
+            "unable to swallow capsules due to age",
+            "oral or motor difficulties",
+            "feeding tube for medication administration",
+        ):
+            trace = resolve_pack_with_trace(
+                "UHC-CHOICE-2026",
+                "esomeprazole granules",
+                diagnosis=indication,
+                as_of=day,
+            )
+            assert trace.selected_pack_id == "esomeprazole_granules_uhc"
