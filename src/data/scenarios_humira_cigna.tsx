@@ -148,8 +148,8 @@ export const scenarioHumiraCigna: ScenarioConfig = {
     },
   },
   timeline: [
-    { label: 'PA Filed',      date: 'Jun 24, 2026', status: 'done'    as const, note: 'Cigna specialty PA (Humira)'          },
-    { label: 'Denial',        date: 'Jun 27, 2026', status: 'done'    as const, note: 'Non-preferred — preferred step unmet' },
+    { label: 'PA Filed',      date: 'Nov 18, 2026', status: 'done'    as const, note: 'Cigna specialty PA (Humira)'          },
+    { label: 'Denial',        date: 'Nov 20, 2026', status: 'done'    as const, note: 'Non-preferred — preferred step unmet' },
     { label: 'Appeal Review', date: 'Pending',       status: 'pending' as const, note: 'Preferred-product exception packet'  },
   ],
 }

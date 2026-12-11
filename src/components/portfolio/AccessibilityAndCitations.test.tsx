@@ -1,3 +1,4 @@
+import { conflictScenario } from './conflictScenario.fixture'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { shellModeBadge } from '../../capabilities'
@@ -87,7 +88,7 @@ describe('Accessible icon-only controls, keyboard citations, and long finding ex
     expect(citationPaneHtml).toContain('<button type="button" data-cite-index="0"')
     expect(citationPaneHtml).toContain('aria-pressed="true"')
 
-    const conflictCrit = scenarios['gilead-livdelzi'].criteriaResults[2]
+    const conflictCrit = conflictScenario.criteriaResults.find(c => c.status === 'conflict')!
     const conflictHtml = renderToStaticMarkup(
       <CriterionRow
         index={1}
@@ -100,6 +101,14 @@ describe('Accessible icon-only controls, keyboard citations, and long finding ex
     )
     expect(conflictHtml).not.toContain('line-clamp-2')
     expect(conflictHtml).toContain(`aria-pressed="false"`)
+
+    const bypass = scenarios['pediatric-esomeprazole'].criteriaResults.find(c => c.status === 'not_required')!
+    const bypassHtml = renderToStaticMarkup(
+      <CriterionRow criterion={bypass} localState={EMPTY_LOCAL_CASE_STATE} actions={noopActions}
+        isSelected={false} onSelect={() => {}} />,
+    )
+    expect(bypassHtml).toContain('Not required')
+    expect(bypassHtml).not.toContain('Resolve Exception')
 
     const longResolvedCrit = scenarios['humira-cigna'].criteriaResults[0]
     expect(longResolvedCrit.note.length).toBeGreaterThan(140)

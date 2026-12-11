@@ -66,7 +66,6 @@ export const FAILURE_CLUSTERS: FailureCluster[] = [
     proposedFix: 'On contradictory spans for one criterion, surface both sources and mark the criterion conflicted; route to human adjudication rather than silently selecting one.',
     proposedDraft: FIX_RETRIEVAL_CONFLICT,
     sampleCases: [
-      { id: 'PH-2847', drug: 'Livdelzi', symptom: 'Consult says no decompensation; discharge summary documents ascites' },
       { id: 'PH-6012', drug: 'Humira', symptom: 'Two notes disagree on prior biologic trial duration' },
       { id: 'PH-6048', drug: 'Enbrel', symptom: 'Weight differs between intake and pharmacy record — changes dose math' },
     ],

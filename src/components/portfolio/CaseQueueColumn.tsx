@@ -55,7 +55,7 @@ function QueueRow({
 }) {
   const scenario = scenarios[client.scenarioId]
   const wired = assessment ? buildAssessmentView(assessment) : null
-  const totalCrit = wired ? wired.totalCount : (scenario?.criteriaResults.length ?? 0)
+  const totalCrit = wired ? wired.totalCount : (scenario?.criteriaResults.filter(c => c.status !== 'not_required').length ?? 0)
   const metCrit = wired ? wired.metCount : (scenario?.criteriaResults.filter(r => r.status === 'found').length ?? 0)
   const pct = totalCrit > 0 ? Math.round((metCrit / totalCrit) * 100) : 0
   const cta = ctaForStatus(client.status)

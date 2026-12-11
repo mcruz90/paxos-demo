@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { conflictScenario } from './conflictScenario.fixture'
 import { scenarios } from '../../data/scenarios'
 import {
   buildRevisionInfo,
@@ -48,7 +49,8 @@ describe('buildVerificationStates', () => {
     const st = buildVerificationStates({ scenario: livdelzi })
     expect(st.citationStatus).toMatch(/^\d+\/\d+ cited$/)
     expect(st.sourceStatus).toBe('Citation excerpt only')
-    expect(st.contradictionStatus).toBe('1 open contradiction(s)')
+    expect(st.contradictionStatus).toBe('0 open in checklist')
+    expect(buildVerificationStates({ scenario: conflictScenario }).contradictionStatus).toBe('1 open contradiction(s)')
     expect(st).toHaveProperty('policyMatchStatus', 'Not evaluated')
     expect(st).toHaveProperty('validationStatus', 'Not evaluated')
     expect(st).not.toHaveProperty('gateStatus')
@@ -63,6 +65,7 @@ describe('buildVerificationStates', () => {
     })
     expect(st.sourceStatus).toBe('Full documents indexed')
     expect(st.contradictionStatus).toBe('0 open in checklist')
+    expect(buildVerificationStates({ scenario: conflictScenario }).contradictionStatus).toBe('1 open contradiction(s)')
     expect(st).toHaveProperty('policyMatchStatus', 'plan_id')
     expect(st).toHaveProperty('validationStatus', 'Not evaluated')
     expect(st).not.toHaveProperty('gateStatus')

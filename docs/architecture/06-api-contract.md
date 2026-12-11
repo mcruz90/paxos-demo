@@ -284,7 +284,7 @@ event. Repeating the same request with unresolved evidence returns the same
 ```json
 {
   "event": "done",
-  "pa_required": {"required": true, "basis": "Payer PA policy on file for plan CIGNA-CNF360-2024 covering Ozempic (semaglutide)."},
+  "pa_required": {"required": true, "basis": "Payer PA policy on file for plan CIGNA-CNF360-2026 covering Ozempic (semaglutide)."},
   "outcome": {"decision": "approved", "determinationId": "DET-PAS-…-1", "timeToTherapy": "3 business days (stub rail)", "note": "…"},
   "appeal_handoff": null,
   "submission_ref": "PAS-…",

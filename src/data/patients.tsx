@@ -20,7 +20,7 @@ export const patientProfiles: Record<string, PatientProfileData> = {
       summary:
         'Type 2 Diabetes Mellitus on oral therapy with inadequate glycemic control; GLP-1 agonist initiated for glycemic management. Hypertension and hyperlipidemia stable on therapy.',
       diagnoses: [
-        { code: 'E11.9', label: 'Type 2 Diabetes Mellitus, without complications', since: '2021' },
+        { code: 'E11.9', label: 'Type 2 Diabetes Mellitus, without complications', since: '2019' },
         { code: 'I10',   label: 'Essential (primary) hypertension', since: '2018' },
         { code: 'E78.5', label: 'Hyperlipidemia, unspecified', since: '2019' },
       ],

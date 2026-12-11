@@ -60,7 +60,7 @@ def _exception_request(scenario_id: str) -> AppealRequest:
         denial_text="Denied.",
         denial_reason="step therapy",
         plan="Cigna Connect 500 PPO",
-        plan_id="CIGNA-CNF360-2024",
+        plan_id="CIGNA-CNF360-2026",
         criteria_results=[_criterion(0.98), _criterion(0.50)],
     )
 
@@ -192,7 +192,7 @@ def _exception_payload(scenario_id: str) -> dict:
         "denial_text": "Authorization denied.",
         "denial_reason": "step therapy",
         "plan": "Cigna Connect 500 PPO",
-        "plan_id": "CIGNA-CNF360-2024",
+        "plan_id": "CIGNA-CNF360-2026",
         "criteria_results": [],
     }
 

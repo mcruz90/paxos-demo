@@ -1,13 +1,13 @@
 ```yaml
 anchor_id: ozempic_cigna
 source_url: https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_360_coveragepositioncriteria_glucagon-like_peptide-1_agonists_pa.pdf
-retrieved_date: 2026-06-25
+retrieved_date: 2026-12-05
 markdown_sha256: ~
 ```
 
 ## Indications
 
-<!-- cite: Overview, p. 1; Policy Statement / FDA-Approved Indication, p. 2 -->
+<!-- cite: Overview, p. 1; Policy Statement / FDA-Approved Indication, pp. 2–3 -->
 
 Adjunct to diet and exercise to improve glycemic control in adults with **type 2 diabetes mellitus (T2DM)**. Selected agents carry additional labeled indications:
 
@@ -18,7 +18,7 @@ Agents covered by this policy: Byetta (exenatide) and generic, Mounjaro (tirzepa
 
 ## Diagnostic Criteria
 
-<!-- cite: Policy Statement / FDA-Approved Indication §1, p. 2 -->
+<!-- cite: Policy Statement / FDA-Approved Indication §1, p. 3 -->
 
 Confirmed diagnosis of **type 2 diabetes mellitus** is required for all agents. Age threshold varies by agent:
 
@@ -37,15 +37,15 @@ No A1c, fasting glucose, BMI, or other lab threshold is stated in this policy. C
 
 ## Step Therapy
 
-<!-- cite: Policy Statement — not specified; History / Automation notes, pp. 3–4 -->
+<!-- cite: Policy Statement — not specified; History / Automation notes, pp. 4–5 -->
 
 No formal prior-therapy step requirement is stated in this policy. A documented trial of metformin or another oral antidiabetic is **not required** by the PA criteria.
 
-Note — automated adjudication pathway (not a PA requirement, but relevant to claim routing): Claims for Mounjaro, Victoza/liraglutide, and exenatide generic will auto-adjudicate if the patient has a claim history for **one oral diabetes medication** (excluding Rybelsus/Ozempic tablets and single-entity metformin) within the past 130 days **and** meets the applicable age threshold. If either condition is not met, the PA criteria above apply instead.
+The policy history describes claims automation with age and drug-specific rules and a **130-day** oral diabetes medication lookback. Single-entity metformin, Rybelsus, and Ozempic tablets are excluded from the lookback. The adult Ozempic injection demo case uses the PA criteria above.
 
 ## Safety Exclusions
 
-<!-- cite: Conditions Not Covered §1–5, pp. 2–3 -->
+<!-- cite: Conditions Not Covered §1–5, pp. 3–4 -->
 
 The following uses are considered **not medically necessary** under this policy:
 
@@ -63,16 +63,16 @@ Not stated in this policy document.
 
 ## Renewal Criteria
 
-<!-- cite: Policy Statement / FDA-Approved Indication §1, p. 2 -->
+<!-- cite: Policy Statement / FDA-Approved Indication §1, p. 3 -->
 
 Approvals are issued for **1 year**.
 
 ## Notes
 
-<!-- cite: Overview p. 1; History pp. 3–4 -->
+<!-- cite: Overview p. 1; History pp. 4–6 -->
 
 - **Bydureon BCise** (exenatide ER, AstraZeneca): obsolete 03/31/2025.
 - **Byetta brand** (exenatide, AstraZeneca): obsolete 03/06/2025; exenatide generic remains active.
 - **Rybelsus 1.5/4/9 mg tablets**: renamed to **Ozempic tablets 1.5/4/9 mg** effective 01/30/2026; obsolete as branded Rybelsus 03/20/2026. Rybelsus 3/7/14 mg tablets remain available.
-- Policy review date: 06/11/2025; selected revisions 01/07/2026 and 05/06/2026.
+- Policy review date: 06/03/2026 (annual revision with no criteria changes). This archived version precedes the 11/11/2026 selected revision.
 - GLP-1/GIP agonists for obesity management only (Wegovy, Saxenda, Zepbound) are not targeted by this policy.

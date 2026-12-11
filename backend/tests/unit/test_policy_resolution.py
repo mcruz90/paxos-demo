@@ -12,7 +12,7 @@ from agents.nodes.retrieval import run_retrieval
 from agents.requirements_lookup import resolve_requirements
 from models.schemas import AppealRequest, ErrorEvent, InitialPaRequest, StepEvent
 
-_PLAN = "CIGNA-CNF360-2024"
+_PLAN = "CIGNA-CNF360-2026"
 _KNOWN_DRUG = "Ozempic (semaglutide)"
 _UNRELATED_DRUG = "Synthetic unrelated product"
 _DIAGNOSIS = "Type 2 Diabetes Mellitus"
