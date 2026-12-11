@@ -34,6 +34,7 @@ class ChunkEvent(BaseModel):
 
 
 class DoneEvent(BaseModel):
+    pending_target_attempt: int | None = None
     resume_gate: ResumeGate | None = None
     event: Literal["done"] = "done"
     model: str

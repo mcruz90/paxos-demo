@@ -1,6 +1,6 @@
 # ADR-0011: The audit trail is the parked-run review-queue index
 
-- **Status:** Accepted
+- **Status:** To be amended by [ADR-0025](0025-human-holds-in-the-case-store.md) (Proposed)
 - **Date:** 2026-07-04
 - **Decided by:** May + Claude Code (S3 Task 3)
 

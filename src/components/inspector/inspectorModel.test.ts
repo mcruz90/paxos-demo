@@ -65,6 +65,7 @@ describe('buildRunMetadata', () => {
     const done: DoneEvent = {
       event: 'done',
       correlation_id: 'case-123:a1',
+      pending_target_attempt: null,
       ref: 'art_9f2a',
       model: 'groq/llama-3.3-70b-versatile',
       pa_resolution: 'plan_id',
