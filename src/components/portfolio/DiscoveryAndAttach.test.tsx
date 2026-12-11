@@ -93,6 +93,7 @@ const renderRail = (discoveryOverrides: Record<string, unknown> = {}, sourceBodi
       citeView="discovery" setCiteView={noop} activeCiteIndex={null} onSelectCiteIndex={noop}
       activeDocId={null} onSelectDoc={noop} assessment={BASE_ASSESSMENT}
       sourceBodies={sourceBodies} discovery={makeRailProps(discoveryOverrides)}
+      expectedCaseKey="PT-4201:42010000-0000-4000-8000-000000000001"
     />,
   )
 

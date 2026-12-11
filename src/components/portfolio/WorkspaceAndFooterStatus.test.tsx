@@ -76,6 +76,7 @@ describe('Workspace room (2a) & letter-action status strip (2f)', () => {
         onSelectCiteIndex={() => {}}
         activeDocId={null}
         onSelectDoc={() => {}}
+        expectedCaseKey=""
       />,
     )
     expect(evidenceHtml).toContain('w-[360px]')

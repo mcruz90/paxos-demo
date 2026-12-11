@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import type { CaseAssessment, CaseAttachment, CaseListItem, DiscoveryResults, FullTextResult } from '../../lib/wire'
+import { guardDiscoveryForCase } from './caseDiscoveryCache'
 import { DiscoveryEvidencePanel, type CaseDiscoveryRailProps } from './DiscoveryEvidencePanel'
 import { EvidencePane } from './EvidencePane'
 import { LiveCaseWorkspace, LiveCaseWorkspaceView } from './LiveCaseWorkspace'
@@ -114,8 +115,33 @@ describe('FE-G01 render-layer guard in EvidencePane and DiscoveryEvidencePanel',
     expect(panelEmptyExpected).toBe('')
 
     const panelEmptyKey = renderToStaticMarkup(
-      <DiscoveryEvidencePanel discovery={makeRail('')} />,
+      <DiscoveryEvidencePanel discovery={makeRail('')} expectedCaseKey={`PT-B:${CASE_B}`} />,
     )
     expect(panelEmptyKey).toBe('')
+  })
+})
+
+describe('B1 review fix 4: drop discovery when expectedCaseKey is missing or empty', () => {
+  it('rejects undefined or empty expectedCaseKey in guard, DiscoveryEvidencePanel, and EvidencePane', () => {
+    const railA = makeRail(`PT-A:${CASE_A}`)
+    expect(guardDiscoveryForCase(railA, undefined)).toBeUndefined()
+    expect(guardDiscoveryForCase(railA, '')).toBeUndefined()
+
+    const missingPanelHtml = renderToStaticMarkup(
+      <DiscoveryEvidencePanel discovery={railA} expectedCaseKey={undefined as unknown as string} />,
+    )
+    expect(missingPanelHtml).toBe('')
+
+    const missingPaneHtml = renderToStaticMarkup(
+      <EvidencePane
+        phi={null} showCitations={true} onToggleCitations={noop}
+        citeView="discovery" setCiteView={noop} activeCiteIndex={null} onSelectCiteIndex={noop}
+        activeDocId={null} onSelectDoc={noop} assessment={ASSESSMENT_B}
+        discovery={railA} expectedCaseKey={undefined as unknown as string}
+      />,
+    )
+    expect(missingPaneHtml).not.toContain('LEAKED_CASE_A_TITLE')
+    expect(missingPaneHtml).not.toContain('LEAKED_CASE_A_QUERY')
+    expect(missingPaneHtml).not.toContain('Discover (1)')
   })
 })

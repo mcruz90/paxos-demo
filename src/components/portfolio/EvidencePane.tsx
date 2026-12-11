@@ -82,7 +82,7 @@ function EvidenceBody({
   scenario?: ScenarioConfig; phi: PhiDictionary | null; citeView: EvidenceRailView; setCiteView: (v: EvidenceRailView) => void
   activeCiteIndex: number | null; onSelectCiteIndex: (idx: number | null) => void; activeDocId: string | null
   onSelectDoc: (docId: string | null) => void; assessment?: CaseAssessment | null; sourceBodies?: Record<string, string>
-  discovery?: CaseDiscoveryRailProps; expectedCaseKey?: string; shownDocId: string; docCount: number
+  discovery?: CaseDiscoveryRailProps; expectedCaseKey: string; shownDocId: string; docCount: number
 }) {
   const activeCriterionId = assessment && activeCiteIndex !== null
     ? assessment.findings[activeCiteIndex]?.criterion_id ?? null
@@ -132,7 +132,7 @@ export function EvidencePane({
   scenario?: ScenarioConfig; phi: PhiDictionary | null; showCitations: boolean; onToggleCitations: () => void
   citeView: EvidenceRailView; setCiteView: (v: EvidenceRailView) => void; activeCiteIndex: number | null
   onSelectCiteIndex: (idx: number | null) => void; activeDocId: string | null; onSelectDoc: (docId: string | null) => void
-  assessment?: CaseAssessment | null; sourceBodies?: Record<string, string>; discovery?: CaseDiscoveryRailProps; expectedCaseKey?: string
+  assessment?: CaseAssessment | null; sourceBodies?: Record<string, string>; discovery?: CaseDiscoveryRailProps; expectedCaseKey: string
 }) {
   const guardedDiscovery = guardDiscoveryForCase(discovery, expectedCaseKey)
   const docs = scenario ? ensureSourceDocuments(scenario) : []

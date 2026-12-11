@@ -2,6 +2,7 @@ import type { RequestOpts } from '../../lib/api'
 import type { CaseAttachment, DiscoveryItem } from '../../lib/wire'
 import {
   createInitialDiscoveryState,
+  defaultUuid,
   discoveryCaseKey,
   formatAttachmentSpan,
   inspectDiscoveryItem,
@@ -15,6 +16,7 @@ import {
 
 export {
   createInitialDiscoveryState,
+  defaultUuid,
   discoveryCaseKey,
   formatAttachmentSpan,
   inspectDiscoveryItem,
@@ -27,13 +29,25 @@ export {
 export interface DiscoveryController {
   caseKey: string
   getState: () => DiscoveryState
-  hasLoadedAttachments: () => boolean
+  hasInFlight: () => boolean
   setRevision: (rev: number | null) => void
   inspect: (item: DiscoveryItem | null) => void
   loadAttachments: () => Promise<void>
   search: (query: string) => Promise<void>
   attach: (item: DiscoveryItem) => Promise<void>
   remove: (attachment: CaseAttachment) => Promise<void>
+}
+
+export interface DiscoveryControllerDeps {
+  patientRef: string
+  caseId: string
+  initialRevision: number | null
+  api: DiscoveryApiDeps
+  getOpts?: () => RequestOpts | undefined
+  makeRequestId?: () => string
+  onAuthExpire?: () => void
+  onChange?: (state: DiscoveryState) => void
+  onSettled?: () => void
 }
 
 interface PendingLoadDelta {
@@ -47,6 +61,7 @@ interface ControllerRuntime {
   api: DiscoveryApiDeps
   getOpts?: () => RequestOpts | undefined
   onAuthExpire?: () => void
+  onSettled?: () => void
   getState: () => DiscoveryState
   update: (patch: Partial<DiscoveryState>) => void
   getOrCreateRequestId: (key: string) => string
@@ -56,13 +71,10 @@ interface ControllerRuntime {
   inFlight: Map<string, Promise<void>>
   activeLoadDelta: PendingLoadDelta | null
   setActiveLoadDelta: (delta: PendingLoadDelta | null) => void
-  markAttachmentsLoaded: () => void
 }
 
-function defaultUuid(): string {
-  return typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-    ? crypto.randomUUID()
-    : '00000000-0000-4000-8000-000000000000'
+function settleIfIdle(rt: ControllerRuntime): void {
+  if (rt.inFlight.size === 0 && !rt.getState().isSearching) rt.onSettled?.()
 }
 
 async function resolveRevision(rt: ControllerRuntime): Promise<number | null> {
@@ -99,6 +111,8 @@ async function executeSearch(rt: ControllerRuntime, query: string): Promise<void
     if (!isRetryableSearchError(err)) rt.clearPendingSearch()
     if (isAuthError(err)) { rt.update({ isSearching: false }); rt.onAuthExpire?.(); return }
     rt.update({ isSearching: false, discoveryError: mapDiscoveryError(err) })
+  } finally {
+    settleIfIdle(rt)
   }
 }
 
@@ -132,6 +146,7 @@ function executeAttach(rt: ControllerRuntime, item: DiscoveryItem): Promise<void
       rt.update({ busyActionKey: null, actionError: mapDiscoveryError(err) })
     } finally {
       rt.inFlight.delete(actionKey)
+      settleIfIdle(rt)
     }
   })()
   rt.inFlight.set(actionKey, task)
@@ -166,6 +181,7 @@ function executeRemove(rt: ControllerRuntime, attachment: CaseAttachment): Promi
       rt.update({ busyActionKey: null, actionError: mapDiscoveryError(err) })
     } finally {
       rt.inFlight.delete(actionKey)
+      settleIfIdle(rt)
     }
   })()
   rt.inFlight.set(actionKey, task)
@@ -201,7 +217,6 @@ function executeLoadAttachments(rt: ControllerRuntime): Promise<void> {
     rt.update({ isLoadingAttachments: true, attachmentsError: null })
     try {
       const list = await rt.api.listCaseAttachments(rt.patientRef, rt.caseId, rt.getOpts?.())
-      rt.markAttachmentsLoaded()
       rt.update({ attachments: applyLoadDelta(list, delta), isLoadingAttachments: false, attachmentsError: null })
     } catch (err) {
       if (isAuthError(err)) { rt.update({ isLoadingAttachments: false }); rt.onAuthExpire?.(); return }
@@ -209,33 +224,23 @@ function executeLoadAttachments(rt: ControllerRuntime): Promise<void> {
     } finally {
       if (rt.activeLoadDelta === delta) rt.setActiveLoadDelta(null)
       rt.inFlight.delete('loadAttachments')
+      settleIfIdle(rt)
     }
   })()
   rt.inFlight.set('loadAttachments', task)
   return task
 }
 
-export function createDiscoveryController(deps: {
-  patientRef: string
-  caseId: string
-  initialRevision: number | null
-  api: DiscoveryApiDeps
-  getOpts?: () => RequestOpts | undefined
-  makeRequestId?: () => string
-  onAuthExpire?: () => void
-  onChange?: (state: DiscoveryState) => void
-}): DiscoveryController {
+function createControllerRuntime(deps: DiscoveryControllerDeps, caseKey: string): ControllerRuntime {
   const makeId = deps.makeRequestId ?? defaultUuid
-  const caseKey = discoveryCaseKey(deps.patientRef, deps.caseId)
   const requestIds = new Map<string, string>()
   const searchTracker = createPendingSearchTracker(makeId)
-  let loaded = false
   let activeDelta: PendingLoadDelta | null = null
   let state = createInitialDiscoveryState(caseKey, deps.initialRevision)
 
-  const rt: ControllerRuntime = {
+  return {
     patientRef: deps.patientRef, caseId: deps.caseId, api: deps.api, getOpts: deps.getOpts,
-    onAuthExpire: deps.onAuthExpire, inFlight: new Map<string, Promise<void>>(),
+    onAuthExpire: deps.onAuthExpire, onSettled: deps.onSettled, inFlight: new Map<string, Promise<void>>(),
     getState: () => state,
     update: patch => { state = { ...state, ...patch }; deps.onChange?.(state) },
     getOrCreateRequestId: key => { const id = requestIds.get(key) ?? makeId(); requestIds.set(key, id); return id },
@@ -244,23 +249,29 @@ export function createDiscoveryController(deps: {
     clearPendingSearch: searchTracker.clear,
     get activeLoadDelta() { return activeDelta },
     setActiveLoadDelta: delta => { activeDelta = delta },
-    markAttachmentsLoaded: () => { loaded = true },
   }
+}
 
+function applyControllerRevision(rt: ControllerRuntime, rev: number | null): void {
+  const state = rt.getState()
+  const current = state.revision
+  if (rev !== null && current !== null && rev < current) return
+  if (rev !== current) rt.clearPendingSearch()
+  rt.update({ revision: rev, staleQuery: !!(state.results && rev !== null && state.results.revision !== rev) })
+}
+
+export function createDiscoveryController(deps: DiscoveryControllerDeps): DiscoveryController {
+  const caseKey = discoveryCaseKey(deps.patientRef, deps.caseId)
+  const rt = createControllerRuntime(deps, caseKey)
   return {
     caseKey,
     getState: rt.getState,
-    hasLoadedAttachments: () => loaded,
-    setRevision: (rev: number | null) => {
-      const current = state.revision
-      if (rev !== null && current !== null && rev < current) return
-      if (rev !== current) rt.clearPendingSearch()
-      rt.update({ revision: rev, staleQuery: !!(state.results && rev !== null && state.results.revision !== rev) })
-    },
-    inspect: (item: DiscoveryItem | null) => rt.update({ inspectedItem: item }),
+    hasInFlight: () => rt.inFlight.size > 0 || rt.getState().isSearching,
+    setRevision: rev => applyControllerRevision(rt, rev),
+    inspect: item => rt.update({ inspectedItem: item }),
     loadAttachments: () => executeLoadAttachments(rt),
-    search: (query: string) => executeSearch(rt, query),
-    attach: (item: DiscoveryItem) => executeAttach(rt, item),
-    remove: (attachment: CaseAttachment) => executeRemove(rt, attachment),
+    search: query => executeSearch(rt, query),
+    attach: item => executeAttach(rt, item),
+    remove: attachment => executeRemove(rt, attachment),
   }
 }

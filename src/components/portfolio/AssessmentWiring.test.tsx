@@ -124,6 +124,7 @@ describe('G-06 checklist, resolver, evidence rail, footer, queue & age wiring', 
         onSelectCiteIndex={noop}
         activeDocId={null}
         onSelectDoc={noop}
+        expectedCaseKey={`PT-4201:${UUID}`}
         {...({
           assessment: MIXED_ASSESSMENT,
           sourceBodies: { 'gi-2026-10-21-v1': 'Age at request: 7.\n\nDiagnosis: K21.0.\nPrescription omeprazole: intolerance: witnessed choking.' },

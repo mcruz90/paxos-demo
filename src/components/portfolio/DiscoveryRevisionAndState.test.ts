@@ -1,8 +1,9 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { CaseAttachment, CaseRecord, DiscoveryResults, FullTextResult } from '../../lib/wire'
 import {
   createDiscoveryController,
   createInitialDiscoveryState,
+  defaultUuid,
   discoveryCaseKey,
   type DiscoveryApiDeps,
   type DiscoveryState,
@@ -139,5 +140,46 @@ describe('FE-G01 keyed snapshots and FE-G04 initial discovery state factory', ()
 
     expect(snapshots.length).toBeGreaterThanOrEqual(4)
     expect(snapshots.every(s => s.caseKey === `PT-4201:${CASE_A}`)).toBe(true)
+  })
+})
+
+describe('B1 review fix 5: RFC 4122 v4 fallback when crypto.randomUUID is absent', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('generates distinct RFC 4122 v4 UUIDs via crypto.getRandomValues and enforces version/variant bits', () => {
+    const realGetRandomValues = globalThis.crypto.getRandomValues.bind(globalThis.crypto)
+    vi.stubGlobal('crypto', { getRandomValues: realGetRandomValues })
+
+    const id1 = defaultUuid()
+    const id2 = defaultUuid()
+    const v4Re = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+    expect(id1).toMatch(v4Re)
+    expect(id2).toMatch(v4Re)
+    expect(id1).not.toBe('00000000-0000-4000-8000-000000000000')
+    expect(id1).not.toBe(id2)
+
+    vi.stubGlobal('crypto', { getRandomValues: (buf: Uint8Array) => buf.fill(0x00) })
+    expect(defaultUuid()).toBe('00000000-0000-4000-8000-000000000000')
+
+    vi.stubGlobal('crypto', { getRandomValues: (buf: Uint8Array) => buf.fill(0xff) })
+    expect(defaultUuid()).toBe('ffffffff-ffff-4fff-bfff-ffffffffffff')
+  })
+
+  it('issues distinct v4 request_ids from createDiscoveryController when randomUUID is absent', async () => {
+    const realGetRandomValues = globalThis.crypto.getRandomValues.bind(globalThis.crypto)
+    vi.stubGlobal('crypto', { getRandomValues: realGetRandomValues })
+    const searchMock = vi.fn<DiscoveryApiDeps['searchCaseDiscovery']>(async () => RESULTS_REV_2)
+    const ctrl = createDiscoveryController({
+      patientRef: 'PT-4201', caseId: CASE_A, initialRevision: 2,
+      api: makeDeps({ searchCaseDiscovery: searchMock }),
+    })
+
+    await ctrl.search('esomeprazole')
+    await ctrl.search('pantoprazole')
+    const req1 = searchMock.mock.calls[0]?.[2].request_id
+    const req2 = searchMock.mock.calls[1]?.[2].request_id
+    expect(req1).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
+    expect(req2).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/)
+    expect(req1).not.toBe(req2)
   })
 })

@@ -200,3 +200,46 @@ it('selects discovery data from the replacement cache when the case stays select
     state: { caseKey: KEY_A, results: RESULTS_B, attachments: [ATT_B] }, query: 'beta',
   })
 })
+
+describe('B1 review fix 1: reload attachments on case activation', () => {
+  it('reloads attachments when reopening a case even after an earlier load succeeded', async () => {
+    const attA2: CaseAttachment = { ...ATT_A, attachment_id: 'att-a-2' }
+    let serverAttachments: CaseAttachment[] = [ATT_A]
+    const listMock = vi.fn(async (p: string) => (p === 'PT-A' ? [...serverAttachments] : [ATT_B]))
+    const cache = createDiscoveryCache({
+      api: {
+        searchCaseDiscovery: vi.fn(async () => RESULTS_A),
+        listCaseAttachments: listMock,
+        attachDiscoveryResult: vi.fn(async () => ATT_A),
+        removeCaseAttachment: vi.fn(async () => ATT_A),
+      },
+    })
+
+    cache.activate({ patientRef: 'PT-A', caseId: CASE_A, revision: 1 })
+    await Promise.resolve()
+    await cache.getController('PT-A', CASE_A).search('alpha')
+    cache.setQueryInput(KEY_A, 'alpha')
+    expect(cache.peekState(KEY_A).attachments).toEqual([ATT_A])
+
+    cache.activate({ patientRef: 'PT-B', caseId: CASE_B, revision: 1 })
+    await Promise.resolve()
+    serverAttachments = [ATT_A, attA2]
+
+    const reopened = cache.activate({ patientRef: 'PT-A', caseId: CASE_A, revision: 2 })
+    expect(reopened.results).toEqual(RESULTS_A)
+    expect(reopened.staleQuery).toBe(true)
+    expect(cache.getQueryInput(KEY_A)).toBe('alpha')
+    await vi.waitFor(() => {
+      expect(listMock.mock.calls.filter(c => c[0] === 'PT-A')).toHaveLength(2)
+      expect(cache.peekState(KEY_A).attachments).toEqual([ATT_A, attA2])
+    })
+
+    cache.activate({ patientRef: 'PT-B', caseId: CASE_B, revision: 1 })
+    serverAttachments = [attA2]
+    cache.activate({ patientRef: 'PT-A', caseId: CASE_A, revision: 2 })
+    await vi.waitFor(() => {
+      expect(listMock.mock.calls.filter(c => c[0] === 'PT-A')).toHaveLength(3)
+      expect(cache.peekState(KEY_A).attachments).toEqual([attA2])
+    })
+  })
+})

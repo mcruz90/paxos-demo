@@ -1,9 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as api from '../../lib/api'
 import type { LiveShellSession } from '../live/SessionGate'
-import { createInitialDiscoveryState, discoveryCaseKey, type DiscoveryState } from './caseDiscovery'
+import { discoveryCaseKey, type DiscoveryState } from './caseDiscovery'
 import {
-  createDiscoveryCache, selectVisibleDiscoverySnapshot, type DiscoveryCache, type DiscoverySnapshot,
+  bindDiscoveryTarget,
+  createDiscoveryCache,
+  selectVisibleDiscoverySnapshot,
+  setDiscoveryLocalQuery,
+  syncDiscoveryRevision,
+  type DiscoveryCache,
+  type DiscoveryCacheDeps,
+  type DiscoverySnapshot,
 } from './caseDiscoveryCache'
 import type { CaseDiscoveryRailProps } from './DiscoveryEvidencePanel'
 import { type BackendCaseTarget, resolveBackendCaseId } from './useCaseAssessment'
@@ -17,31 +24,43 @@ export function resolveDiscoveryCaseKey(
   return live && patientRef && caseId ? discoveryCaseKey(patientRef, caseId) : undefined
 }
 
+export function createSessionDiscoveryCache(opts: {
+  getCsrfToken: () => string | undefined
+  getOnExpire: () => (() => void) | undefined
+  apiDeps?: DiscoveryCacheDeps['api']
+  makeRequestId?: () => string
+}): DiscoveryCache {
+  return createDiscoveryCache({
+    api: opts.apiDeps ?? api,
+    getOpts: () => {
+      const token = opts.getCsrfToken()
+      return token ? { csrfToken: token } : undefined
+    },
+    makeRequestId: opts.makeRequestId,
+    onAuthExpire: () => opts.getOnExpire()?.(),
+  })
+}
+
 export function useDiscoveryCache(live?: LiveShellSession, sharedCache?: DiscoveryCache): DiscoveryCache {
-  const csrfRef = useRef(live?.csrfToken)
   const onExpireRef = useRef(live?.onExpire)
-
   useEffect(() => {
-    csrfRef.current = live?.csrfToken
     onExpireRef.current = live?.onExpire
-  }, [live])
+  }, [live?.onExpire])
 
+  const csrfToken = live?.csrfToken
   const localCache = useMemo(
-    () => (sharedCache ? null : createDiscoveryCache({
-      api,
-      getOpts: () => (csrfRef.current ? { csrfToken: csrfRef.current } : undefined),
-      onAuthExpire: () => onExpireRef.current?.(),
+    () => (sharedCache ? null : createSessionDiscoveryCache({
+      getCsrfToken: () => csrfToken,
+      getOnExpire: () => onExpireRef.current,
     })),
-    // Recreate local discovery cache whenever session token changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [sharedCache, live?.csrfToken],
+    [sharedCache, csrfToken],
   )
 
   useEffect(() => () => localCache?.clear(), [localCache])
   return sharedCache ?? localCache!
 }
 
-function buildDiscoveryRailProps(opts: {
+export function buildDiscoveryRailProps(opts: {
   activeKey: string
   patientRef: string
   caseId: string
@@ -49,13 +68,13 @@ function buildDiscoveryRailProps(opts: {
   visibleQuery: string
   assessmentRevision: number | null
   cache: DiscoveryCache
-  setLocalQuery: (q: string) => void
+  publish: (snapshot: DiscoverySnapshot) => void
 }): CaseDiscoveryRailProps {
   const getCtrl = () => opts.cache.getController(opts.patientRef, opts.caseId, opts.assessmentRevision)
   return {
     caseKey: opts.activeKey,
     queryInput: opts.visibleQuery,
-    setQueryInput: q => { opts.cache.setQueryInput(opts.activeKey, q); opts.setLocalQuery(q) },
+    setQueryInput: q => setDiscoveryLocalQuery(opts.cache, opts.activeKey, opts.assessmentRevision, q, opts.publish),
     results: opts.visibleState.results,
     attachments: opts.visibleState.attachments,
     attachmentsError: opts.visibleState.attachmentsError,
@@ -90,25 +109,19 @@ export function useCaseDiscovery(
     query: cache.getQueryInput(activeKey),
   }))
 
-  useEffect(() => {
-    const publish = (state: DiscoveryState) =>
-      setSnapshot({ cache, state, query: cache.getQueryInput(activeKey) })
-    const unsubscribe = cache.subscribe(next => {
-      if (activeKey && next.caseKey === activeKey) publish(next)
-    })
-    if (!activeKey || !patientRef || !caseId) {
-      cache.deactivate()
-      publish(createInitialDiscoveryState())
-      return unsubscribe
-    }
-    publish(cache.activate({ patientRef, caseId, revision: rev }))
-    return () => { unsubscribe(); cache.deactivateIfActive(activeKey) }
-    // Revision updates are applied via the dedicated setRevision effect below.
+  useEffect(
+    () => bindDiscoveryTarget(
+      cache,
+      activeKey && patientRef && caseId ? { patientRef, caseId, revision: rev } : null,
+      setSnapshot,
+    ),
+    // Revision updates are applied via the dedicated syncDiscoveryRevision effect below.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cache, activeKey, patientRef, caseId])
+    [cache, activeKey, patientRef, caseId],
+  )
 
   useEffect(() => {
-    if (activeKey && rev !== null) cache.setRevision(activeKey, rev)
+    syncDiscoveryRevision(cache, activeKey, rev)
   }, [cache, activeKey, rev])
 
   if (!activeKey || !patientRef || !caseId) return undefined
@@ -116,7 +129,6 @@ export function useCaseDiscovery(
     selectVisibleDiscoverySnapshot(snapshot, activeKey, cache, rev)
   if (visibleState.caseKey !== activeKey) return undefined
   return buildDiscoveryRailProps({
-    activeKey, patientRef, caseId, visibleState, visibleQuery, assessmentRevision: rev, cache,
-    setLocalQuery: query => setSnapshot({ cache, state: cache.peekState(activeKey, rev), query }),
+    activeKey, patientRef, caseId, visibleState, visibleQuery, assessmentRevision: rev, cache, publish: setSnapshot,
   })
 }

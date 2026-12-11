@@ -256,7 +256,7 @@ export function DiscoveryEvidencePanel({
   sourceBodies,
 }: {
   discovery: CaseDiscoveryRailProps
-  expectedCaseKey?: string
+  expectedCaseKey: string
   sourceBodies?: Record<string, string>
 }) {
   const guarded = guardDiscoveryForCase(discovery, expectedCaseKey)
