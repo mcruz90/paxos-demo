@@ -130,3 +130,8 @@ def test_fhir_xml_residual_check_reads_encoded_identifiers() -> None:
 def test_input_is_bounded(raw: bytes, reason: str) -> None:
     with pytest.raises(IntakeHeld, match=reason):
         _case().ingest("v1", raw)
+
+
+def test_ingest_requires_explicit_data_origin() -> None:
+    with pytest.raises((ValueError, TypeError)):
+        _case().ingest("synthetic-version", b"Progress note: routine follow-up.")
