@@ -1,22 +1,8 @@
-import { test, expect, type Locator, type Page } from '@playwright/test'
-
-declare const process: { env: Record<string, string | undefined> }
+import type { Locator, Page } from '@playwright/test'
+import { expect, test } from './liveFixture'
 
 const NOTICE_RE = /Reassessment is not built yet/i
 const PEDIATRIC_CASE_ID = '42010000-0000-4000-8000-000000000001'
-
-async function loginIfLiveMode(page: Page): Promise<boolean> {
-  const loginHeading = page.getByRole('heading', { name: 'ClearAuth — live sign in' })
-  const landingHeading = page.getByRole('heading', { name: 'Or explore by role' })
-  await expect(loginHeading.or(landingHeading)).toBeVisible()
-  if (!(await loginHeading.isVisible())) return false
-
-  await page.getByLabel('Username').fill(process.env.DEMO_USER ?? 'reviewer')
-  await page.getByLabel('Password').fill(process.env.DEMO_PASSWORD ?? 'clearauth-demo')
-  await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page.getByRole('button', { name: 'Case Queue' })).toBeVisible()
-  return true
-}
 
 async function openPediatricAndRecordReadiness(page: Page) {
   await page.getByRole('button', { name: 'Case Queue' }).click()
@@ -85,11 +71,7 @@ async function attachAndRemoveFullText(page: Page, fullTextCard: Locator) {
   await expect(fullTextCard.getByRole('button', { name: 'Attach', exact: true })).toBeEnabled()
 }
 
-test('live discovery: find full_text and metadata_only sources, attach, remove, and keep readiness unchanged', async ({ page }) => {
-  await page.goto('/')
-  const isLive = await loginIfLiveMode(page)
-  test.skip(!isLive, 'Demo mode active (VITE_API_BASE_URL unset); skipping live discovery E2E')
-
+test('live discovery: find full_text and metadata_only sources, attach, remove, and keep readiness unchanged', async ({ livePage: page }) => {
   const initial = await openPediatricAndRecordReadiness(page)
   const fullTextCard = await searchDiscoverySources(page)
   await attachAndRemoveFullText(page, fullTextCard)
