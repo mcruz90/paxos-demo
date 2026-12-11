@@ -268,11 +268,11 @@ def test_ambiguous_policy_hold_marks_competing_candidates() -> None:
 @pytest.mark.parametrize(
     ("plan_id", "drug", "diagnosis", "as_of"),
     [
-        ("CIGNA-CNF360-2024", "Ozempic (semaglutide)", "E11.9", date(2026, 11, 19)),
+        ("CIGNA-CNF360-2026", "Ozempic (semaglutide)", "E11.9", date(2026, 11, 19)),
         ("UHC-CHOICE-2026", "Nexium oral suspension", "K21.0", date(2026, 10, 23)),
-        ("CIGNA-CNF877-2024", "Livdelzi (seladelpar)", "K74.3", date(2026, 11, 19)),
+        ("CIGNA-CNF877-2026", "Livdelzi (seladelpar)", "K74.3", date(2026, 11, 19)),
         ("CIGNA-IP0652-2026", "Humira (adalimumab)", "M05.79", date(2026, 11, 19)),
-        ("CIGNA-CNF360-2024", "Wegovy", "E11.9", date(2026, 11, 19)),
+        ("CIGNA-CNF360-2026", "Wegovy", "E11.9", date(2026, 11, 19)),
     ],
 )
 def test_trace_matches_resolve_pack_and_resolve_requirements(

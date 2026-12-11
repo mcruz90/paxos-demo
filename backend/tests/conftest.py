@@ -184,7 +184,7 @@ _BASE_APPEAL_REQUEST: AppealRequest = eval_scenario_to_appeal_request(_OZEMPIC_S
 def base_appeal_request() -> AppealRequest:
     """AppealRequest for Ozempic/Cigna, derived from the golden set.
 
-    plan_id is CIGNA-CNF360-2024 (the canonical Cigna cnf_360 pack).
+    plan_id is CIGNA-CNF360-2026 (the canonical Cigna cnf_360 pack).
     retrieval.py resolves this to the correct Cigna Ozempic PA criteria.
     """
     return _BASE_APPEAL_REQUEST

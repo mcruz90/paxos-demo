@@ -30,7 +30,7 @@ def _appeal(**overrides: object) -> AppealRequest:
         "denial_text": "Authorization denied.",
         "denial_reason": "step therapy",
         "plan": "Cigna Connect 500 PPO",
-        "plan_id": "CIGNA-CNF360-2024",
+        "plan_id": "CIGNA-CNF360-2026",
         "criteria_results": [],
     }
     base.update(overrides)
@@ -43,7 +43,7 @@ def _initial_pa(**overrides: object) -> InitialPaRequest:
         "drug": "Ozempic (semaglutide)",
         "diagnosis": "Type 2 Diabetes Mellitus",
         "plan": "Cigna Connect 500 PPO",
-        "plan_id": "CIGNA-CNF360-2024",
+        "plan_id": "CIGNA-CNF360-2026",
         "requested_therapy": "Ozempic",
         "criteria_results": [],
     }

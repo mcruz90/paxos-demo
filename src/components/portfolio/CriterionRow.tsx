@@ -1,3 +1,4 @@
+import { needsCriterionReview } from '../../criterionStatus'
 import { useState } from 'react'
 import { AlertTriangle, Check, CheckCircle2, Clock, FileSearch, HelpCircle, Zap } from 'lucide-react'
 import { type CriterionResult, type ReviewCriterionResult } from '../../types'
@@ -23,6 +24,7 @@ const TAXONOMY_CLS = {
   met: 'text-emerald-400 font-medium',
   reassessed_met: 'text-blue-400 font-medium',
   records_needed: 'bg-slate-800/70 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full',
+  not_required: 'text-slate-300',
   not_documented: 'bg-amber-500/15 text-amber-300 border border-amber-500/40 px-2 py-0.5 rounded-full',
   exception_possible: 'bg-violet-500/15 text-violet-300 border border-violet-500/40 px-2 py-0.5 rounded-full',
   conflict: 'bg-red-500/15 text-red-300 border border-red-500/40 px-2 py-0.5 rounded-full',
@@ -132,7 +134,7 @@ export function CriterionRow({ index, criterion, localState, actions, isSelected
   const taxonomy = classifyCriterionTaxonomy(criterion, localState)
   const branch = derivePathwayBranch(criterion)
   const isConflict = wired ? wired.backendStatus === 'conflict' : taxonomy.code === 'conflict'
-  const isOpenException = wired ? wired.backendStatus !== 'met' : !overrideNote && !isDispatched && criterion.status !== 'found'
+  const isOpenException = wired ? wired.backendStatus !== 'met' : !overrideNote && !isDispatched && needsCriterionReview(criterion)
   const canExpandNote = !wired && !isOpenException && criterion.note.length > 140
   const statusLabel = wired
     ? wired.backendStatus === 'met' ? '✓ Met' : wired.backendStatus === 'conflict' ? 'Conflict' : 'Missing'

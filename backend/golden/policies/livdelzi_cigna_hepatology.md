@@ -1,7 +1,7 @@
 ```yaml
 anchor_id: livdelzi_cigna_hepatology
 source_url: https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_877_coveragepositioncriteria_hepatology_livdelzi_pa.pdf
-retrieved_date: 2026-06-26
+retrieved_date: 2026-12-05
 markdown_sha256: ~
 ```
 
@@ -19,7 +19,7 @@ Approved under accelerated approval based on ALP reduction; improvement in survi
 
 ## Diagnostic Criteria
 
-<!-- cite: Policy Statement §1.A.ii, p. 2 -->
+<!-- cite: Policy Statement §1.A.ii, PDF page 3 -->
 
 - Patient must be at least 18 years old and have a confirmed PBC diagnosis, defined as meeting **at least two** of the following three criteria (AASLD 2018/2021 guidelines):
 
@@ -29,11 +29,11 @@ Approved under accelerated approval based on ALP reduction; improvement in survi
 
 Note: A biopsy is not required if the other two criteria are met.
 
-**Specialist prescriber:** Livdelzi must be prescribed by or in consultation with a **gastroenterologist, hepatologist, or liver transplant physician**. <!-- cite: Policy Statement §1.A.v, p. 2 -->
+**Specialist prescriber:** Livdelzi must be prescribed by or in consultation with a **gastroenterologist, hepatologist, or liver transplant physician**. <!-- cite: Policy Statement §1.A.v, PDF page 3 -->
 
 ## Biomarker Thresholds
 
-<!-- cite: Policy Statement §1.A.ii.a, p. 2; Continuation §1.B.ii note, p. 3 -->
+<!-- cite: Policy Statement §1.A.ii.a and Continuation §1.B.ii note, PDF page 3 -->
 
 **Initial authorization:** ALP elevated above ULN (no specific multiplier threshold stated; elevated per lab reference values is sufficient).
 
@@ -41,7 +41,7 @@ Note: A biopsy is not required if the other two criteria are met.
 
 ## Step Therapy
 
-<!-- cite: Policy Statement §1.A.iii, pp. 2–3 -->
+<!-- cite: Policy Statement §1.A.iii, PDF page 3 -->
 
 Patient must meet ONE of:
 
@@ -55,7 +55,7 @@ Examples of ursodiol therapy: ursodiol generic tablets/capsules, Urso 250, Urso 
 
 ## Safety Exclusions
 
-<!-- cite: Policy Statement §1.A.iv and §1.B.i, pp. 2–3; Conditions Not Covered §1–3, p. 3 -->
+<!-- cite: Policy Statement §1.A.iv and §1.B.i, PDF page 3; Conditions Not Covered §1–3, PDF page 4 -->
 
 **Decompensation exclusion (absolute — both initial and renewal):**
 Patient must **not** currently have, or have a **history** of, any hepatic decompensation event. Examples: ascites, gastroesophageal varices, variceal bleeding, hepatic encephalopathy, coagulopathy.
@@ -65,7 +65,7 @@ Patient must **not** currently have, or have a **history** of, any hepatic decom
 **Conditions not covered:**
 1. Alcoholic liver disease
 2. MASLD/NAFLD/MASH/NASH (insufficient data; seladelpar MASH program halted after biopsy signals of interface hepatitis)
-3. Concomitant use with Ocaliva (obeticholic acid) or Iqirvo (elafibranor) — no supporting data for combination use
+3. Concomitant use with Iqirvo (elafibranor) or Lynavoy (linerixibat) — no supporting data for combination use
 
 ## Quantity Limits
 
@@ -75,7 +75,7 @@ Not stated in this policy.
 
 ## Renewal Criteria
 
-<!-- cite: Policy Statement §1.B, p. 3 -->
+<!-- cite: Policy Statement §1.B, PDF page 3 -->
 
 **Continuation authorization (12 months)** requires BOTH:
 
@@ -87,6 +87,6 @@ Not stated in this policy.
 <!-- cite: Policy header p. 1; History p. 4 -->
 
 - Policy: **Hepatology – Livdelzi Prior Authorization Policy**; Cigna National Formulary.
-- Review dates: new policy 08/15/2024; annual revision (no criteria changes) 08/13/2025.
+- Review dates: new policy 08/15/2024, annual revision 08/13/2025, and early annual revision 06/03/2026. The 2026 revision removed Ocaliva and added Lynavoy in the concomitant-use exclusion.
 - Authorization periods: **6 months** initial, **12 months** continuation.
 - References: Livdelzi PI (Gilead, August 2024); AASLD PBC Practice Guidance 2018 (Hepatology 2019;69:394–419); AASLD 2021 Practice Guideline Update (Hepatology 2022;75:1012–1013).

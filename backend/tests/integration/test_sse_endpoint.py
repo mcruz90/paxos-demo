@@ -22,7 +22,7 @@ def _auth_headers() -> dict:
 
 
 def _valid_payload() -> dict:
-    """Payload anchored to the golden Cigna Ozempic pack (CIGNA-CNF360-2024) —
+    """Payload anchored to the golden Cigna Ozempic pack (CIGNA-CNF360-2026) —
     keep in sync with the ozempic_cigna_clinical_pa scenario so plan_id actually
     resolves via _BY_PLAN_ID instead of silently falling through to the
     drug-alias fallback."""
@@ -36,7 +36,7 @@ def _valid_payload() -> dict:
         ),
         "denial_reason": "indication not confirmed as limited to T2DM glycemic control",
         "plan": "Cigna Connect 500 PPO",
-        "plan_id": "CIGNA-CNF360-2024",
+        "plan_id": "CIGNA-CNF360-2026",
         "criteria_results": [
             {
                 "rule": {"type": "diagnostic", "label": "Type 2 Diabetes Mellitus"},
