@@ -21,6 +21,12 @@ import pytest
 from fastapi.testclient import TestClient
 
 from audit.store import reset_audit_log
+from tests.integration.review_fixture import binding
+from tests.integration.review_fixture import bound_service as bound_service
+from tests.integration.review_fixture import browser as browser
+from tests.integration.review_fixture import isolated_database as isolated_database
+from tests.integration.review_fixture import review_client as review_client
+from tests.integration.review_fixture import store_target as store_target
 
 
 @pytest.fixture(autouse=True)
@@ -52,7 +58,7 @@ def _exception_payload(scenario_id: str) -> dict:
         "denial_text": "Authorization denied.",
         "denial_reason": "step therapy",
         "plan": "Cigna Connect 500 PPO",
-        "plan_id": "CIGNA-CNF360-2024",
+        "plan_id": "CIGNA-CNF360-2026",
         "criteria_results": [],
     }
 
@@ -76,7 +82,7 @@ def _park(client: TestClient, scenario_id: str) -> str:
     """Drive an exception run through the generate endpoint (parks at hold);
     return its correlation_id."""
     with client.stream(
-        "POST", "/api/appeal/generate", json=_exception_payload(scenario_id), headers=_auth()
+        "POST", "/api/appeal/generate", json=_exception_payload(scenario_id) | binding(client)
     ) as resp:
         body = resp.read().decode()
     done = next(e for e in _parse_sse(body) if e["event"] == "done")
@@ -86,7 +92,7 @@ def _park(client: TestClient, scenario_id: str) -> str:
 
 def _resume(client: TestClient, correlation_id: str) -> None:
     with client.stream(
-        "POST", "/api/appeal/resume", json={"correlation_id": correlation_id}, headers=_auth()
+        "POST", "/api/appeal/resume", json={"correlation_id": correlation_id}
     ) as resp:
         resp.read()
 
@@ -109,10 +115,12 @@ def test_pending_reviews_requires_auth(client: TestClient) -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_parked_run_appears_then_disappears_after_resume(client: TestClient) -> None:
+@pytest.mark.postgres
+def test_parked_run_appears_then_disappears_after_resume(review_client: TestClient) -> None:
+    client = review_client
     corr = _park(client, "introspect-park")
 
-    pending = client.get("/api/reviews/pending", headers=_auth()).json()["reviews"]
+    pending = client.get("/api/reviews/pending").json()["reviews"]
     entry = next((r for r in pending if r["correlation_id"] == corr), None)
     assert entry is not None, "a parked exception run must appear in the queue"
     assert entry["tier"] == "exception"
@@ -122,15 +130,24 @@ def test_parked_run_appears_then_disappears_after_resume(client: TestClient) -> 
 
     _resume(client, corr)
 
-    pending_after = client.get("/api/reviews/pending", headers=_auth()).json()["reviews"]
+    pending_after = client.get("/api/reviews/pending").json()["reviews"]
     assert all(r["correlation_id"] != corr for r in pending_after), (
         "a resumed run must drop out of the pending queue"
     )
 
 
-def test_unknown_correlation_id_never_appears(client: TestClient) -> None:
-    # Nothing parked at all → empty queue (no crawling of stray checkpoints).
-    assert client.get("/api/reviews/pending", headers=_auth()).json()["reviews"] == []
+def test_bearer_without_case_identity_cannot_list_reviews(client):
+    response = client.get("/api/reviews/pending", headers=_auth())
+    assert response.status_code == 403
+    assert "reviews" not in response.json()
+
+
+@pytest.mark.postgres
+def test_no_pending_cases_returns_empty_private_queue(review_client):
+    response = review_client.get("/api/reviews/pending")
+    assert response.status_code == 200
+    assert response.json() == {"reviews": []}
+    assert response.headers["cache-control"] == "no-store"
 
 
 # ---------------------------------------------------------------------------
@@ -138,11 +155,13 @@ def test_unknown_correlation_id_never_appears(client: TestClient) -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_audit_records_shows_both_draft_and_human_sign_off(client: TestClient) -> None:
+@pytest.mark.postgres
+def test_audit_records_shows_both_draft_and_human_sign_off(review_client: TestClient) -> None:
+    client = review_client
     corr = _park(client, "introspect-audit")
     _resume(client, corr)  # no edited_text ⇒ approved as-is (ADR-0009 amendment)
 
-    records = client.get("/api/audit/records", headers=_auth()).json()["records"]
+    records = client.get("/api/audit/records").json()["records"]
     for_corr = [r for r in records if r["correlation_id"] == corr]
     provenances = {r["provenance"] for r in for_corr}
     assert provenances == {"as_is", "human_approved"}, (

@@ -20,6 +20,7 @@ def checked_connection(config: DatabaseConfig) -> Iterator[psycopg.Connection]:
             connect_timeout=3,
             options="-c statement_timeout=5000 -c lock_timeout=2000",
         ) as connection:
+            connection.isolation_level = psycopg.IsolationLevel.READ_COMMITTED
             row = connection.execute(
                 "SELECT current_database(), current_setting('server_version_num')"
             ).fetchone()

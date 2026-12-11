@@ -1,10 +1,10 @@
+import { conflictScenario } from './conflictScenario.fixture'
 import { describe, expect, it } from 'vitest'
-import { scenarios } from '../../data/scenarios'
 import { EMPTY_LOCAL_CASE_STATE, allExceptionsResolved } from './caseQueue'
 import { attachExcerptsOnly, reassessCriterionWithDelta } from './reassessment'
 
 describe('two-step attach -> reassess (findings delta)', () => {
-  const livdelzi = scenarios['gilead-livdelzi']
+  const livdelzi = conflictScenario
   const conflictCrit = livdelzi.criteriaResults.find(c => c.status === 'conflict')!
   const excerpt = [{ id: 'ehr', title: 'Local chart excerpt', detail: 'Hepatology Consult p.1 excerpt' }]
 

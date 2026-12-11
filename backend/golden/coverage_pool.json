@@ -10,7 +10,7 @@
     "primary": {
       "payer": "Cigna Connect 500 PPO",
       "plan_type": "commercial",
-      "plan_id": "CIGNA-CNF360-2024",
+      "plan_id": "CIGNA-CNF360-2026",
       "member_id": "CGN00123456",
       "group_id": "GRP-78001",
       "bin": "004336",
@@ -45,7 +45,7 @@
     "primary": {
       "payer": "Cigna Connect 500 PPO",
       "plan_type": "commercial",
-      "plan_id": "CIGNA-CNF877-2024",
+      "plan_id": "CIGNA-CNF877-2026",
       "member_id": "CGN00987654",
       "group_id": "GRP-78014",
       "bin": "004336",

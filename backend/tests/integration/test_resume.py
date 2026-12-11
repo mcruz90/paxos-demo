@@ -1,17 +1,4 @@
-"""Integration tests — resume a parked exception-tier run (S3 Slice 4b).
-
-``POST /api/appeal/resume`` drives a human-reviewed exception run from its
-parked checkpoint (S3 Slice 4a) to a ``done`` terminal, and writes a DISTINCT
-audit entry: same ``correlation_id`` (the saga traces under one ID) but a
-distinct ``idempotency_key`` (``<corr>:resume``), so the accountability trail
-keeps BOTH the machine draft (``as_is``) and the human sign-off —
-``human_approved`` when the draft was cleared unchanged, ``human_edited``
-when the text actually changed (CLAUDE.md §AI Output Accountability;
-May's honesty ruling 2026-07-18).
-
-Run from backend/:
-    uv run pytest tests/integration/test_resume.py -v
-"""
+"""Durable appeal review and resume through the driver and HTTP endpoint."""
 
 from __future__ import annotations
 
@@ -19,7 +6,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 from agents.generate import run_pipeline
-from agents.graph import _PIPELINE
 from agents.resume import run_resume
 from audit.store import all_records, reset_audit_log
 from models.schemas import (
@@ -34,6 +20,12 @@ from models.schemas import (
 )
 from security.tenancy import TenancyScope
 from tests.conftest import MockLLMBackend
+from tests.integration.review_fixture import binding
+from tests.integration.review_fixture import bound_service as bound_service
+from tests.integration.review_fixture import browser as browser
+from tests.integration.review_fixture import isolated_database as isolated_database
+from tests.integration.review_fixture import review_client as review_client
+from tests.integration.review_fixture import store_target as store_target
 
 
 @pytest.fixture(autouse=True)
@@ -60,16 +52,21 @@ def _exception_request(scenario_id: str) -> AppealRequest:
         denial_text="Denied.",
         denial_reason="step therapy",
         plan="Cigna Connect 500 PPO",
-        plan_id="CIGNA-CNF360-2024",
+        plan_id="CIGNA-CNF360-2026",
         criteria_results=[_criterion(0.98), _criterion(0.50)],
     )
 
 
-async def _park(scenario_id: str) -> tuple[str, DoneEvent]:
+async def _park(scenario_id: str, bound_service) -> tuple[str, DoneEvent]:
     """Run an exception request through the pipeline (parks it at hold) and
     return its correlation_id + the draft DoneEvent."""
     events = [
-        e async for e in run_pipeline(_exception_request(scenario_id), llm_backend=MockLLMBackend())
+        e
+        async for e in run_pipeline(
+            _exception_request(scenario_id).model_copy(update=bound_service[1]),
+            llm_backend=MockLLMBackend(),
+            review_service=bound_service[0],
+        )
     ]
     done = next(e for e in events if isinstance(e, DoneEvent))
     return done.correlation_id, done
@@ -80,28 +77,30 @@ async def _park(scenario_id: str) -> tuple[str, DoneEvent]:
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.postgres
 @pytest.mark.asyncio
-async def test_resume_emits_done_and_reaches_clean_end() -> None:
-    corr, _ = await _park("resume-emits-done")
-    events = [e async for e in run_resume(corr, edited_text=None)]
+async def test_resume_emits_done_and_reaches_clean_end(bound_service) -> None:
+    corr, _ = await _park("resume-emits-done", bound_service)
+    events = [e async for e in run_resume(corr, review_context=bound_service[0], edited_text=None)]
 
     assert [e.event for e in events].count("error") == 0
     done = next(e for e in events if isinstance(e, DoneEvent))
     assert done.tier == CaseTier.exception
     assert done.correlation_id == corr
     # The parked run resumed to a clean end.
-    assert _PIPELINE.get_state({"configurable": {"thread_id": corr}}).next == ()
+    assert bound_service[0].pending() == []
 
 
+@pytest.mark.postgres
 @pytest.mark.asyncio
-async def test_resume_as_is_writes_distinct_human_approved_record() -> None:
-    corr, _ = await _park("resume-audit")
+async def test_resume_as_is_writes_distinct_human_approved_record(bound_service) -> None:
+    corr, _ = await _park("resume-audit", bound_service)
     assert len(all_records(TenancyScope.platform())) == 1
     assert (
         all_records(TenancyScope.platform())[0].provenance is AuditProvenance.as_is
     )  # the machine draft
 
-    [e async for e in run_resume(corr, edited_text=None)]
+    [e async for e in run_resume(corr, review_context=bound_service[0], edited_text=None)]
 
     records = all_records(TenancyScope.platform())
     assert len(records) == 2, "resume must append its own record, not dedup against the draft"
@@ -113,34 +112,49 @@ async def test_resume_as_is_writes_distinct_human_approved_record() -> None:
     assert records[0].idempotency_key != resume_rec.idempotency_key
 
 
+@pytest.mark.postgres
 @pytest.mark.asyncio
-async def test_resume_with_changed_text_writes_human_edited_record() -> None:
-    corr, draft = await _park("resume-audit-edited")
-    [e async for e in run_resume(corr, edited_text="Materially revised letter body.")]
+async def test_resume_with_changed_text_writes_human_edited_record(bound_service) -> None:
+    corr, draft = await _park("resume-audit-edited", bound_service)
+    [
+        e
+        async for e in run_resume(
+            corr, review_context=bound_service[0], edited_text="Materially revised letter body."
+        )
+    ]
 
     records = all_records(TenancyScope.platform())
     assert len(records) == 2
     assert records[1].provenance is AuditProvenance.human_edited
 
-    parked = _PIPELINE.get_state({"configurable": {"thread_id": corr}})
-    assert "too short" in parked.interrupts[0].value["reason"]
-    [e async for e in run_resume(corr, edited_text="Materially revised letter body.")]
+    assert bound_service[0].pending()[0][0] == corr
+    [
+        e
+        async for e in run_resume(
+            corr, review_context=bound_service[0], edited_text="Materially revised letter body."
+        )
+    ]
     assert len(all_records(TenancyScope.platform())) == 2
 
-    [approved] = [e async for e in run_resume(corr, edited_text=None)]
+    [approved] = [
+        e async for e in run_resume(corr, review_context=bound_service[0], edited_text=None)
+    ]
     assert isinstance(approved, DoneEvent)
     assert approved.ref == draft.ref
     assert approved.resume_gate == "draft_reused"
 
 
+@pytest.mark.postgres
 @pytest.mark.asyncio
-async def test_resume_applies_human_edited_text() -> None:
-    corr, draft = await _park("resume-edit")
+async def test_resume_applies_human_edited_text(bound_service) -> None:
+    corr, draft = await _park("resume-edit", bound_service)
     edited = (
         "Dear Medical Director, the Ozempic appeal for Type 2 Diabetes Mellitus was revised to "
         "materially different, clinically accurate language before submission. "
     ) * 4
-    events = [e async for e in run_resume(corr, edited_text=edited)]
+    events = [
+        e async for e in run_resume(corr, review_context=bound_service[0], edited_text=edited)
+    ]
     done = next(e for e in events if isinstance(e, DoneEvent))
     assert done.ref != draft.ref, "the outbound artifact hash must reflect the human edit"
 
@@ -154,13 +168,14 @@ async def test_resume_unknown_run_errors_without_audit() -> None:
     )
 
 
+@pytest.mark.postgres
 @pytest.mark.asyncio
-async def test_resume_twice_is_idempotent() -> None:
-    corr, _ = await _park("resume-twice")
-    [e async for e in run_resume(corr, edited_text=None)]
-    second = [e async for e in run_resume(corr, edited_text=None)]
+async def test_resume_twice_is_idempotent(bound_service) -> None:
+    corr, _ = await _park("resume-twice", bound_service)
+    first = [e async for e in run_resume(corr, review_context=bound_service[0], edited_text=None)]
+    second = [e async for e in run_resume(corr, review_context=bound_service[0], edited_text=None)]
 
-    assert second[-1].event == "error", "a completed run cannot be resumed again"
+    assert second == first and second[-1].event == "done"
     assert len(all_records(TenancyScope.platform())) == 2, (
         "draft + one resume record; no double-write"
     )
@@ -192,7 +207,7 @@ def _exception_payload(scenario_id: str) -> dict:
         "denial_text": "Authorization denied.",
         "denial_reason": "step therapy",
         "plan": "Cigna Connect 500 PPO",
-        "plan_id": "CIGNA-CNF360-2024",
+        "plan_id": "CIGNA-CNF360-2026",
         "criteria_results": [],
     }
 
@@ -217,25 +232,24 @@ def test_resume_requires_auth(client: TestClient) -> None:
     assert resp.status_code == 401
 
 
-def test_resume_endpoint_streams_done_terminal(client: TestClient) -> None:
+@pytest.mark.postgres
+def test_resume_endpoint_streams_done_terminal(review_client: TestClient) -> None:
     # Park an exception run through the generate endpoint (empty criteria →
     # exception tier), then resume it.
-    with client.stream(
+    with review_client.stream(
         "POST",
         "/api/appeal/generate",
-        json=_exception_payload("resume-endpoint-e2e"),
-        headers=_auth_headers(),
+        json=_exception_payload("resume-endpoint-e2e") | binding(review_client),
     ) as resp:
         draft_body = resp.read().decode()
     draft_done = next(e for e in _parse_sse_events(draft_body) if e["event"] == "done")
     corr = draft_done["data"]["correlation_id"]
     assert draft_done["data"]["tier"] == "exception"
 
-    with client.stream(
+    with review_client.stream(
         "POST",
         "/api/appeal/resume",
         json={"correlation_id": corr},
-        headers=_auth_headers(),
     ) as resp:
         resume_body = resp.read().decode()
     resume_events = _parse_sse_events(resume_body)

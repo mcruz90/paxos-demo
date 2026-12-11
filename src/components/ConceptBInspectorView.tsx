@@ -1,3 +1,4 @@
+import { needsCriterionReview } from '../criterionStatus'
 import { useEffect, useMemo, useState } from 'react'
 import { BarChart2, Play, Terminal } from 'lucide-react'
 import { type CapabilityManifest } from '../capabilities'
@@ -113,7 +114,7 @@ export function ConceptBInspectorView({
 
   useEffect(() => {
     setActiveDocId(null)
-    const firstIssue = scenario.criteriaResults.findIndex(cr => cr.status !== 'found')
+    const firstIssue = scenario.criteriaResults.findIndex(needsCriterionReview)
     setActiveCiteIndex(firstIssue >= 0 ? firstIssue : 0)
   }, [scenario.id, scenario.criteriaResults])
 
@@ -142,7 +143,7 @@ export function ConceptBInspectorView({
     }
   }
 
-  const unresolvedCount = scenario.criteriaResults.filter(cr => cr.status !== 'found').length
+  const unresolvedCount = scenario.criteriaResults.filter(needsCriterionReview).length
 
   return (
     <div className="flex-1 flex flex-col overflow-hidden bg-slate-950">

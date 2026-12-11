@@ -56,13 +56,13 @@ All data utilized on screen corresponds strictly to the researched golden-set ca
 
 ### 3.1 Case 1: Ozempic (semaglutide) / Cigna Connect 500 PPO
 * **Case Reference**: `PH-3102` (Margaret Vance) | **DOB**: `03/14/1972`
-* **Policy ID**: `CIGNA-CNF360-2024` (cnf_360)
+* **Policy ID**: `CIGNA-CNF360-2026` (cnf_360)
 * **Diagnosis**: Type 2 Diabetes Mellitus (E11.9)
 * **Friction Focus**: Metformin step therapy and indication review. A BMI note of `33.2` triggers a "Needs Review" exception for weight-loss exclusion.
 
 ### 3.2 Case 2: Livdelzi (seladelpar) / Cigna Healthcare PPO
 * **Case Reference**: `PH-2847` (Diane Okafor) | **DOB**: `09/01/1959`
-* **Policy ID**: `CIGNA-CNF877-2024` (cnf_877)
+* **Policy ID**: `CIGNA-CNF877-2026` (cnf_877)
 * **Diagnosis**: Primary Biliary Cholangitis (PBC) - K74.3
 * **Friction Focus**: Decompensation history conflict. Consult notes "no decompensation" but discharge notes document "ascites episode." Surfaces both sources in the resolver modal for manual reconciliation.
 

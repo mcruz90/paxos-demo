@@ -26,6 +26,11 @@ from fastapi.testclient import TestClient
 from audit.store import all_records, reset_audit_log
 from security import sessions
 from security.tenancy import TenancyScope
+from tests.integration.review_fixture import binding
+from tests.integration.review_fixture import browser as browser
+from tests.integration.review_fixture import isolated_database as isolated_database
+from tests.integration.review_fixture import review_client as review_client
+from tests.integration.review_fixture import store_target as store_target
 
 
 @pytest.fixture
@@ -45,9 +50,7 @@ def client(monkeypatch) -> Iterator[TestClient]:
 
 def _login(client: TestClient) -> str:
     """Log in on the shared client (cookie lands in the jar); return csrf_token."""
-    resp = client.post(
-        "/api/auth/login", json={"username": "demo", "password": "demo-pass"}
-    )
+    resp = client.post("/api/auth/login", json={"username": "demo", "password": "demo-pass"})
     assert resp.status_code == 200, resp.text
     return resp.json()["csrf_token"]
 
@@ -58,9 +61,7 @@ def _login(client: TestClient) -> str:
 
 
 def test_login_success_sets_cookie_and_returns_csrf(client: TestClient) -> None:
-    resp = client.post(
-        "/api/auth/login", json={"username": "demo", "password": "demo-pass"}
-    )
+    resp = client.post("/api/auth/login", json={"username": "demo", "password": "demo-pass"})
     assert resp.status_code == 200
     body = resp.json()
     assert body["user_id"] == "demo"
@@ -69,18 +70,14 @@ def test_login_success_sets_cookie_and_returns_csrf(client: TestClient) -> None:
 
 
 def test_login_wrong_password_returns_401(client: TestClient) -> None:
-    resp = client.post(
-        "/api/auth/login", json={"username": "demo", "password": "wrong"}
-    )
+    resp = client.post("/api/auth/login", json={"username": "demo", "password": "wrong"})
     assert resp.status_code == 401
     assert "paxos_session" not in resp.cookies
 
 
 def test_login_is_unauthenticated(client: TestClient) -> None:
     """Login is the credential-issuing route — it must not itself require auth."""
-    resp = client.post(
-        "/api/auth/login", json={"username": "demo", "password": "demo-pass"}
-    )
+    resp = client.post("/api/auth/login", json={"username": "demo", "password": "demo-pass"})
     assert resp.status_code != 401
 
 
@@ -201,7 +198,7 @@ def _exception_payload(scenario_id: str) -> dict:
         "denial_text": "Authorization denied.",
         "denial_reason": "step therapy",
         "plan": "Cigna Connect 500 PPO",
-        "plan_id": "CIGNA-CNF360-2024",
+        "plan_id": "CIGNA-CNF360-2026",
         "criteria_results": [],
     }
 
@@ -223,7 +220,7 @@ def _park_via_stream(client: TestClient, scenario_id: str, headers: dict) -> str
     with client.stream(
         "POST",
         "/api/appeal/generate",
-        json=_exception_payload(scenario_id),
+        json=_exception_payload(scenario_id) | binding(client),
         headers=headers,
     ) as resp:
         body = resp.read().decode()
@@ -232,36 +229,31 @@ def _park_via_stream(client: TestClient, scenario_id: str, headers: dict) -> str
     return done["data"]["correlation_id"]
 
 
-def _resume_record():
+def _resume_record(corr):
     return next(
-        r
-        for r in all_records(TenancyScope.platform())
-        if r.idempotency_key.endswith(":resume")
+        r for r in all_records(TenancyScope.platform()) if r.idempotency_key == f"{corr}:resume"
     )
 
 
-def test_cookie_resume_sets_reviewed_by_to_session_user(client: TestClient) -> None:
-    csrf = _login(client)
-    headers = {"X-CSRF-Token": csrf}
-    corr = _park_via_stream(client, "reviewed-by-cookie", headers)
-    with client.stream(
-        "POST",
-        "/api/appeal/resume",
-        json={"correlation_id": corr},
-        headers=headers,
-    ) as resp:
-        resp.read()
-    assert _resume_record().reviewed_by == "demo"
+@pytest.mark.postgres
+def test_cookie_resume_sets_reviewed_by_to_session_user(review_client):
+    corr = _park_via_stream(review_client, "reviewed-by-cookie", {})
+    response = review_client.post("/api/appeal/resume", json={"correlation_id": corr})
+    assert _parse_sse(response.text)[-1]["event"] == "done"
+    assert _resume_record(corr).reviewed_by == "staff@example.test"
 
 
-def test_bearer_resume_leaves_reviewed_by_empty(client: TestClient) -> None:
-    headers = {"Authorization": "Bearer test-secret-key"}
-    corr = _park_via_stream(client, "reviewed-by-bearer", headers)
-    with client.stream(
-        "POST",
+@pytest.mark.postgres
+def test_bearer_without_case_grant_cannot_release(review_client, monkeypatch):
+    monkeypatch.setenv("API_SECRET_KEY", "test-secret-key")
+    corr = _park_via_stream(review_client, "reviewed-by-bearer", {})
+    response = review_client.post(
         "/api/appeal/resume",
         json={"correlation_id": corr},
-        headers=headers,
-    ) as resp:
-        resp.read()
-    assert _resume_record().reviewed_by == ""
+        headers={"Authorization": "Bearer test-secret-key"},
+    )
+    assert _parse_sse(response.text)[-1]["event"] == "error"
+    assert not any(
+        r.idempotency_key == f"{corr}:resume" for r in all_records(TenancyScope.platform())
+    )
+    assert review_client.get("/api/reviews/pending").json()["reviews"][0]["correlation_id"] == corr

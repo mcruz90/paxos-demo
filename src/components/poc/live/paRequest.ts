@@ -1,11 +1,12 @@
+import { applicableFindings } from '../../../criterionStatus'
 /**
  * Pure ScenarioConfig → InitialPaRequest mapper for the live initial-PA stream.
  *
  * The initial-PA lifecycle precedes any payer denial, so — unlike the appeal
  * request — there is no denial text to quote; the body carries the CRD inputs
  * and the therapy being requested (InitialPaRequest, backend/models/requests.py).
- * `criteria_results` still carries through verbatim (same fixture contract as
- * the appeal path). Pure so the mapping is unit-tested.
+ * Both request builders omit not_required rows because the backend criterion
+ * status enum accepts only applicable findings. Retained rows keep their confidence.
  */
 import type { ScenarioConfig } from '../../../types'
 import type { InitialPaRequest } from '../../../lib/wire'
@@ -21,7 +22,7 @@ export function buildPaRequest(scenario: ScenarioConfig, attempt = 1): InitialPa
     plan_id: scenario.planId,
     diagnosis: scenario.diagnosis,
     requested_therapy: scenario.requestedTherapy ?? '',
-    criteria_results: scenario.criteriaResults as InitialPaRequest['criteria_results'],
+    criteria_results: applicableFindings(scenario.criteriaResults),
     attempt,
     security_hold: false,
     security_reason: '',

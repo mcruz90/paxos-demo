@@ -794,10 +794,10 @@ All tests follow CLAUDE.md TDD discipline: RED (failing test) committed before G
 
 | Test ID | Scenario | Expected |
 |---------|----------|----------|
-| `test_compute_deadline_federal_standard` | `lifecycle=initial_pa, urgency=standard, plan_id="CIGNA-CNF360-2024"` | `deadline_at = submission_at + 168h` |
-| `test_compute_deadline_federal_urgent` | `lifecycle=initial_pa, urgency=urgent, plan_id="CIGNA-CNF360-2024"` | `deadline_at = submission_at + 72h` |
-| `test_compute_deadline_appeal_standard` | `lifecycle=appeal, urgency=standard, plan_id="CIGNA-CNF360-2024"` | `deadline_at = submission_at + 720h` |
-| `test_compute_deadline_appeal_urgent` | `lifecycle=appeal, urgency=urgent, plan_id="CIGNA-CNF360-2024"` | `deadline_at = submission_at + 24h` |
+| `test_compute_deadline_federal_standard` | `lifecycle=initial_pa, urgency=standard, plan_id="CIGNA-CNF360-2026"` | `deadline_at = submission_at + 168h` |
+| `test_compute_deadline_federal_urgent` | `lifecycle=initial_pa, urgency=urgent, plan_id="CIGNA-CNF360-2026"` | `deadline_at = submission_at + 72h` |
+| `test_compute_deadline_appeal_standard` | `lifecycle=appeal, urgency=standard, plan_id="CIGNA-CNF360-2026"` | `deadline_at = submission_at + 720h` |
+| `test_compute_deadline_appeal_urgent` | `lifecycle=appeal, urgency=urgent, plan_id="CIGNA-CNF360-2026"` | `deadline_at = submission_at + 24h` |
 | `test_compute_deadline_il_override` | `lifecycle=initial_pa, urgency=standard, plan_id="IL-BCBS-PPO-2024"` | `deadline_at = submission_at + 72h` (IL state override) |
 | `test_compute_deadline_md_override_urgent` | `lifecycle=initial_pa, urgency=urgent, plan_id="MD-AETNA-2025"` | `deadline_at = submission_at + 24h` (MD state override) |
 | `test_compute_deadline_unknown_prefix` | `plan_id="XY-UNKNOWN-2025"` | Falls back to `federal`; no exception raised |

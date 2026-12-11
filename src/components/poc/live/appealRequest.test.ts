@@ -10,11 +10,14 @@ describe('buildAppealRequest', () => {
     expect(req.drug).toBe(scenario.drug)
     expect(req.plan_id).toBe(scenario.planId)
     expect(req.diagnosis).toBe(scenario.diagnosis)
+    expect(req.criteria_results.map(c => c.rule.label)).not.toContain(
+      scenario.criteriaResults.find(c => c.status === 'not_required')!.rule.label,
+    )
     expect(req.attempt).toBe(1)
     expect(req.security_hold).toBe(false)
     // Confidences drive the backend tier decision — must survive the mapping.
     expect(req.criteria_results.map(c => c.confidence)).toEqual(
-      scenario.criteriaResults.map(c => c.confidence),
+      scenario.criteriaResults.filter(c => c.status !== 'not_required').map(c => c.confidence),
     )
   })
 

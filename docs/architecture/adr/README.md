@@ -21,8 +21,8 @@ pass. New decisions get new ADRs at decision time.
 | [0007](0007-deferred-dependencies.md) | Dependencies stay out of the tree until something imports them | Accepted |
 | [0008](0008-event-driven-pubsub-declined.md) | Event-driven pub/sub architecture | Rejected |
 | [0009](0009-idempotency-key-and-audit-writes.md) | Idempotency-key shape and the pre-DB audit write path | Accepted |
-| [0010](0010-in-memory-checkpointer-exception-interrupt.md) | In-memory checkpointer for the exception-tier interrupt | Accepted |
-| [0011](0011-audit-trail-as-review-queue-index.md) | The audit trail is the parked-run review-queue index | Accepted |
+| [0010](0010-in-memory-checkpointer-exception-interrupt.md) | In-memory checkpointer for the exception-tier interrupt | To be superseded by [ADR-0025](0025-human-holds-in-the-case-store.md) (Proposed) |
+| [0011](0011-audit-trail-as-review-queue-index.md) | The audit trail is the parked-run review-queue index | To be amended by [ADR-0025](0025-human-holds-in-the-case-store.md) (Proposed) |
 | [0012](0012-generated-wire-types-from-openapi.md) | Generated TypeScript wire types from OpenAPI; Pydantic is the authored source | Accepted |
 | [0013](0013-fastapi-bff-session-cookie-auth.md) | FastAPI as its own BFF: session-cookie auth beside Bearer | Accepted |
 | [0014](0014-phi-visibility-planes-tokenization.md) | PHI visibility planes and the tokenization boundary (amended 2026-07-17: hybrid scrub — deterministic gate + NER backstop) | Accepted |
@@ -34,6 +34,7 @@ pass. New decisions get new ADRs at decision time.
 | [0020](0020-local-postgresql-case-store.md) | Dedicated local PostgreSQL with explicit SQL migrations | Accepted (local synthetic) |
 | [0022](0022-discovery-attachments.md) | Persist discovery snapshots and attachment receipts | Proposed |
 | [0024](0024-programmatic-tool-calling-boundaries.md) | Programmatic Tool Calling (PTC) boundaries & Best-Practice Split | Accepted |
+| [0025](0025-human-holds-in-the-case-store.md) | Human holds live in the case store; the graph is stateless per request | Proposed |
 
 ## Statuses
 
