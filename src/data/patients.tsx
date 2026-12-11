@@ -7,7 +7,7 @@ import { type PatientProfileData } from '../components/portfolio/patient'
 // patients without an authored profile here.
 //
 // Margaret Vance (PT-3102) is authored richly as the multi-PA showcase: her
-// active Ozempic appeal plus a prior approved Ozempic PA and an approved CGM
+// active Ozempic appeal plus the denied initial Ozempic PA (DEN-77120) and an approved CGM
 // *device* PA — clinically coherent for a T2DM patient, and demonstrating that
 // one patient carries several PAs across medication and device targets. History
 // entries are summary/audit-level only (drug, date, decision) — no invented
@@ -20,7 +20,7 @@ export const patientProfiles: Record<string, PatientProfileData> = {
       summary:
         'Type 2 Diabetes Mellitus on oral therapy with inadequate glycemic control; GLP-1 agonist initiated for glycemic management. Hypertension and hyperlipidemia stable on therapy.',
       diagnoses: [
-        { code: 'E11.9', label: 'Type 2 Diabetes Mellitus, without complications', since: '2021' },
+        { code: 'E11.9', label: 'Type 2 Diabetes Mellitus, without complications', since: '2019' },
         { code: 'I10',   label: 'Essential (primary) hypertension', since: '2018' },
         { code: 'E78.5', label: 'Hyperlipidemia, unspecified', since: '2019' },
       ],
@@ -28,7 +28,7 @@ export const patientProfiles: Record<string, PatientProfileData> = {
         { name: 'Metformin', sig: '1000 mg PO BID' },
         { name: 'Lisinopril', sig: '10 mg PO daily' },
         { name: 'Atorvastatin', sig: '40 mg PO nightly' },
-        { name: 'Ozempic (semaglutide)', sig: '0.5 mg SC weekly — pending PA' },
+        { name: 'Ozempic (semaglutide)', sig: '0.5 mg SC weekly — ordered Nov 4, 2026 (not active; PA denied Nov 9, 2026, appeal pending)' },
       ],
       allergies: ['NKDA (no known drug allergies)'],
     },
@@ -40,7 +40,7 @@ export const patientProfiles: Record<string, PatientProfileData> = {
     ],
     paHistory: [
       { drug: 'Continuous Glucose Monitor (Dexcom G7)', targetType: 'device', filedDate: 'Feb 12, 2026', decision: 'approved', determinationId: 'AUTH-6620145' },
-      { drug: 'Ozempic (semaglutide) — initial', targetType: 'medication', filedDate: 'Jan 3, 2026', decision: 'approved', determinationId: 'AUTH-6410882' },
+      { drug: 'Ozempic (semaglutide) — initial', targetType: 'medication', filedDate: 'Nov 6, 2026', decision: 'denied', determinationId: 'DEN-77120' },
     ],
   },
 }

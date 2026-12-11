@@ -3,7 +3,7 @@ import { Plus, Clock, CheckCircle, Loader2, Zap, AlertTriangle, Shield, RotateCc
 import { truncateDelta } from './instructions'
 
 export const ARTIFACT_ACTOR = 'M. Cruz'
-export const ARTIFACT_TODAY = 'Jun 12, 2026'
+export const ARTIFACT_TODAY = 'Dec 5, 2026'
 export interface VersionMeta { version: number; actor: string; timestamp: string; note: string; deltas: string[] }
 export interface VersionEntry<T> extends VersionMeta { snapshot: T }
 

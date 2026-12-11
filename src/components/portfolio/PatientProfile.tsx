@@ -6,8 +6,14 @@ import { type CaseAssessment } from '../../lib/wire'
 import { type Client, type ScenarioConfig } from '../../types'
 import { StageBadge, StatusBadge } from '../ui'
 import { formatAgeAtRequest, formatAssessmentReadinessLabel } from './caseAssessment'
-import { type Patient, type PatientProfileData } from './patient'
+import { type PaHistoryEntry, type Patient, type PatientProfileData } from './patient'
 import { WorkqueueRibbon } from './WorkqueueRibbon'
+
+const HISTORY_DECISION_CLS: Record<PaHistoryEntry['decision'], string> = {
+  approved: 'text-emerald-400',
+  denied: 'text-red-300',
+  withdrawn: 'text-slate-400',
+}
 
 function ageFromDob(dob?: string): string | null {
   const m = dob?.match(/^(\d{4})/) ?? dob?.match(/(\d{4})$/)
@@ -153,7 +159,7 @@ function StoryboardDetails({ patient, scenario, activeScenarioId, profile, asses
           {history.map((h, i) => (
             <div key={i} className="text-xs text-slate-400 px-1 flex items-center justify-between gap-1">
               <span className="truncate">{h.drug}</span>
-              <span className="text-emerald-400 shrink-0 capitalize">{h.decision}</span>
+              <span className={`${HISTORY_DECISION_CLS[h.decision]} shrink-0 capitalize`}>{h.decision}</span>
             </div>
           ))}
         </div>

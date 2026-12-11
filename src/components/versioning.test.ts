@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { diffList, dimStatus, dimFails, verdictOf, type DimResult } from './versioning'
+import { ARTIFACT_TODAY, diffList, dimStatus, dimFails, verdictOf, type DimResult } from './versioning'
 import { thresholdLabel } from '../data/evalRubric'
 
 describe('diffList', () => {
@@ -45,5 +45,30 @@ describe('dimStatus / dimFails / verdictOf', () => {
   it('blocks the verdict if any dimension fails, else clean', () => {
     expect(verdictOf([dim({}), dim({ candidate: 95 })])).toBe('clean')
     expect(verdictOf([dim({}), dim({ candidate: 80, threshold: 90 })])).toBe('blocked')
+  })
+})
+
+const MONTHS: Record<string, number> = {
+  Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5,
+  Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11,
+}
+
+function parseMonDayYear(raw: string): Date {
+  const m = raw.match(/^([A-Za-z]{3})\s+(\d{1,2}),\s*(\d{4})$/)
+  if (!m || MONTHS[m[1]] === undefined) throw new Error(`Invalid date format: ${raw}`)
+  const dt = new Date(Date.UTC(Number(m[3]), MONTHS[m[1]], Number(m[2])))
+  if (dt.getUTCFullYear() !== Number(m[3]) || dt.getUTCMonth() !== MONTHS[m[1]] || dt.getUTCDate() !== Number(m[2])) {
+    throw new Error(`Invalid calendar date: ${raw}`)
+  }
+  return dt
+}
+
+describe('ARTIFACT_TODAY', () => {
+  it('anchors user version stamps to the PR #39 Dec 2026 present anchor (never Jun 2026)', () => {
+    expect(ARTIFACT_TODAY).not.toContain('Jun')
+    expect(ARTIFACT_TODAY).toMatch(/^Dec \d{1,2}, 2026$/)
+    const parsed = parseMonDayYear(ARTIFACT_TODAY)
+    expect(parsed.getTime()).toBeGreaterThanOrEqual(Date.UTC(2026, 11, 4))
+    expect(parsed.getTime()).toBeLessThanOrEqual(Date.UTC(2026, 11, 31))
   })
 })
