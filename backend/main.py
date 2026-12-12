@@ -39,6 +39,7 @@ from api.cases import list_router as cases_list_router
 from api.cases import router as cases_router
 from api.discovery import router as discovery_router
 from api.observations import router as observations_router
+from audit.store import AuditStore
 from cases.assessment_sources import PediatricFixtureReader
 from models.schemas import (
     AppealRequest,
@@ -78,6 +79,7 @@ app = FastAPI(
     version="0.1.0",
 )
 
+app.state.audit_store = AuditStore()
 app.state.assessment_reader = PediatricFixtureReader(
     os.getenv("PEDIATRIC_FIXTURE_CASE_ID"), dose_case_id=os.getenv("DOSE_FIXTURE_CASE_ID")
 )

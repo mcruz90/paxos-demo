@@ -3,7 +3,7 @@
 from collections.abc import Iterator
 from contextlib import contextmanager
 
-from audit.store import purge_case_records
+from audit.store import AuditStore
 from cases.store_rules import DEFAULT_CASE_LIST_LIMIT, CaseListCursor
 from models.schemas import (
     CaseAccess,
@@ -22,9 +22,10 @@ from storage.discovery import DiscoveryStore
 
 
 class CaseService:
-    def __init__(self, config: DatabaseConfig, identity: CaseIdentity):
+    def __init__(self, config: DatabaseConfig, identity: CaseIdentity, audit_store: AuditStore):
         self.config = config
         self.identity = identity
+        self.audit_store = audit_store
 
     @contextmanager
     def _authorized(self, patient_ref: str) -> Iterator[tuple[CaseRepository, CaseAccess]]:
@@ -38,10 +39,10 @@ class CaseService:
         # The connection context has committed successfully before this return.
         return result
 
-    def erase(self, patient_ref, case_id, request_id, purge_audit=purge_case_records):
+    def erase(self, patient_ref, case_id, request_id):
         with checked_connection(self.config) as conn:
             receipt = erase_case(conn, self.identity, patient_ref, case_id, request_id)
-        purge_audit(self.identity.tenant_id, case_id)
+        self.audit_store.purge_case_records(self.identity.tenant_id, case_id)
         return receipt
 
     def read(self, patient_ref: str, case_id: str) -> CaseRecord:

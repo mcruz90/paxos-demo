@@ -25,7 +25,7 @@ def case_service(request: Request) -> CaseService:
     config = getattr(request.app.state, "database_config", None)
     if config is None:
         raise HTTPException(503, "case_service_unavailable")
-    return CaseService(config, identity)
+    return CaseService(config, identity, request.app.state.audit_store)
 
 
 @contextmanager
