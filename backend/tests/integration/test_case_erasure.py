@@ -184,7 +184,7 @@ def test_second_admin_in_same_tenant_cannot_replay_receipt(browser):
 
 def test_concurrent_exact_erasure_waits_then_replays(browser):
     from concurrent.futures import ThreadPoolExecutor
-    from queue import Queue
+    from queue import Empty, Queue
     from time import monotonic, sleep
 
     from storage.case_erasure import erase_case
@@ -206,7 +206,12 @@ def test_concurrent_exact_erasure_waits_then_replays(browser):
         with connection_for(target) as first:
             receipt = erase_case(first, IDENTITY, "PAT-X", case, key)
             pending = pool.submit(retry)
-            pid = second_pid.get(timeout=3)
+            try:
+                pid = second_pid.get(timeout=3)
+            except Empty:
+                pytest.fail(
+                    "Retry connection did not report its PostgreSQL backend PID within 3 seconds"
+                )
             deadline = monotonic() + 1.5
             while True:
                 blockers = first.execute("SELECT pg_blocking_pids(%s)", (pid,)).fetchone()[0]
