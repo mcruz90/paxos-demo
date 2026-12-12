@@ -1,0 +1,15 @@
+# ADR 0026 — Synthetic data origin, tenant retention and case erasure
+
+Status: Proposed. Amends ADR 0025 consequence (a) and ADR 0011.
+
+## Decision
+
+Case creation and text ingest require an explicit synthetic data origin. Migration 0009 marks existing cases synthetic because the system has only used synthetic data. It removes the migration default so every subsequent writer must declare origin. T-40 owns document persistence and its origin field.
+
+Tenant retention is measured from case creation in fixed 24-hour periods. A missing policy means 30 days. Supported overrides range from 1 to 365 days. Operators can run one bounded batch with an explicit DATABASE_URL and python -m storage.retention_sweep. The operator controls scheduling. Workers skip locked cases for a subsequent sweep.
+
+Tenant admins can erase an assigned patient's case. The transaction locks the case, writes one text-free tombstone and deletes versions, review history, discovery records, events and the case. Migration 0009 keeps history updates and truncation guarded and permits deletion of protected rows only with a matching tombstone from the current transaction. The application and migration runner currently share the owner role.
+
+A tenant admin can replay the original request UUID for the same tenant and case. The tombstone contains tenant_id, case_id, request_id, actor_id, reason, erased_at and erasure_xact. Expiry has no actor or request UUID. A replay requires no patient reference. The receipt survives erasure and stays outside the review queue.
+
+The route clears matching in-memory audit records in the serving process after database commit. A standalone CLI cannot purge a running server's in-memory audit store. Other server processes also keep their own audit records until restart. Backups and legal holds are outside this decision.

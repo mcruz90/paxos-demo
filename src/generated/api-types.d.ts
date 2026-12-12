@@ -311,6 +311,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/patients/{patient_ref}/cases/{case_id}/erasure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Erase Case */
+        post: operations["erase_case_api_patients__patient_ref__cases__case_id__erasure_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/patients/{patient_ref}/cases/{case_id}/events": {
         parameters: {
             query?: never;
@@ -655,6 +672,11 @@ export interface components {
         };
         /** CaseCreateRequest */
         CaseCreateRequest: {
+            /**
+             * Data Origin
+             * @constant
+             */
+            data_origin: "synthetic";
             /** Idempotency Key */
             idempotency_key: string;
         };
@@ -702,6 +724,11 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Data Origin
+             * @constant
+             */
+            data_origin: "synthetic";
             /** Patient Ref */
             patient_ref: string;
             /** Revision */
@@ -718,6 +745,12 @@ export interface components {
         CaseRecord: {
             /** Case Id */
             case_id: string;
+            /**
+             * Data Origin
+             * @default synthetic
+             * @constant
+             */
+            data_origin: "synthetic";
             /** Patient Ref */
             patient_ref: string;
             /** Revision */
@@ -1029,6 +1062,29 @@ export interface components {
              * @default backend/golden_set/seeds.py#SEEDS[esomeprazole_uhc_pediatric].history.upheld_date
              */
             upheld_date_source: string;
+        };
+        /** ErasureReceipt */
+        ErasureReceipt: {
+            /** Case Id */
+            case_id: string;
+            /**
+             * Erased At
+             * Format: date-time
+             */
+            erased_at: string;
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
+        };
+        /** ErasureRequest */
+        ErasureRequest: {
+            /**
+             * Request Id
+             * Format: uuid
+             */
+            request_id: string;
         };
         /** ErrorEvent */
         ErrorEvent: {
@@ -2079,6 +2135,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DiscoveryUnavailable"];
+                };
+            };
+        };
+    };
+    erase_case_api_patients__patient_ref__cases__case_id__erasure_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patient_ref: string;
+                case_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ErasureRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErasureReceipt"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
