@@ -1,7 +1,7 @@
 ALTER TABLE clearauth_cases ADD COLUMN data_origin text NOT NULL
     DEFAULT 'synthetic' CHECK (data_origin = 'synthetic');
 ALTER TABLE clearauth_cases ALTER COLUMN data_origin DROP DEFAULT;
-CREATE INDEX case_expiry ON clearauth_cases (tenant_id, created_at);
+CREATE INDEX case_expiry ON clearauth_cases (created_at, tenant_id, case_id);
 
 CREATE TABLE tenant_retention (
     tenant_id text PRIMARY KEY CHECK (tenant_id ~ '^[a-z0-9_-]{1,64}$'),
