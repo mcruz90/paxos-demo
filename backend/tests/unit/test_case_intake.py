@@ -138,3 +138,8 @@ def test_input_is_bounded(raw: bytes, reason: str) -> None:
 def test_ingest_requires_explicit_data_origin() -> None:
     with pytest.raises(TypeError, match="data_origin"):
         _case().ingest(version_id="v1", raw=b"Progress note.")  # type: ignore[call-arg]
+
+
+def test_ingest_rejects_unknown_origin() -> None:
+    with pytest.raises(ValueError, match="^synthetic_data_origin_required$"):
+        _case().ingest("unknown", "v1", b"Progress note.")
