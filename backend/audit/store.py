@@ -38,26 +38,3 @@ class AuditStore:
                 if record.tenant_id != tenant_id or not record.correlation_id.startswith(prefix)
             ]
             self._keys = {record.idempotency_key for record in self._records}
-
-
-def _application_store() -> AuditStore:
-    """Resolve the application-owned store for existing standalone pipeline callers."""
-    from main import app
-
-    return app.state.audit_store
-
-
-def write_audit_record(record: AuditRecord) -> bool:
-    return _application_store().write(record)
-
-
-def all_records(scope: TenancyScope) -> list[AuditRecord]:
-    return _application_store().all_records(scope)
-
-
-def reset_audit_log() -> None:
-    _application_store().clear()
-
-
-def purge_case_records(tenant_id: str, case_id: str) -> None:
-    _application_store().purge_case_records(tenant_id, case_id)

@@ -236,7 +236,12 @@ async def generate_appeal(body: AppealRequest, request: Request) -> StreamingRes
     ``done``, and ``error`` events.
     """
     return StreamingResponse(
-        stream_events(body, _build_llm_backend, review_service(request)),
+        stream_events(
+            body,
+            _build_llm_backend,
+            review_service(request),
+            audit_store=request.app.state.audit_store,
+        ),
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",
@@ -261,7 +266,12 @@ async def resume_appeal(body: ResumeAppealRequest, request: Request) -> Streamin
     given ``correlation_id``).
     """
     return StreamingResponse(
-        stream_resume_events(body, request.state.session_user_id, review_service(request)),
+        stream_resume_events(
+            body,
+            request.state.session_user_id,
+            review_service(request),
+            audit_store=request.app.state.audit_store,
+        ),
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",
@@ -271,7 +281,7 @@ async def resume_appeal(body: ResumeAppealRequest, request: Request) -> Streamin
 
 
 @app.post("/api/pa/submit")
-async def submit_initial_pa(body: InitialPaRequest) -> StreamingResponse:
+async def submit_initial_pa(body: InitialPaRequest, request: Request) -> StreamingResponse:
     """Run the initial-PA lifecycle as Server-Sent Events.
 
     Authentication: enforced by the auth_middleware before this is reached.
@@ -281,7 +291,7 @@ async def submit_initial_pa(body: InitialPaRequest) -> StreamingResponse:
     (no LLM in this path).
     """
     return StreamingResponse(
-        stream_initial_pa_events(body),
+        stream_initial_pa_events(body, audit_store=request.app.state.audit_store),
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",

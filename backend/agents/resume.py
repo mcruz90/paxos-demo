@@ -11,6 +11,7 @@ from agents.graph import _build_done_event
 from audit.boundary import with_audit
 from audit.ids import derive_resume_idempotency_key
 from audit.records import build_audit_record
+from audit.store import AuditStore
 from models.schemas import AppealEvent, AuditProvenance, AuditRecord, ErrorEvent
 from storage.appeal_review_repository import ReviewError
 from storage.case_authorization import CaseAccessDenied
@@ -32,7 +33,12 @@ def resume_provenance(edited_text: str | None, draft: str) -> AuditProvenance:
 
 
 async def run_resume(
-    correlation_id: str, edited_text: str | None, reviewed_by: str = "", review_context=None
+    correlation_id: str,
+    edited_text: str | None,
+    reviewed_by: str = "",
+    review_context=None,
+    *,
+    audit_store: AuditStore,
 ) -> AsyncIterator[AppealEvent]:
     try:
         if review_context is None:
@@ -68,5 +74,7 @@ async def run_resume(
             else AuditProvenance.human_edited,
         )
 
-    async for event in with_audit(terminal(), correlation_id=correlation_id, build_record=record):
+    async for event in with_audit(
+        terminal(), correlation_id=correlation_id, audit_store=audit_store, build_record=record
+    ):
         yield event

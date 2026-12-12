@@ -13,14 +13,14 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from audit.store import reset_audit_log
+from main import app as audit_app
 
 
 @pytest.fixture(autouse=True)
 def _clean_audit_log():
-    reset_audit_log()
+    audit_app.state.audit_store.clear()
     yield
-    reset_audit_log()
+    audit_app.state.audit_store.clear()
 
 
 @pytest.fixture
@@ -137,7 +137,6 @@ def test_pa_submit_rejects_appeal_shaped_body(client: TestClient) -> None:
 
 
 def test_pa_submit_writes_one_audit_record(client: TestClient) -> None:
-    from audit.store import all_records
     from security.tenancy import TenancyScope
 
     with client.stream(
@@ -145,14 +144,13 @@ def test_pa_submit_writes_one_audit_record(client: TestClient) -> None:
     ) as resp:
         resp.read()
 
-    records = all_records(TenancyScope.platform())
+    records = audit_app.state.audit_store.all_records(TenancyScope.platform())
     assert len(records) == 1
     assert records[0].correlation_id == "PA-2026-0847:a1"
 
 
 @pytest.mark.parametrize("empty", [False, True], ids=["needs-review", "empty"])
 def test_identical_submissions_preserve_pending_result_and_audit(client, empty) -> None:
-    from audit.store import all_records
     from security.tenancy import TenancyScope
 
     payload = _valid_payload()
@@ -168,9 +166,9 @@ def test_identical_submissions_preserve_pending_result_and_audit(client, empty) 
         return events[-1]["data"]
 
     first = submit()
-    records = all_records(TenancyScope.platform())
+    records = audit_app.state.audit_store.all_records(TenancyScope.platform())
     assert len(records) == 1
     second = submit()
     assert first["outcome"]["decision"] == "pended"
     assert second == first
-    assert all_records(TenancyScope.platform()) == records
+    assert audit_app.state.audit_store.all_records(TenancyScope.platform()) == records

@@ -2,6 +2,7 @@ from uuid import uuid4
 
 import pytest
 
+from main import app as audit_app
 from tests.integration.review_fixture import review_client as review_client
 from tests.integration.test_case_access_api import KEY, ROOT
 from tests.integration.test_case_access_api import browser as browser
@@ -169,8 +170,10 @@ def test_other_tenant_admin_cannot_replay_receipt(browser):
     body = {"request_id": str(uuid4())}
     with connection_for(target) as conn:
         conn.execute("UPDATE clearauth_case_principals SET role='admin'")
-        conn.execute("INSERT INTO clearauth_case_principals VALUES "
-                     "('tenant-x','second@example.test','staff-y','admin',true)")
+        conn.execute(
+            "INSERT INTO clearauth_case_principals VALUES "
+            "('tenant-x','second@example.test','staff-y','admin',true)"
+        )
     assert client.post(path, json=body).status_code == 200
     sid, csrf = create_session("second@example.test", "tenant-x")
     client.cookies.set(COOKIE_NAME, sid)
@@ -217,13 +220,12 @@ def test_concurrent_exact_erasure_waits_then_replays(browser):
 
 
 def test_erasure_removes_case_attempt_from_audit_endpoint(browser):
-    from audit.store import write_audit_record
     from tests.unit.test_audit_store import _record
 
     client, target = browser
     case = client.post(ROOT, json=KEY).json()["case_id"]
     attempt = f"{case}:a1"
-    write_audit_record(_record(attempt).model_copy(update={"tenant_id": "tenant-x"}))
+    audit_app.state.audit_store.write(_record(attempt).model_copy(update={"tenant_id": "tenant-x"}))
 
     def visible_attempts():
         response = client.get("/api/audit/records")
@@ -233,5 +235,7 @@ def test_erasure_removes_case_attempt_from_audit_endpoint(browser):
     assert attempt in visible_attempts()
     with connection_for(target) as conn:
         conn.execute("UPDATE clearauth_case_principals SET role='admin'")
-    assert client.post(f"{ROOT}/{case}/erasure", json={"request_id": str(uuid4())}).status_code == 200
+    assert (
+        client.post(f"{ROOT}/{case}/erasure", json={"request_id": str(uuid4())}).status_code == 200
+    )
     assert attempt not in visible_attempts()

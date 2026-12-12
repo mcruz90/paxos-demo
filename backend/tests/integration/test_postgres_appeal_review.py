@@ -9,7 +9,7 @@ import pytest
 
 from agents.graph import _PIPELINE
 from agents.resume import run_resume
-from audit.store import reset_audit_log
+from main import app as audit_app
 from models.schemas import CaseTier, DoneEvent
 from tests.conftest import MockLLMBackend
 from tests.integration.test_case_access_api import KEY, ROOT
@@ -93,6 +93,7 @@ async def resume_at_write_boundary(bound_case, text):
             text,
             reviewed_by="staff-x",
             review_context=review_context(bound_case).service,
+            audit_store=audit_app.state.audit_store,
         )
     ]
 
@@ -154,7 +155,7 @@ async def test_failed_edit_retains_both_versions_and_releases_neither(browser, b
 @pytest.mark.asyncio
 async def test_queue_lists_committed_hold_without_generation_audit(browser, bound_case):
     await park(bound_case)
-    reset_audit_log()
+    audit_app.state.audit_store.clear()
     client, _ = browser
     response = client.get("/api/reviews/pending")
     assert response.status_code == 200

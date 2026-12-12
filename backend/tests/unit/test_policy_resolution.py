@@ -10,6 +10,7 @@ from agents.nodes.ingestion import run_ingestion
 from agents.nodes.pa_ingestion import run_pa_ingestion
 from agents.nodes.retrieval import run_retrieval
 from agents.requirements_lookup import resolve_requirements
+from audit.store import AuditStore
 from models.schemas import AppealRequest, ErrorEvent, InitialPaRequest, StepEvent
 
 _PLAN = "CIGNA-CNF360-2026"
@@ -71,7 +72,12 @@ def test_initial_pa_holds_on_exact_plan_with_wrong_drug() -> None:
 
 
 async def test_policy_hold_terminates_appeal_before_synthesis() -> None:
-    events = [event async for event in run_pipeline(_unrelated_appeal(), llm_backend=object())]
+    events = [
+        event
+        async for event in run_pipeline(
+            _unrelated_appeal(), llm_backend=object(), audit_store=AuditStore()
+        )
+    ]
     assert all(not (isinstance(event, StepEvent) and event.step == "synthesis") for event in events)
     terminal = events[-1]
     assert isinstance(terminal, ErrorEvent)

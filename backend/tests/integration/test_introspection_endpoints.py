@@ -20,7 +20,7 @@ from __future__ import annotations
 import pytest
 from fastapi.testclient import TestClient
 
-from audit.store import reset_audit_log
+from main import app as audit_app
 from tests.integration.review_fixture import binding
 from tests.integration.review_fixture import bound_service as bound_service
 from tests.integration.review_fixture import browser as browser
@@ -31,9 +31,9 @@ from tests.integration.review_fixture import store_target as store_target
 
 @pytest.fixture(autouse=True)
 def _clean_audit_log():
-    reset_audit_log()
+    audit_app.state.audit_store.clear()
     yield
-    reset_audit_log()
+    audit_app.state.audit_store.clear()
 
 
 @pytest.fixture

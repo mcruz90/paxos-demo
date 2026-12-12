@@ -15,9 +15,12 @@ async def test_failed_audit_write_yields_a_sanitized_failure():
     async def terminal():
         yield ErrorEvent(message="original outcome")
 
-    events = [event async for event in with_audit(
-        terminal(), audit_store=store, correlation_id="synthetic:a1", build_record=Mock()
-    )]
+    events = [
+        event
+        async for event in with_audit(
+            terminal(), audit_store=store, correlation_id="synthetic:a1", build_record=Mock()
+        )
+    ]
     assert len(events) == 1
     assert events[0].message == "Audit write failed."
     assert events[0].correlation_id == "synthetic:a1"

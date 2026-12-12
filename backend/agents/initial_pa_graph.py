@@ -30,6 +30,7 @@ from agents.nodes.pa_ingestion import run_pa_ingestion
 from agents.nodes.pas_submit import run_pas_submit
 from audit.boundary import with_audit
 from audit.ids import derive_case_id, derive_correlation_id, derive_idempotency_key
+from audit.store import AuditStore
 from models.schemas import (
     AuditProvenance,
     AuditRecord,
@@ -137,6 +138,8 @@ _PIPELINE = _build_graph().compile()
 
 async def run_initial_pa_pipeline(
     request: InitialPaRequest,
+    *,
+    audit_store: AuditStore,
 ) -> AsyncIterator[InitialPaEvent]:
     """Execute the initial-PA pipeline and yield SSE events.
 
@@ -179,6 +182,7 @@ async def run_initial_pa_pipeline(
     async for event in with_audit(
         _generate_events(request),
         correlation_id=correlation_id,
+        audit_store=audit_store,
         build_record=build_record,
     ):
         yield event

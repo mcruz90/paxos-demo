@@ -17,16 +17,16 @@ from collections.abc import Iterator
 
 import pytest
 
-from audit.store import all_records, reset_audit_log, write_audit_record
+from main import app as audit_app
 from models.schemas import AuditRecord, CaseLifecycle
 from security.tenancy import TenancyScope, record_in_scope
 
 
 @pytest.fixture(autouse=True)
 def _clean_audit_log() -> Iterator[None]:
-    reset_audit_log()
+    audit_app.state.audit_store.clear()
     yield
-    reset_audit_log()
+    audit_app.state.audit_store.clear()
 
 
 def _rec(correlation_id: str, tenant_id: str) -> AuditRecord:
@@ -76,23 +76,23 @@ def test_record_in_scope_no_tenant_scope_sees_nothing() -> None:
 
 def test_all_records_requires_a_scope_argument() -> None:
     with pytest.raises(TypeError):
-        all_records()  # type: ignore[call-arg]
+        audit_app.state.audit_store.all_records()  # type: ignore[call-arg]
 
 
 def test_all_records_matching_tenant_returns_only_its_rows() -> None:
-    write_audit_record(_rec("demo:a1", "tenant_demo"))
-    write_audit_record(_rec("other:a1", "tenant_other"))
-    rows = all_records(TenancyScope.for_tenant("tenant_demo"))
+    audit_app.state.audit_store.write(_rec("demo:a1", "tenant_demo"))
+    audit_app.state.audit_store.write(_rec("other:a1", "tenant_other"))
+    rows = audit_app.state.audit_store.all_records(TenancyScope.for_tenant("tenant_demo"))
     assert [r.correlation_id for r in rows] == ["demo:a1"]
 
 
 def test_all_records_cross_tenant_returns_nothing() -> None:
-    write_audit_record(_rec("demo:a1", "tenant_demo"))
-    assert all_records(TenancyScope.for_tenant("tenant_absent")) == []
+    audit_app.state.audit_store.write(_rec("demo:a1", "tenant_demo"))
+    assert audit_app.state.audit_store.all_records(TenancyScope.for_tenant("tenant_absent")) == []
 
 
 def test_all_records_platform_scope_returns_all() -> None:
-    write_audit_record(_rec("demo:a1", "tenant_demo"))
-    write_audit_record(_rec("other:a1", "tenant_other"))
-    rows = all_records(TenancyScope.platform())
+    audit_app.state.audit_store.write(_rec("demo:a1", "tenant_demo"))
+    audit_app.state.audit_store.write(_rec("other:a1", "tenant_other"))
+    rows = audit_app.state.audit_store.all_records(TenancyScope.platform())
     assert {r.correlation_id for r in rows} == {"demo:a1", "other:a1"}
