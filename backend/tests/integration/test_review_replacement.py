@@ -242,7 +242,7 @@ def test_unavailable_target_leaves_attempt_retryable(review_client, bound_case, 
             )
     elif state == "foreign_case":
         fields["case_id"] = review_client.post(
-            ROOT, json={"idempotency_key": "second-case"}
+            ROOT, json={"data_origin": "synthetic", "idempotency_key": "second-case"}
         ).json()["case_id"]
 
     case = bound_case[0], fields["case_id"]

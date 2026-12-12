@@ -10,7 +10,7 @@ from models.schemas import CaseAccess, CaseCreateRequest
 from storage.case_repository import CaseRepository
 
 GRANT = CaseAccess(tenant_id="tenant-x", patient_ref="PAT-X", actor_id="staff-x")
-COMMAND = CaseCreateRequest(idempotency_key="request-x")
+COMMAND = CaseCreateRequest(data_origin="synthetic", idempotency_key="request-x")
 
 
 @pytest.mark.parametrize(

@@ -24,7 +24,7 @@ def test_sequence_is_durable_and_replay_does_not_allocate_an_event(store_target)
         repo = CaseRepository(conn)
         assert repo.create_case(GRANT, COMMAND) == first
         assert repo.events_for_case(GRANT, first.case_id) == (original,)
-        second = repo.create_case(GRANT, CaseCreateRequest(idempotency_key="second"))
+        second = repo.create_case(GRANT, CaseCreateRequest(data_origin="synthetic", idempotency_key="second"))
         assert (
             repo.events_for_case(GRANT, second.case_id)[0].event_sequence > original.event_sequence
         )

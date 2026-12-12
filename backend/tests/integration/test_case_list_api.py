@@ -46,7 +46,7 @@ def browser(store_target, monkeypatch):
 
 def _create_n_cases(client: TestClient, count: int) -> list[dict]:
     return [
-        client.post(PATIENT_ROOT, json={"idempotency_key": f"req-{i}"}).json() for i in range(count)
+        client.post(PATIENT_ROOT, json={"data_origin": "synthetic", "idempotency_key": f"req-{i}"}).json() for i in range(count)
     ]
 
 
@@ -73,7 +73,7 @@ def test_empty_or_unprivileged_principal_returns_empty_list(browser):
     client, target = browser
     assert client.get("/api/cases").json() == {"cases": [], "next_cursor": None}
 
-    client.post(PATIENT_ROOT, json={"idempotency_key": "req-only"})
+    client.post(PATIENT_ROOT, json={"data_origin": "synthetic", "idempotency_key": "req-only"})
     sid, _ = create_session("unassigned@example.test", "tenant-x")
     client.cookies.set(COOKIE_NAME, sid)
     assert client.get("/api/cases").json() == {"cases": [], "next_cursor": None}
@@ -170,7 +170,7 @@ def test_bounds_and_cursor_validation_return_422(browser, query):
 
 def test_tenant_panel_isolation_dedupe_and_revocation(browser):
     client, target = browser
-    created = client.post(PATIENT_ROOT, json={"idempotency_key": "req-x"}).json()
+    created = client.post(PATIENT_ROOT, json={"data_origin": "synthetic", "idempotency_key": "req-x"}).json()
     with connection_for(target) as conn:
         # Overlapping second panel group covering PAT-X must not duplicate rows.
         conn.execute("INSERT INTO clearauth_panel_groups VALUES ('tenant-x','group-x2')")
@@ -178,9 +178,9 @@ def test_tenant_panel_isolation_dedupe_and_revocation(browser):
         conn.execute("INSERT INTO clearauth_panel_patients VALUES ('tenant-x','group-x2','PAT-X')")
         # Unassigned patient in same tenant and foreign-tenant case stay hidden.
         conn.execute(
-            "INSERT INTO clearauth_cases (tenant_id, case_id, patient_ref) VALUES "
-            "('tenant-x', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'PAT-Y'),"
-            "('tenant-y', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'PAT-X')"
+            "INSERT INTO clearauth_cases (tenant_id, case_id, patient_ref, data_origin) VALUES "
+            "('tenant-x', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'PAT-Y', 'synthetic'),"
+            "('tenant-y', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'PAT-X', 'synthetic')"
         )
 
     listed = client.get("/api/cases").json()["cases"]
@@ -221,12 +221,12 @@ def test_every_listed_case_is_readable_and_assessable_by_same_principal(browser)
     with connection_for(target) as conn:
         conn.execute("INSERT INTO clearauth_panel_patients VALUES ('tenant-x','group-x','PAT-Y')")
         conn.execute(
-            "INSERT INTO clearauth_cases (tenant_id, case_id, patient_ref) VALUES "
-            "('tenant-x', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'PAT-Z'),"
-            "('tenant-y', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'PAT-X')"
+            "INSERT INTO clearauth_cases (tenant_id, case_id, patient_ref, data_origin) VALUES "
+            "('tenant-x', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'PAT-Z', 'synthetic'),"
+            "('tenant-y', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', 'PAT-X', 'synthetic')"
         )
-    client.post(PATIENT_ROOT, json={"idempotency_key": "req-px"})
-    client.post("/api/patients/PAT-Y/cases", json={"idempotency_key": "req-py"})
+    client.post(PATIENT_ROOT, json={"data_origin": "synthetic", "idempotency_key": "req-px"})
+    client.post("/api/patients/PAT-Y/cases", json={"data_origin": "synthetic", "idempotency_key": "req-py"})
 
     listed = client.get("/api/cases").json()["cases"]
     assert {item["patient_ref"] for item in listed} == {"PAT-X", "PAT-Y"}
