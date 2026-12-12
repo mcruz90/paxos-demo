@@ -15,6 +15,7 @@ const LIVE_ITEM: CaseListItem = {
   case_id: CASE_ID,
   patient_ref: 'PT-4201',
   revision: 1,
+  data_origin: 'synthetic',
   created_at: '2026-12-01T12:00:00Z',
 }
 

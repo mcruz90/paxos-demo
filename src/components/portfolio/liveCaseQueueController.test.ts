@@ -25,6 +25,7 @@ function makeItem(n: number): CaseListItem {
     case_id: `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`,
     patient_ref: `PT-${n}`,
     revision: 1,
+    data_origin: 'synthetic',
     created_at: `2026-12-01T10:0${n}:00Z`,
   }
 }

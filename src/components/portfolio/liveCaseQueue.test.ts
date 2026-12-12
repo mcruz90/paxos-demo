@@ -30,10 +30,10 @@ const BASE_ASSESSMENT: CaseAssessment = {
 
 describe('liveCaseQueue pure helpers and W-09 boundaries', () => {
   it('merges pages idempotently by case_id preserving order', () => {
-    const a: CaseListItem = { case_id: 'c1', patient_ref: 'PT-1', revision: 1, created_at: '2026-12-01T10:00:00Z' }
-    const b: CaseListItem = { case_id: 'c2', patient_ref: 'PT-2', revision: 1, created_at: '2026-12-01T09:00:00Z' }
-    const bUpdated: CaseListItem = { case_id: 'c2', patient_ref: 'PT-2', revision: 2, created_at: '2026-12-01T09:00:00Z' }
-    const c: CaseListItem = { case_id: 'c3', patient_ref: 'PT-3', revision: 1, created_at: '2026-12-01T08:00:00Z' }
+    const a: CaseListItem = { data_origin: 'synthetic', case_id: 'c1', patient_ref: 'PT-1', revision: 1, created_at: '2026-12-01T10:00:00Z' }
+    const b: CaseListItem = { data_origin: 'synthetic', case_id: 'c2', patient_ref: 'PT-2', revision: 1, created_at: '2026-12-01T09:00:00Z' }
+    const bUpdated: CaseListItem = { data_origin: 'synthetic', case_id: 'c2', patient_ref: 'PT-2', revision: 2, created_at: '2026-12-01T09:00:00Z' }
+    const c: CaseListItem = { data_origin: 'synthetic', case_id: 'c3', patient_ref: 'PT-3', revision: 1, created_at: '2026-12-01T08:00:00Z' }
 
     const merged = mergeCasePages([a, b], [bUpdated, c])
     expect(merged.map(row => `${row.case_id}:r${row.revision}`)).toEqual(['c1:r1', 'c2:r2', 'c3:r1'])
