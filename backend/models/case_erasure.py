@@ -1,9 +1,9 @@
 """Wire contracts for case erasure."""
 
+from typing import Annotated
 from uuid import UUID
 
 from pydantic import AwareDatetime, Field
-from typing import Annotated
 
 from models.case_evidence import FrozenRecord
 from models.case_store import PersistentCaseId

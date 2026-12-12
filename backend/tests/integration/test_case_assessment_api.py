@@ -49,7 +49,9 @@ def test_bound_fixture_returns_only_its_case_and_revision(browser, monkeypatch):
             assert cite["excerpt"] == source.body[cite["start"] : cite["end"]]
     assert len(client.get(path + "/events").json()) == 1
     assert reader.read(CaseRecord(**(case | {"revision": 2}))) is None
-    other = client.post(ROOT, json={"data_origin": "synthetic", "idempotency_key": "another-case"}).json()
+    other = client.post(
+        ROOT, json={"data_origin": "synthetic", "idempotency_key": "another-case"}
+    ).json()
     assert client.get(ROOT + "/" + other["case_id"] + "/assessment").json()["blockers"] == [
         "sources"
     ]

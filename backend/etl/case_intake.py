@@ -70,7 +70,9 @@ class CaseIntake:
     _entries: tuple[tuple[str, str], ...] = field(default=(), repr=False)
     _literals: frozenset[str] = field(default_factory=frozenset, repr=False)
 
-    def ingest(self, data_origin: str, version_id: str, raw: bytes) -> tuple[IntakeResult, "CaseIntake"]:
+    def ingest(
+        self, data_origin: str, version_id: str, raw: bytes
+    ) -> tuple[IntakeResult, "CaseIntake"]:
         """Return a document and the next table only after every intake check passes."""
         if data_origin != "synthetic":
             raise ValueError("synthetic_data_origin_required")

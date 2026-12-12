@@ -130,11 +130,11 @@ def test_upgrade_from_0007_and_refuse_prior_0008_checksum(isolated_database):
     from tests.integration.test_postgres_foundation import MIGRATIONS
 
     with connection_for(isolated_database) as conn:
-        assert apply_migrations(conn, MIGRATIONS[:-1])[-1] == "0007"
+        assert apply_migrations(conn, MIGRATIONS[:7])[-1] == "0007"
     with connection_for(isolated_database) as conn:
-        assert apply_migrations(conn, MIGRATIONS) == ("0008",)
+        assert apply_migrations(conn, MIGRATIONS[:8]) == ("0008",)
     with connection_for(isolated_database) as conn:
-        assert apply_migrations(conn, MIGRATIONS) == ()
+        assert apply_migrations(conn, MIGRATIONS[:8]) == ()
         old = "717b45076125907b68777cd2b13b7a6465cdbc5b600baaa652f5d407a81428fe"
         conn.execute(
             "UPDATE clearauth_schema_migrations SET sha256=%s WHERE version='0008'", (old,)

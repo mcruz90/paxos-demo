@@ -79,3 +79,16 @@ def test_provenance_enum_values() -> None:
         "human_edited",
         "human_approved",
     }
+
+
+def test_case_purge_removes_only_target_tenant_and_attempt_keys():
+    from audit.store import purge_case_records
+
+    target = _record("case-a:a1").model_copy(update={"tenant_id": "tenant-x"})
+    other = _record("case-a:a2").model_copy(update={"tenant_id": "tenant-y"})
+    neighbor = _record("case-ab:a1").model_copy(update={"tenant_id": "tenant-x"})
+    for record in (target, other, neighbor):
+        write_audit_record(record)
+    purge_case_records("tenant-x", "case-a")
+    assert all_records(TenancyScope.platform()) == [other, neighbor]
+    assert write_audit_record(target)

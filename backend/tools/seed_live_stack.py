@@ -49,7 +49,8 @@ def main() -> None:
             raise SystemExit("reviewer already bound to another actor")
         repo = CaseRepository(conn, new_case_id=lambda: CASE_ID)
         case = repo.create_case(
-            scope, CaseCreateRequest(data_origin="synthetic", idempotency_key="journey-anchor-pediatric")
+            scope,
+            CaseCreateRequest(data_origin="synthetic", idempotency_key="journey-anchor-pediatric"),
         )
         if case.case_id != str(CASE_ID):
             raise SystemExit("journey create key already bound to another case")

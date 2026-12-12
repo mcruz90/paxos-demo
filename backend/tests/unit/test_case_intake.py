@@ -16,7 +16,8 @@ def _case() -> CaseIntake:
 def test_denial_is_extracted_from_tokenized_text_and_offsets_use_canonical_text() -> None:
     case = _case()
     result, _ = case.ingest(
-        "synthetic", "version-1",
+        "synthetic",
+        "version-1",
         (
             "Notice of Denial\r\n"
             "Patient: Tamsin Fallow\r\n"
@@ -47,7 +48,9 @@ def test_chart_does_not_call_denial_extraction(monkeypatch: pytest.MonkeyPatch) 
 
     monkeypatch.setattr("etl.case_intake.extract_fields", unexpected_extraction)
     result, _ = _case().ingest(
-        "synthetic", "chart-1", b"Progress note\nPatient: Tamsin Fallow\nAssessment: Follow-up booked."
+        "synthetic",
+        "chart-1",
+        b"Progress note\nPatient: Tamsin Fallow\nAssessment: Follow-up booked.",
     )
     assert result.document.kind != "denial"
     assert result.denial is None

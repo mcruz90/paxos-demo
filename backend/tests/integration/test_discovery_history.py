@@ -95,7 +95,9 @@ def test_case_query_history(anchor):
     assert client.get(url, params={"limit": 1}).json() == history[:1]
     for limit in (0, 51):
         assert client.get(url, params={"limit": limit}).status_code == 422
-    other = client.post(ROOT, json={"data_origin": "synthetic", "idempotency_key": "second-case"}).json()
+    other = client.post(
+        ROOT, json={"data_origin": "synthetic", "idempotency_key": "second-case"}
+    ).json()
     assert client.get(ROOT + "/" + other["case_id"] + "/discovery").json() == []
     with connection_for(target) as conn:
         conn.execute("DELETE FROM clearauth_panel_patients")

@@ -40,7 +40,9 @@ def test_live_seed_replay_and_bound_routes(isolated_database, monkeypatch, capsy
         )
         assert login.status_code == 200
         client.headers["X-CSRF-Token"] = login.json()["csrf_token"]
-        replay = client.post(ROOT, json={"data_origin": "synthetic", "idempotency_key": "journey-anchor-pediatric"})
+        replay = client.post(
+            ROOT, json={"data_origin": "synthetic", "idempotency_key": "journey-anchor-pediatric"}
+        )
         assert replay.status_code == 200 and replay.json()["case_id"] == CASE_ID
         path = f"{ROOT}/{CASE_ID}"
         assessment = client.get(path + "/assessment")

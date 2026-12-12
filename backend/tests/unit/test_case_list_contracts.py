@@ -20,6 +20,7 @@ def _make_item(**overrides: object) -> CaseListItem:
     payload: dict[str, object] = {
         "case_id": CASE_ID,
         "patient_ref": "PAT-X",
+        "data_origin": "synthetic",
         "revision": 1,
         "created_at": datetime(2026, 12, 1, 12, 0, tzinfo=UTC),
     }
@@ -34,7 +35,13 @@ def _encode_raw(obj: object) -> str:
 
 def test_case_list_item_exact_fields_and_no_tenant_id():
     item = _make_item()
-    assert set(item.model_dump().keys()) == {"case_id", "patient_ref", "revision", "created_at"}
+    assert set(item.model_dump().keys()) == {
+        "case_id",
+        "patient_ref",
+        "revision",
+        "created_at",
+        "data_origin",
+    }
     assert "tenant_id" not in item.model_dump()
 
 

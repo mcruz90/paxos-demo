@@ -4,7 +4,6 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 
 from audit.store import purge_case_records
-from storage.case_erasure import erase_case
 from cases.store_rules import DEFAULT_CASE_LIST_LIMIT, CaseListCursor
 from models.schemas import (
     CaseAccess,
@@ -15,6 +14,7 @@ from models.schemas import (
     CaseRecord,
 )
 from storage.case_authorization import CaseAccessDenied, resolve_case_access
+from storage.case_erasure import erase_case
 from storage.case_repository import CaseRepository
 from storage.config import DatabaseConfig
 from storage.connection import checked_connection

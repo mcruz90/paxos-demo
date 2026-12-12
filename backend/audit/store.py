@@ -11,11 +11,14 @@ emitted, per §Durability).
 
 from __future__ import annotations
 
+from threading import Lock
+
 from models.schemas import AuditRecord
 from security.tenancy import TenancyScope, record_in_scope
 
 _RECORDS: list[AuditRecord] = []
 _KEYS: set[str] = set()
+_LOCK = Lock()
 
 
 def write_audit_record(record: AuditRecord) -> bool:
@@ -28,11 +31,12 @@ def write_audit_record(record: AuditRecord) -> bool:
         True if appended; False if a record with the same idempotency key
         already exists (retried request — no double-write).
     """
-    if record.idempotency_key in _KEYS:
-        return False
-    _KEYS.add(record.idempotency_key)
-    _RECORDS.append(record)
-    return True
+    with _LOCK:
+        if record.idempotency_key in _KEYS:
+            return False
+        _KEYS.add(record.idempotency_key)
+        _RECORDS.append(record)
+        return True
 
 
 def all_records(scope: TenancyScope) -> list[AuditRecord]:
@@ -44,18 +48,21 @@ def all_records(scope: TenancyScope) -> list[AuditRecord]:
     returns every row; a tenant scope returns only that tenant's; a scope with
     no resolved tenant returns nothing.
     """
-    return [r for r in _RECORDS if record_in_scope(r.tenant_id, scope)]
+    with _LOCK:
+        return [r for r in _RECORDS if record_in_scope(r.tenant_id, scope)]
 
 
 def reset_audit_log() -> None:
     """Clear the log. Tests only — production resets only on restart."""
-    _RECORDS.clear()
-    _KEYS.clear()
+    with _LOCK:
+        _RECORDS.clear()
+        _KEYS.clear()
 
 
 def purge_case_records(tenant_id: str, case_id: str) -> None:
     """Forget every recorded attempt of this tenant's erased case."""
-    for record in tuple(_RECORDS):
-        if record.tenant_id == tenant_id and record.correlation_id.startswith(case_id + ":a"):
-            _RECORDS.remove(record)
-            _KEYS.discard(record.idempotency_key)
+    with _LOCK:
+        for record in tuple(_RECORDS):
+            if record.tenant_id == tenant_id and record.correlation_id.startswith(case_id + ":a"):
+                _RECORDS.remove(record)
+                _KEYS.discard(record.idempotency_key)

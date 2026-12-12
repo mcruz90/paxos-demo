@@ -11,4 +11,7 @@ def test_create_rejects_missing_or_unknown_origin(extra):
 
 
 def test_synthetic_case_create():
-    assert CaseCreateRequest(idempotency_key="create-a", data_origin="synthetic").data_origin == "synthetic"
+    assert (
+        CaseCreateRequest(idempotency_key="create-a", data_origin="synthetic").data_origin
+        == "synthetic"
+    )
