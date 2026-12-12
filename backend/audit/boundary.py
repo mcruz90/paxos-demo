@@ -14,7 +14,7 @@ import time
 from collections.abc import AsyncIterator, Callable
 from typing import Any
 
-from audit.store import AuditStore
+from audit.store import AuditStore, AuditWriteError
 from models.schemas import AuditRecord, ErrorEvent
 
 logger = logging.getLogger(__name__)
@@ -34,6 +34,7 @@ async def with_audit(
     Args:
         events: The pipeline's event stream (guaranteed to end with exactly
             one ``done`` or ``error`` event).
+        audit_store: The store that records each terminal outcome before delivery.
         correlation_id: The logical run's ID (ADR-0009).
         build_record: Lifecycle-specific record builder — receives the
             stamped terminal event and the run duration in ms.
@@ -50,8 +51,12 @@ async def with_audit(
             record = build_record(event, duration_ms)
             try:
                 audit_store.write(record)
-            except RuntimeError:
-                logger.error("Audit write failed")
+            except AuditWriteError as exc:
+                logger.error(
+                    "Audit write failed correlation_id=%s error_type=%s",
+                    correlation_id,
+                    type(exc).__name__,
+                )
                 yield ErrorEvent(message="Audit write failed.", correlation_id=correlation_id)
                 return
         yield event

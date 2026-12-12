@@ -6,6 +6,10 @@ from models.schemas import AuditRecord
 from security.tenancy import TenancyScope, record_in_scope
 
 
+class AuditWriteError(RuntimeError):
+    """Storage adapters wrap driver write failures in this exception."""
+
+
 class AuditStore:
     def __init__(self) -> None:
         self._records: list[AuditRecord] = []

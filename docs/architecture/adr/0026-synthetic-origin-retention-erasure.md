@@ -13,3 +13,7 @@ Tenant admins can erase an assigned patient's case. The transaction locks the ca
 Only the originating tenant admin can replay the original request UUID for the same tenant and case. The tombstone contains tenant_id, case_id, request_id, actor_id, reason, erased_at and erasure_xact. Expiry has no actor or request UUID. A replay requires no patient reference. The receipt survives erasure and stays outside the review queue.
 
 The route clears matching in-memory audit records in the serving process after database commit. Cleanup matches correlation IDs beginning with the persisted case UUID followed by :a, within the same tenant. Records derived from a different client case_ref or a fallback scenario_id remain in memory because they cannot be linked to that UUID. A standalone CLI cannot purge a running server's in-memory audit store. Other server processes also keep their own audit records until restart. Backups and legal holds are outside this decision.
+
+## Audit write failures
+
+Persistent audit stores must wrap driver write failures in `AuditWriteError`. The stream returns a sanitized terminal error and logs only the correlation ID and exception type. Errors from `build_record` and unexpected exceptions from the store propagate to the caller.
