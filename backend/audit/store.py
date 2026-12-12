@@ -31,10 +31,13 @@ class AuditStore:
 
     def purge_case_records(self, tenant_id: str, case_id: str) -> None:
         with self._lock:
-            for record in tuple(self._records):
-                if record.tenant_id == tenant_id and record.correlation_id.startswith(case_id + ":a"):
-                    self._records.remove(record)
-                    self._keys.discard(record.idempotency_key)
+            prefix = case_id + ":a"
+            self._records = [
+                record
+                for record in self._records
+                if record.tenant_id != tenant_id or not record.correlation_id.startswith(prefix)
+            ]
+            self._keys = {record.idempotency_key for record in self._records}
 
 
 def _application_store() -> AuditStore:
