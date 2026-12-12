@@ -1,3 +1,4 @@
+import { needsCriterionReview } from '../../criterionStatus'
 import { type CaseStatus, type Client, type CriterionResult, type ScenarioConfig, type Urgency, type View } from '../../types'
 import { getCaseStage } from '../../data/scenarios'
 
@@ -147,7 +148,7 @@ export type ActionGroup = ReturnType<typeof groupByAction>[number]
 // ---------------------------------------------------------------------------
 
 export function unresolvedCriteria(scenario: ScenarioConfig): CriterionResult[] {
-  return scenario.criteriaResults.filter(c => c.status !== 'found')
+  return scenario.criteriaResults.filter(needsCriterionReview)
 }
 
 export function countLocallyResolved(criteria: CriterionResult[], local: LocalCaseState): number {
@@ -168,14 +169,15 @@ export interface ChecklistProgress {
 
 export function checklistProgress(scenario: ScenarioConfig, local: LocalCaseState): ChecklistProgress {
   const unresolved = unresolvedCriteria(scenario)
+  const applicable = scenario.criteriaResults.filter(c => c.status !== 'not_required').length
   const overridden = unresolved.filter(c => local.overrides[c.rule.label] !== undefined)
   const awaiting = unresolved.filter(
     c => local.dispatched.includes(c.rule.label) && local.overrides[c.rule.label] === undefined,
   )
   return {
-    satisfied: scenario.criteriaResults.length - unresolved.length + overridden.length,
+    satisfied: applicable - unresolved.length + overridden.length,
     awaitingDocs: awaiting.length,
-    total: scenario.criteriaResults.length,
+    total: applicable,
   }
 }
 

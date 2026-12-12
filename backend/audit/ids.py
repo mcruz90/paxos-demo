@@ -52,7 +52,7 @@ def derive_resume_idempotency_key(correlation_id: str) -> str:
     under one correlation_id, but the resume write stands on its own.
 
     Args:
-        correlation_id: The parked run's correlation ID (= its thread_id).
+        correlation_id: The durable review reference, formed from the case UUID and attempt.
 
     Returns:
         Key of the form ``<correlation_id>:resume``.

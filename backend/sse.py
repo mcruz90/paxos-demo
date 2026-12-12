@@ -22,7 +22,6 @@ from agents.resume import run_resume
 from models.schemas import (
     AppealEvent,
     AppealRequest,
-    ErrorEvent,
     InitialPaEvent,
     InitialPaRequest,
     ResumeAppealRequest,
@@ -40,19 +39,11 @@ def sse_line(event: AppealEvent | InitialPaEvent) -> str:
 
 
 async def stream_events(
-    request: AppealRequest, build_backend: Callable[[], LLMBackend]
+    request: AppealRequest, build_backend: Callable[[], LLMBackend], review_service=None
 ) -> AsyncIterator[str]:
-    # SSE headers are already sent when this generator runs — a construction
-    # failure must surface as an error event, never a bare disconnect.
-    try:
-        llm_backend = build_backend()
-    except Exception:
-        logger.exception("LLM backend construction failed")
-        yield sse_line(
-            ErrorEvent(message="Server LLM backend is not configured.", retry_count=0)
-        )
-        return
-    async for event in run_pipeline(request, llm_backend=llm_backend):
+    async for event in run_pipeline(
+        request, review_service=review_service, build_backend=build_backend
+    ):
         yield sse_line(event)
 
 
@@ -64,13 +55,13 @@ async def stream_initial_pa_events(request: InitialPaRequest) -> AsyncIterator[s
 
 
 async def stream_resume_events(
-    request: ResumeAppealRequest, reviewed_by: str
+    request: ResumeAppealRequest, reviewed_by: str, review_service=None
 ) -> AsyncIterator[str]:
-    # Resume re-enters a parked graph at the hold node (Slice 4b) — no LLM is
-    # invoked (no synthesis re-run), so this route serves without LLM_BACKEND.
-    # reviewed_by is the session user who cleared the run ("" for a Bearer /
-    # service caller) — recorded on the resume audit entry (ADR-0013).
+    # Resume rechecks a changed letter without invoking the LLM.
     async for event in run_resume(
-        request.correlation_id, request.edited_text, reviewed_by=reviewed_by
+        request.correlation_id,
+        request.edited_text,
+        reviewed_by=reviewed_by,
+        review_context=review_service,
     ):
         yield sse_line(event)

@@ -25,7 +25,7 @@ def _submission() -> PaSubmission:
         scenario_id="novo-ozempic-initial",
         drug="Ozempic (semaglutide)",
         diagnosis="Type 2 Diabetes Mellitus",
-        plan_id="CIGNA-CNF360-2024",
+        plan_id="CIGNA-CNF360-2026",
         requested_therapy="Ozempic 0.5 mg subcutaneous weekly",
         criteria_evidence=[
             CriterionResult(
@@ -43,7 +43,7 @@ def test_to_pas_request_is_x12_278_shaped() -> None:
     assert isinstance(rail_request, PasRailRequest)
     assert rail_request.transaction_set == "278"
     assert rail_request.trace_number  # non-empty — the X12 BHT03-style trace
-    assert rail_request.plan_id == "CIGNA-CNF360-2024"
+    assert rail_request.plan_id == "CIGNA-CNF360-2026"
     assert rail_request.requested_therapy == "Ozempic 0.5 mg subcutaneous weekly"
 
 

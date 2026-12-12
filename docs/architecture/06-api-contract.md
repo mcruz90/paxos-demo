@@ -74,7 +74,7 @@ logic — a dropped connection ends the iterable and the caller decides.
 
 ## Authentication — dual scheme (ADR-0013)
 
-Every `/api/*` route is authorized on **EITHER** of two credentials, resolved
+Protected `/api/*` routes authenticate either credential, resolved
 by the auth middleware **before body parsing** (a bad token gets `401`, never
 `422`):
 
@@ -92,9 +92,9 @@ The middleware resolves the caller's identity onto `request.state.session_user_i
 attribute an action without re-parsing auth (see `reviewed_by`, below). It also
 resolves the caller's **`TenancyScope`** onto `request.state.tenancy_scope`
 ([ADR-0017](adr/0017-tenancy-patient-assignment.md)): a Bearer/service caller is
-**platform-plane** (sees every tenant); a cookie session is scoped to its
+**platform-plane** for the audit listing; a cookie session is scoped to its
 `tenant_id` claim; the pre-auth default is **fail-closed** (no tenant, no rows).
-The tenant-scoped read paths read this value — see the two introspection GETs.
+The pending-review endpoint additionally requires a tenant-scoped case identity and current patient-panel access.
 
 `POST /api/auth/login` is the **one unauthenticated `/api/*` route** — it issues
 the credential, so it cannot require it (justified per CLAUDE.md §Security
@@ -143,6 +143,9 @@ rejected, not coerced):
 
 | Field | Type | Constraint |
 | --- | --- | --- |
+| `case_id` | UUID or null | Optional. Binding checks the tenant, patient reference and current database grant. Required to park an exception draft. |
+| `replaces_attempt` | integer or null | Optional on a bound case. Names an older pending attempt in the same case. Valid values are 1 through 2147483647 and strictly below the new attempt. |
+| `tenant_id`, `patient_ref` | str | A bound case must match the session tenant and supplied patient. |
 | `scenario_id` | str | ≤ 64 chars, `^[a-z0-9\-]+$` |
 | `drug`, `diagnosis`, `plan` | str | ≤ 200 chars |
 | `denial_text` | str | ≤ 5000 chars |
@@ -160,18 +163,15 @@ events, not HTTP status codes.
 
 ### `POST /api/appeal/resume` — clear a parked exception run (S3 Slice 4b)
 
-Resumes an exception-tier appeal run that parked for human review
-([ADR-0010](adr/0010-in-memory-checkpointer-exception-interrupt.md)) and
-checks whether the reviewed letter can be cleared. **Auth:** dual scheme (Bearer or cookie); a
-cookie write needs `X-CSRF-Token`. **No LLM in this path** — resume re-enters
-the graph at the `hold` node (no synthesis re-run), so the route serves without
-`LLM_BACKEND` set and the stream carries no `chunk` events.
+The case store owns the pending draft. Generation returns `done` only after a bound exception hold commits. An exception without an authorized case returns a terminal `error`. Repeating a matching park command returns its original terminal without a second letter version. A replacement park closes the named hold in the same transaction. An unavailable or stale target aborts the park. A routine or complex result reports the still-pending target in `pending_target_attempt`.
+
+Resume requires a session, its CSRF token, and a current database grant for the patient. It reads the stored version and uses the generation gatekeeper on edits. A bearer without a case identity receives a terminal `error` and cannot release the draft. Resume requires no LLM.
 
 **Request body:** `ResumeAppealRequest` — strict-mode Pydantic:
 
 | Field | Type | Constraint |
 | --- | --- | --- |
-| `correlation_id` | str | 1–200 chars — the parked run's handle (the `correlation_id` on its `done` event = its checkpoint `thread_id`) |
+| `correlation_id` | str | 1–200 chars — the durable `<case UUID>:a<attempt>` reference on the draft's terminal event |
 | `edited_text` | str \| null | ≤ 20000 chars, default `null` — the human-reviewed letter body; `null` clears the machine draft as-is |
 
 **Events.** A changed letter runs through the same deterministic gatekeeper as the draft.
@@ -180,7 +180,7 @@ A passing edit returns `done` with `resume_gate=edit_passed`. A rejected edit re
 draft remains parked and available in the review queue. An omitted, null, empty or
 byte-identical edit approves that original draft and returns `done` with
 `resume_gate=draft_reused`. The terminal carries the parked run's correlation ID.
-An unknown or completed reference returns an error and writes no audit record.
+A matching release retry by the original actor returns the original terminal. Unknown references and conflicting release commands end with an error.
 
 **Audit.** Each resume verdict records `resume_gate` separately from human provenance
 (`human_edited` or `human_approved`). Successful sign-off keeps the
@@ -188,11 +188,7 @@ An unknown or completed reference returns an error and writes no audit record.
 with `:rejected:<SHA-256 of edited text>` so identical retries deduplicate and a
 later sign-off has its own record.
 
-**Actor attribution ([ADR-0013](adr/0013-fastapi-bff-session-cookie-auth.md)):**
-a **cookie-authenticated** resume stamps the session's `user_id` on the resume
-record's `reviewed_by`; a **Bearer-authenticated** resume leaves `reviewed_by=""`
-(the service identity has no named human reviewer — recording one would be a
-false accountability record).
+The resume audit record identifies the session user in `reviewed_by`. The committed release event records the database-authorized actor.
 
 ### `GET /api/audit/records` — list the audit trail (S3 Task 3)
 
@@ -217,19 +213,9 @@ before any run. Not paginated pre-DB (in-process list; ADR-0009 note).
 
 ### `GET /api/reviews/pending` — parked runs awaiting human review (S3 Task 3)
 
-Read-only. Lists the exception-tier runs parked at the `hold` checkpoint and
-not yet cleared by a resume. **Auth:** dual scheme — Bearer key or `paxos_session`
-cookie (ADR-0013). **Tenant-scoped** (ADR-0017): the queue reads through the same
-fail-closed store boundary as the audit listing, so a session sees only its
-tenant's parked runs, a platform caller all. **Metadata only** — never the draft
-body (a reviewer-reads-the-draft surface is a deferred Slice 4c decision).
+Read-only. The query selects the oldest 50 committed pending headers visible to the caller's tenant and current patient panel. Ties are ordered by case UUID and attempt. A released review leaves the queue at commit. The draft body is excluded.
 
-The queue is **derived from the audit trail**, not a separate structure: a
-`correlation_id` is pending iff it has an exception-tier `done` audit record,
-no successful `human_edited` record for the same id, and is still parked at its checkpoint
-(confirmed via the checkpointer's public `get_state(...).next` — the same check
-`run_resume` uses). See
-[ADR-0011](adr/0011-audit-trail-as-review-queue-index.md).
+Missing authentication returns 401. A bearer without a tenant-scoped case identity receives 403. An authenticated session with missing case-store configuration receives 503. Successful responses carry `Cache-Control: no-store` and return an empty list when no authorized holds are pending.
 
 **Response:** `200` `application/json`, `PendingReviewsResponse`:
 
@@ -237,7 +223,7 @@ no successful `human_edited` record for the same id, and is still parked at its 
 {
   "reviews": [
     {
-      "correlation_id": "livdelzi-cigna:a1",
+      "correlation_id": "00000000-0000-4000-8000-000000000001:a1",
       "scenario_id": "livdelzi-cigna",
       "drug": "Livdelzi (seladelpar)",
       "plan": "Cigna PPO",
@@ -248,12 +234,7 @@ no successful `human_edited` record for the same id, and is still parked at its 
 }
 ```
 
-- `tier` is always `exception` today (only that tier parks); carried
-  explicitly so the shape survives if another tier ever gains a checkpoint.
-- `parked_at` is the timestamp of the exception `done` audit record.
-- A run **disappears** from this list after successful review or once its checkpoint is gone; an unknown/never-parked
-  `correlation_id` never appears — the queue is not a crawl of stray
-  checkpoints.
+The tier is `exception`. The review header supplies `parked_at`.
 
 ### `POST /api/pa/submit` — initial-PA lifecycle (S2 Slice 5)
 
@@ -284,7 +265,7 @@ event. Repeating the same request with unresolved evidence returns the same
 ```json
 {
   "event": "done",
-  "pa_required": {"required": true, "basis": "Payer PA policy on file for plan CIGNA-CNF360-2024 covering Ozempic (semaglutide)."},
+  "pa_required": {"required": true, "basis": "Payer PA policy on file for plan CIGNA-CNF360-2026 covering Ozempic (semaglutide)."},
   "outcome": {"decision": "approved", "determinationId": "DET-PAS-…-1", "timeToTherapy": "3 business days (stub rail)", "note": "…"},
   "appeal_handoff": null,
   "submission_ref": "PAS-…",

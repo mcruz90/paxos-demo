@@ -103,6 +103,13 @@ function SnapshotReadinessCompactCard({ snapshot = DEFAULT_EVAL_SNAPSHOT }: { sn
   )
 }
 
+const traceStatus = {
+  found: { label: 'CITED', dot: 'bg-emerald-400', text: 'text-emerald-300' },
+  conflict: { label: 'CONFLICT', dot: 'bg-red-400', text: 'text-red-300' },
+  needs_review: { label: 'OPEN', dot: 'bg-amber-400', text: 'text-amber-300' },
+  not_required: { label: 'NOT REQUIRED', dot: 'bg-slate-400', text: 'text-slate-400' },
+}
+
 function CriterionTraceList({
   scenario, activeCiteIndex, onSelectCiteIndex,
 }: {
@@ -119,7 +126,7 @@ function CriterionTraceList({
       <div className="space-y-1">
         {scenario.criteriaResults.map((cr, idx) => {
           const active = activeCiteIndex === idx
-          const ok = cr.status === 'found'
+          const status = traceStatus[cr.status]
           return (
             <button
               key={idx} type="button" onClick={() => onSelectCiteIndex(idx)}
@@ -128,13 +135,11 @@ function CriterionTraceList({
               }`}
             >
               <span className="flex items-center gap-2 min-w-0">
-                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                  cr.status === 'conflict' ? 'bg-red-400' : cr.status === 'needs_review' ? 'bg-amber-400' : 'bg-emerald-400'
-                }`} />
+                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${status.dot}`} />
                 <span className="truncate font-medium">{idx + 1}. {cr.rule.label}</span>
               </span>
-              <span className={`font-mono text-[10px] shrink-0 ${ok ? 'text-emerald-300' : cr.status === 'conflict' ? 'text-red-300' : 'text-amber-300'}`}>
-                {ok ? 'CITED' : cr.status === 'conflict' ? 'CONFLICT' : 'OPEN'}
+              <span className={`font-mono text-[10px] shrink-0 ${status.text}`}>
+                {status.label}
               </span>
             </button>
           )
