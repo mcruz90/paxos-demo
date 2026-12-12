@@ -214,3 +214,24 @@ def test_concurrent_exact_erasure_waits_then_replays(browser):
         assert pending.result(timeout=3) == receipt
     with connection_for(target) as conn:
         assert conn.execute("SELECT count(*) FROM case_erasures").fetchone() == (1,)
+
+
+def test_erasure_removes_case_attempt_from_audit_endpoint(browser):
+    from audit.store import write_audit_record
+    from tests.unit.test_audit_store import _record
+
+    client, target = browser
+    case = client.post(ROOT, json=KEY).json()["case_id"]
+    attempt = f"{case}:a1"
+    write_audit_record(_record(attempt).model_copy(update={"tenant_id": "tenant-x"}))
+
+    def visible_attempts():
+        response = client.get("/api/audit/records")
+        assert response.status_code == 200
+        return {r["correlation_id"] for r in response.json()["records"]}
+
+    assert attempt in visible_attempts()
+    with connection_for(target) as conn:
+        conn.execute("UPDATE clearauth_case_principals SET role='admin'")
+    assert client.post(f"{ROOT}/{case}/erasure", json={"request_id": str(uuid4())}).status_code == 200
+    assert attempt not in visible_attempts()
