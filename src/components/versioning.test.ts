@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { DEMO_TODAY } from '../data/demoClock'
 import { ARTIFACT_TODAY, diffList, dimStatus, dimFails, verdictOf, type DimResult } from './versioning'
 import { thresholdLabel } from '../data/evalRubric'
 
@@ -64,11 +65,10 @@ function parseMonDayYear(raw: string): Date {
 }
 
 describe('ARTIFACT_TODAY', () => {
-  it('anchors user version stamps to the PR #39 Dec 2026 present anchor (never Jun 2026)', () => {
+  it('matches the shared DEMO_TODAY present anchor (Dec 11, 2026) and never Jun 2026', () => {
+    expect(ARTIFACT_TODAY).toBe(DEMO_TODAY)
+    expect(ARTIFACT_TODAY).toBe('Dec 11, 2026')
     expect(ARTIFACT_TODAY).not.toContain('Jun')
-    expect(ARTIFACT_TODAY).toMatch(/^Dec \d{1,2}, 2026$/)
-    const parsed = parseMonDayYear(ARTIFACT_TODAY)
-    expect(parsed.getTime()).toBeGreaterThanOrEqual(Date.UTC(2026, 11, 4))
-    expect(parsed.getTime()).toBeLessThanOrEqual(Date.UTC(2026, 11, 31))
+    expect(parseMonDayYear(ARTIFACT_TODAY).getTime()).toBe(Date.UTC(2026, 11, 11))
   })
 })

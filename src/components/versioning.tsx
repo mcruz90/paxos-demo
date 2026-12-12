@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Plus, Clock, CheckCircle, Loader2, Zap, AlertTriangle, Shield, RotateCcw, Info, Pencil, Rocket, Beaker } from 'lucide-react'
+import { DEMO_TODAY } from '../data/demoClock'
 import { truncateDelta } from './instructions'
 
 export const ARTIFACT_ACTOR = 'M. Cruz'
-export const ARTIFACT_TODAY = 'Dec 5, 2026'
+export const ARTIFACT_TODAY = DEMO_TODAY
 export interface VersionMeta { version: number; actor: string; timestamp: string; note: string; deltas: string[] }
 export interface VersionEntry<T> extends VersionMeta { snapshot: T }
 

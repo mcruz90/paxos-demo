@@ -32,11 +32,11 @@ export const patientProfiles: Record<string, PatientProfileData> = {
       ],
       allergies: ['NKDA (no known drug allergies)'],
     },
-    compliance: { pdc: '94.8%', durationDays: 90 },
+    compliance: { pdc: '94.4%', durationDays: 90 },
     trials: [
-      { date: '2026-01-15', therapy: 'Metformin 1000 mg', facility: 'Walgreens #4412', quantity: '60 Tabs', supply: '30d', fhirRef: 'FHIR-CLAIM-9948', verified: true },
-      { date: '2025-12-14', therapy: 'Metformin 1000 mg', facility: 'Walgreens #4412', quantity: '60 Tabs', supply: '30d', fhirRef: 'FHIR-CLAIM-9912', verified: true },
-      { date: '2025-11-15', therapy: 'Metformin 1000 mg', facility: 'Walgreens #4412', quantity: '60 Tabs', supply: '30d', fhirRef: 'FHIR-CLAIM-9877', verified: true },
+      { date: '2026-10-13', therapy: 'Metformin 1000 mg', facility: 'Walgreens #4412', quantity: '60 Tabs', supply: '30d', fhirRef: 'FHIR-CLAIM-10412', verified: true },
+      { date: '2026-09-10', therapy: 'Metformin 1000 mg', facility: 'Walgreens #4412', quantity: '60 Tabs', supply: '30d', fhirRef: 'FHIR-CLAIM-10378', verified: true },
+      { date: '2026-08-09', therapy: 'Metformin 1000 mg', facility: 'Walgreens #4412', quantity: '60 Tabs', supply: '30d', fhirRef: 'FHIR-CLAIM-10341', verified: true },
     ],
     paHistory: [
       { drug: 'Continuous Glucose Monitor (Dexcom G7)', targetType: 'device', filedDate: 'Feb 12, 2026', decision: 'approved', determinationId: 'AUTH-6620145' },
