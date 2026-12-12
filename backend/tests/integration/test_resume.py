@@ -86,14 +86,7 @@ def _resume(correlation_id, **kwargs):
 @pytest.mark.asyncio
 async def test_resume_emits_done_and_reaches_clean_end(bound_service) -> None:
     corr, _ = await _park("resume-emits-done", bound_service)
-    events = [
-        e
-        async for e in _resume(
-            corr,
-            review_context=bound_service[0],
-            edited_text=None,
-        )
-    ]
+    events = [e async for e in _resume(corr, review_context=bound_service[0], edited_text=None)]
 
     assert [e.event for e in events].count("error") == 0
     done = next(e for e in events if isinstance(e, DoneEvent))
@@ -113,14 +106,7 @@ async def test_resume_as_is_writes_distinct_human_approved_record(bound_service)
         is AuditProvenance.as_is
     )  # the machine draft
 
-    [
-        e
-        async for e in _resume(
-            corr,
-            review_context=bound_service[0],
-            edited_text=None,
-        )
-    ]
+    [e async for e in _resume(corr, review_context=bound_service[0], edited_text=None)]
 
     records = audit_app.state.audit_store.all_records(TenancyScope.platform())
     assert len(records) == 2, "resume must append its own record, not dedup against the draft"
@@ -139,9 +125,7 @@ async def test_resume_with_changed_text_writes_human_edited_record(bound_service
     [
         e
         async for e in _resume(
-            corr,
-            review_context=bound_service[0],
-            edited_text="Materially revised letter body.",
+            corr, review_context=bound_service[0], edited_text="Materially revised letter body."
         )
     ]
 
@@ -153,21 +137,12 @@ async def test_resume_with_changed_text_writes_human_edited_record(bound_service
     [
         e
         async for e in _resume(
-            corr,
-            review_context=bound_service[0],
-            edited_text="Materially revised letter body.",
+            corr, review_context=bound_service[0], edited_text="Materially revised letter body."
         )
     ]
     assert len(audit_app.state.audit_store.all_records(TenancyScope.platform())) == 2
 
-    [approved] = [
-        e
-        async for e in _resume(
-            corr,
-            review_context=bound_service[0],
-            edited_text=None,
-        )
-    ]
+    [approved] = [e async for e in _resume(corr, review_context=bound_service[0], edited_text=None)]
     assert isinstance(approved, DoneEvent)
     assert approved.ref == draft.ref
     assert approved.resume_gate == "draft_reused"
@@ -181,14 +156,7 @@ async def test_resume_applies_human_edited_text(bound_service) -> None:
         "Dear Medical Director, the Ozempic appeal for Type 2 Diabetes Mellitus was revised to "
         "materially different, clinically accurate language before submission. "
     ) * 4
-    events = [
-        e
-        async for e in _resume(
-            corr,
-            review_context=bound_service[0],
-            edited_text=edited,
-        )
-    ]
+    events = [e async for e in _resume(corr, review_context=bound_service[0], edited_text=edited)]
     done = next(e for e in events if isinstance(e, DoneEvent))
     assert done.ref != draft.ref, "the outbound artifact hash must reflect the human edit"
 
@@ -206,22 +174,8 @@ async def test_resume_unknown_run_errors_without_audit() -> None:
 @pytest.mark.asyncio
 async def test_resume_twice_is_idempotent(bound_service) -> None:
     corr, _ = await _park("resume-twice", bound_service)
-    first = [
-        e
-        async for e in _resume(
-            corr,
-            review_context=bound_service[0],
-            edited_text=None,
-        )
-    ]
-    second = [
-        e
-        async for e in _resume(
-            corr,
-            review_context=bound_service[0],
-            edited_text=None,
-        )
-    ]
+    first = [e async for e in _resume(corr, review_context=bound_service[0], edited_text=None)]
+    second = [e async for e in _resume(corr, review_context=bound_service[0], edited_text=None)]
 
     assert second == first and second[-1].event == "done"
     assert len(audit_app.state.audit_store.all_records(TenancyScope.platform())) == 2, (

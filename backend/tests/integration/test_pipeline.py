@@ -1,8 +1,4 @@
-"""Integration tests — full 4-node LangGraph DAG with MockLLMBackend.
-
-No real LLM is called. Verifies the full pipeline produces the expected
-SSE event sequence and that the gatekeeper accepts MOCK_APPEAL_TEXT.
-"""
+"""Full four-node appeal pipeline tests using the mock LLM backend."""
 
 from __future__ import annotations
 
