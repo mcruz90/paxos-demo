@@ -92,3 +92,15 @@ def test_case_purge_removes_only_target_tenant_and_attempt_keys():
     purge_case_records("tenant-x", "case-a")
     assert all_records(TenancyScope.platform()) == [other, neighbor]
     assert write_audit_record(target)
+
+
+def test_audit_store_instances_isolate_records_and_idempotency_keys():
+    from audit.store import AuditStore
+
+    first, second = AuditStore(), AuditStore()
+    record = _record()
+    assert first.write(record)
+    assert second.all_records(TenancyScope.platform()) == []
+    assert second.write(record)
+    first.clear()
+    assert second.all_records(TenancyScope.platform()) == [record]
