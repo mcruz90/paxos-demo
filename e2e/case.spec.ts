@@ -25,6 +25,7 @@ test('PH-3098 initial PA: unified Epic workspace keeps Operate focus, open packe
 })
 
 test('PH-3101 pre-submission doc gap: resolver modal dispatches query cleanly without auto-transition', async ({ page }) => {
+  await page.clock.install()
   await goToQueue(page)
   await page.getByText('Case #PH-3101').first().click()
 
@@ -32,11 +33,18 @@ test('PH-3101 pre-submission doc gap: resolver modal dispatches query cleanly wi
   await page.getByText('Send Provider In-Basket / Outbound Query').click()
   await page.getByRole('button', { name: /Send Query to/ }).click()
 
-  // Must not auto-transition status after 400ms without an explicit user action.
-  await page.waitForTimeout(600)
+  // Wait web-first for modal close and explicit transition button, then advance
+  // virtual timers past the old 400ms window without sleeping to verify no auto-transition.
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  const moveBtn = page.getByRole('button', { name: 'Move to Awaiting Documentation' })
+  await expect(moveBtn).toBeVisible()
   await expect(page.getByText(/Outbound Provider Query Dispatched/)).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Move to Awaiting Documentation' })).toBeVisible()
 
-  await page.getByRole('button', { name: 'Move to Awaiting Documentation' }).click()
+  await page.clock.runFor(600)
+  await page.clock.resume()
+  await expect(page.getByText(/Outbound Provider Query Dispatched/)).toHaveCount(0)
+  await expect(moveBtn).toBeVisible()
+
+  await moveBtn.click()
   await expect(page.getByText(/Outbound Provider Query Dispatched|Awaiting Docs/).first()).toBeVisible()
 })
