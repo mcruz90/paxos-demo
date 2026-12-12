@@ -10,6 +10,6 @@ Tenant retention is measured from case creation in fixed 24-hour periods. A miss
 
 Tenant admins can erase an assigned patient's case. The transaction locks the case, writes one text-free tombstone and deletes versions, review history, discovery records, events and the case. Migration 0009 keeps history updates and truncation guarded and permits deletion of protected rows only with a matching tombstone from the current transaction. The application and migration runner currently share the owner role.
 
-A tenant admin can replay the original request UUID for the same tenant and case. The tombstone contains tenant_id, case_id, request_id, actor_id, reason, erased_at and erasure_xact. Expiry has no actor or request UUID. A replay requires no patient reference. The receipt survives erasure and stays outside the review queue.
+Only the originating tenant admin can replay the original request UUID for the same tenant and case. The tombstone contains tenant_id, case_id, request_id, actor_id, reason, erased_at and erasure_xact. Expiry has no actor or request UUID. A replay requires no patient reference. The receipt survives erasure and stays outside the review queue.
 
 The route clears matching in-memory audit records in the serving process after database commit. A standalone CLI cannot purge a running server's in-memory audit store. Other server processes also keep their own audit records until restart. Backups and legal holds are outside this decision.

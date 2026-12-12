@@ -48,9 +48,11 @@ def erase_case(conn, identity, patient_ref, case_id, request_id):
         "SELECT pg_advisory_xact_lock(hashtextextended(%s,0))", (f"erase:{tenant}:{request_id}",)
     )
     prior = conn.execute(
-        "SELECT case_id::text, erased_at FROM case_erasures WHERE tenant_id=%s AND request_id=%s",
+        "SELECT case_id::text, erased_at, actor_id FROM case_erasures WHERE tenant_id=%s AND request_id=%s",
         (tenant, request_id),
     ).fetchone()
+    if prior and prior[2] != admin[0]:
+        raise CaseAccessDenied()
     if prior and prior[0] == case_id:
         return ErasureReceipt(case_id=case_id, request_id=request_id, erased_at=prior[1])
     resolve_case_access(conn, identity, patient_ref)
