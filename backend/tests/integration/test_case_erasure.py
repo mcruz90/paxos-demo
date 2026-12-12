@@ -161,7 +161,7 @@ def test_tombstone_from_an_earlier_transaction_cannot_unlock_history(review_clie
                 conn.execute(f"DELETE FROM {table} WHERE case_id=%s", (case,))
 
 
-def test_other_tenant_admin_cannot_replay_receipt(browser):
+def test_second_admin_in_same_tenant_cannot_replay_receipt(browser):
     from security.sessions import COOKIE_NAME, create_session
 
     client, target = browser
