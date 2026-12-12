@@ -51,3 +51,11 @@ def reset_audit_log() -> None:
     """Clear the log. Tests only — production resets only on restart."""
     _RECORDS.clear()
     _KEYS.clear()
+
+
+def purge_case_records(tenant_id: str, case_id: str) -> None:
+    """Forget every recorded attempt of this tenant's erased case."""
+    for record in tuple(_RECORDS):
+        if record.tenant_id == tenant_id and record.correlation_id.startswith(case_id + ":a"):
+            _RECORDS.remove(record)
+            _KEYS.discard(record.idempotency_key)
