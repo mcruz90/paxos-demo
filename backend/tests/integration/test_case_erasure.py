@@ -158,3 +158,22 @@ def test_tombstone_from_an_earlier_transaction_cannot_unlock_history(review_clie
         ):
             with pytest.raises(psycopg.errors.CheckViolation), conn.transaction():
                 conn.execute(f"DELETE FROM {table} WHERE case_id=%s", (case,))
+
+
+def test_other_tenant_admin_cannot_replay_receipt(browser):
+    from security.sessions import COOKIE_NAME, create_session
+
+    client, target = browser
+    case_id = client.post(ROOT, json=KEY).json()["case_id"]
+    path = f"{ROOT}/{case_id}/erasure"
+    body = {"request_id": str(uuid4())}
+    with connection_for(target) as conn:
+        conn.execute("UPDATE clearauth_case_principals SET role='admin'")
+        conn.execute("INSERT INTO clearauth_case_principals VALUES "
+                     "('tenant-x','second@example.test','staff-y','admin',true)")
+    assert client.post(path, json=body).status_code == 200
+    sid, csrf = create_session("second@example.test", "tenant-x")
+    client.cookies.set(COOKIE_NAME, sid)
+    client.headers["X-CSRF-Token"] = csrf
+    replay = client.post(path, json=body)
+    assert (replay.status_code, replay.json()) == (404, {"detail": "case_not_found"})
