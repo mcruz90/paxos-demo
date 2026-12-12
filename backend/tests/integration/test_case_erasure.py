@@ -177,3 +177,40 @@ def test_other_tenant_admin_cannot_replay_receipt(browser):
     client.headers["X-CSRF-Token"] = csrf
     replay = client.post(path, json=body)
     assert (replay.status_code, replay.json()) == (404, {"detail": "case_not_found"})
+
+
+def test_concurrent_exact_erasure_waits_then_replays(browser):
+    from concurrent.futures import ThreadPoolExecutor
+    from queue import Queue
+    from time import monotonic, sleep
+
+    from storage.case_erasure import erase_case
+    from tests.integration.test_case_panel_authorization import IDENTITY
+
+    client, target = browser
+    case = client.post(ROOT, json=KEY).json()["case_id"]
+    key = uuid4()
+    second_pid: Queue[int] = Queue()
+    with connection_for(target) as conn:
+        conn.execute("UPDATE clearauth_case_principals SET role='admin'")
+
+    def retry():
+        with connection_for(target) as second:
+            second_pid.put(second.info.backend_pid)
+            return erase_case(second, IDENTITY, "PAT-X", case, key)
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        with connection_for(target) as first:
+            receipt = erase_case(first, IDENTITY, "PAT-X", case, key)
+            pending = pool.submit(retry)
+            pid = second_pid.get(timeout=3)
+            deadline = monotonic() + 1.5
+            while True:
+                blockers = first.execute("SELECT pg_blocking_pids(%s)", (pid,)).fetchone()[0]
+                if first.info.backend_pid in blockers:
+                    break
+                assert monotonic() < deadline, "retry did not block on the first transaction"
+                sleep(0.01)
+        assert pending.result(timeout=3) == receipt
+    with connection_for(target) as conn:
+        assert conn.execute("SELECT count(*) FROM case_erasures").fetchone() == (1,)
