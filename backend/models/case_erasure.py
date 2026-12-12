@@ -1,6 +1,6 @@
 """Wire contracts for case erasure."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import AwareDatetime, Field
@@ -17,3 +17,11 @@ class ErasureReceipt(FrozenRecord):
     case_id: PersistentCaseId
     request_id: UUID
     erased_at: AwareDatetime
+
+
+class ErasureNotFound(FrozenRecord):
+    detail: Literal["case_not_found"]
+
+
+class ErasureConflict(FrozenRecord):
+    detail: Literal["case_conflict"]

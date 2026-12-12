@@ -1641,6 +1641,36 @@
         "title": "DurationApproval",
         "type": "object"
       },
+      "ErasureConflict": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "const": "case_conflict",
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "ErasureConflict",
+        "type": "object"
+      },
+      "ErasureNotFound": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "const": "case_not_found",
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "ErasureNotFound",
+        "type": "object"
+      },
       "ErasureReceipt": {
         "additionalProperties": false,
         "properties": {
@@ -3471,6 +3501,26 @@
               }
             },
             "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErasureNotFound"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErasureConflict"
+                }
+              }
+            },
+            "description": "Conflict"
           },
           "422": {
             "content": {

@@ -1063,6 +1063,22 @@ export interface components {
              */
             upheld_date_source: string;
         };
+        /** ErasureConflict */
+        ErasureConflict: {
+            /**
+             * Detail
+             * @constant
+             */
+            detail: "case_conflict";
+        };
+        /** ErasureNotFound */
+        ErasureNotFound: {
+            /**
+             * Detail
+             * @constant
+             */
+            detail: "case_not_found";
+        };
         /** ErasureReceipt */
         ErasureReceipt: {
             /** Case Id */
@@ -2162,6 +2178,24 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ErasureReceipt"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErasureNotFound"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErasureConflict"];
                 };
             };
             /** @description Validation Error */
