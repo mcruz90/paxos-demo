@@ -14,24 +14,19 @@ async function detectEntryMode(page: Page): Promise<'demo' | 'live'> {
   const demoBadge = page.getByRole('banner').getByText('Demo', { exact: true })
   const demoWordmark = page.getByText('ClearAuth (Demo)', { exact: true })
 
-  let detected: 'loading' | 'demo' | 'live' = 'loading'
+  const readMode = async (): Promise<'loading' | 'demo' | 'live'> => {
+    if (await landingHeading.isVisible() || await demoBadge.isVisible() || await demoWordmark.isVisible()) return 'demo'
+    if (await loginHeading.isVisible()) return 'live'
+    return 'loading'
+  }
+
   await expect
-    .poll(
-      async () => {
-        if (await landingHeading.isVisible() || await demoBadge.isVisible() || await demoWordmark.isVisible()) {
-          detected = 'demo'
-        } else if (await loginHeading.isVisible()) {
-          detected = 'live'
-        } else {
-          detected = 'loading'
-        }
-        return detected
-      },
-      { message: 'Expected live sign-in gate ("ClearAuth — live sign in") or demo build markers to render.' },
-    )
+    .poll(readMode, {
+      message: 'Expected live sign-in gate ("ClearAuth — live sign in") or demo build markers to render.',
+    })
     .not.toBe('loading')
 
-  if (detected === 'demo') return 'demo'
+  if ((await readMode()) === 'demo') return 'demo'
   await expect(loginHeading).toBeVisible()
   await expect(landingHeading, 'Demo landing heading must not render in live mode.').toHaveCount(0)
   await expect(demoBadge, 'Demo mode badge must not render in live mode.').toHaveCount(0)

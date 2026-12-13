@@ -24,7 +24,7 @@ test('PH-3098 initial PA: unified Epic workspace keeps Operate focus, open packe
   await page.screenshot({ path: 'e2e/__screens__/case-approved.png', fullPage: true })
 })
 
-test('PH-3101 pre-submission doc gap: resolver modal dispatches query cleanly without auto-transition', async ({ page }) => {
+test('PH-3101 pre-submission doc gap: resolver modal dispatches query and no timer moves case within 600 ms', async ({ page }) => {
   await page.clock.install()
   await goToQueue(page)
   await page.getByText('Case #PH-3101').first().click()
@@ -34,14 +34,13 @@ test('PH-3101 pre-submission doc gap: resolver modal dispatches query cleanly wi
   await page.getByRole('button', { name: /Send Query to/ }).click()
 
   // Wait web-first for modal close and explicit transition button, then advance
-  // virtual timers past the old 400ms window without sleeping to verify no auto-transition.
+  // virtual timers 600 ms as a guard that no timer moves the case without user action.
   await expect(page.getByRole('dialog')).toHaveCount(0)
   const moveBtn = page.getByRole('button', { name: 'Move to Awaiting Documentation' })
   await expect(moveBtn).toBeVisible()
   await expect(page.getByText(/Outbound Provider Query Dispatched/)).toHaveCount(0)
 
   await page.clock.runFor(600)
-  await page.clock.resume()
   await expect(page.getByText(/Outbound Provider Query Dispatched/)).toHaveCount(0)
   await expect(moveBtn).toBeVisible()
 
