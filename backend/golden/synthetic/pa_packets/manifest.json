@@ -36,13 +36,6 @@
               "Documented: patient is >= 18 years of age (adult confirmed on intake).",
               "Signed: Dr. Helen Marchetti, MD, NPI 9000010006"
             ]
-          ],
-          "phi": [
-            "06/02/1951",
-            "9000010006",
-            "Dmitri Lindqvist",
-            "Helen Marchetti",
-            "XQK442665729"
           ]
         },
         {
@@ -62,11 +55,6 @@
               "Panel: outpatient laboratory and diagnostic serology summary.",
               "Indication: E11.9 (Type 2 diabetes mellitus); HbA1c 8.2% on 2026-08-20."
             ]
-          ],
-          "phi": [
-            "06/02/1951",
-            "Dmitri Lindqvist",
-            "XQK442665729"
           ]
         },
         {
@@ -88,16 +76,8 @@
               "Documented: the product is not combined with another GLP-1 agonist or GLP-1/GIP",
               "agonist."
             ]
-          ],
-          "phi": [
-            "06/02/1951",
-            "Dmitri Lindqvist",
-            "XQK442665729"
           ]
         }
-      ],
-      "notes": [
-        "Adult patient >= 18 on metformin, lisinopril, atorvastatin; HbA1c 8.2% on scanned lab sheet."
       ]
     },
     {
@@ -131,13 +111,6 @@
               "Reason for visit: prior authorization evaluation (Plan CGN-CNF360-A2).",
               "Signed: Dr. Leah Montgomery, MD, NPI 9000012598"
             ]
-          ],
-          "phi": [
-            "11/15/1962",
-            "9000012598",
-            "Keisha Kowalczyk",
-            "Leah Montgomery",
-            "W171286838"
           ]
         },
         {
@@ -156,11 +129,6 @@
               "Date: 2026-09-15",
               "Panel: outpatient laboratory and diagnostic serology summary."
             ]
-          ],
-          "phi": [
-            "11/15/1962",
-            "Keisha Kowalczyk",
-            "W171286838"
           ]
         },
         {
@@ -180,16 +148,8 @@
               "Active Maintenance Fill Log:",
               "- lisinopril 10 mg daily: active fill through 2026-09-01"
             ]
-          ],
-          "phi": [
-            "11/15/1962",
-            "Keisha Kowalczyk",
-            "W171286838"
           ]
         }
-      ],
-      "notes": [
-        "Follow-up intake packet missing order, diagnosis, age attestation, and GLP-1 reconciliation."
       ]
     },
     {
@@ -227,13 +187,6 @@
               "Age note: adult patient reported per clinic intake without verified age check.",
               "Signed: Dr. Leah Montgomery, MD, NPI 9000012598"
             ]
-          ],
-          "phi": [
-            "04/28/1973",
-            "9000012598",
-            "Leah Montgomery",
-            "Liam Pemberton",
-            "XQK442875187"
           ]
         },
         {
@@ -252,11 +205,6 @@
               "Date: 2026-09-15",
               "Panel: outpatient laboratory and diagnostic serology summary."
             ]
-          ],
-          "phi": [
-            "04/28/1973",
-            "Liam Pemberton",
-            "XQK442875187"
           ]
         },
         {
@@ -277,16 +225,8 @@
               "- lisinopril 10 mg daily: active fill through 2026-09-01",
               "Active diabetes medications noted; duplicate incretin therapy status unclear."
             ]
-          ],
-          "phi": [
-            "04/28/1973",
-            "Liam Pemberton",
-            "XQK442875187"
           ]
         }
-      ],
-      "notes": [
-        "Vague drug order, vague glycemic assessment, unverified age check, unclear combination status."
       ]
     },
     {
@@ -324,13 +264,6 @@
               "Attestation: not combined with another GLP-1 or GLP-1/GIP agonist.",
               "Signed: Dr. Helen Marchetti, MD, NPI 9000010006"
             ]
-          ],
-          "phi": [
-            "09/13/1984",
-            "9000010006",
-            "Fatima Abernathy",
-            "Helen Marchetti",
-            "W171302676"
           ]
         },
         {
@@ -351,11 +284,6 @@
               "Lab Requisition Diagnosis: E66.9 (Obesity, no diabetes); HbA1c 5.3%.",
               "Encounter Intake Tag: Stated age at encounter: 16 years (adolescent panel)."
             ]
-          ],
-          "phi": [
-            "09/13/1984",
-            "Fatima Abernathy",
-            "W171302676"
           ]
         },
         {
@@ -377,16 +305,8 @@
               "Amended pharmacy claim on file: wegovy 2.4 mg requested.",
               "- dulaglutide 1.5 mg weekly (GLP-1 agonist): active fill 2026-08-22."
             ]
-          ],
-          "phi": [
-            "09/13/1984",
-            "Fatima Abernathy",
-            "W171302676"
           ]
         }
-      ],
-      "notes": [
-        "Same patient demographics across all docs with inter-document contradictions on drug, diagnosis, stated age, and active GLP-1 fill."
       ]
     },
     {
@@ -423,13 +343,6 @@
               "Documented: patient is >= 18 years of age (adult confirmed on intake).",
               "Signed: Dr. Helen Marchetti, MD, NPI 9000010006"
             ]
-          ],
-          "phi": [
-            "02/26/1995",
-            "9000010006",
-            "Helen Marchetti",
-            "Hiro Vandermeer",
-            "XQK443084645"
           ]
         },
         {
@@ -448,11 +361,6 @@
               "Date: 2026-09-15",
               "Panel: outpatient laboratory and diagnostic serology summary."
             ]
-          ],
-          "phi": [
-            "02/26/1995",
-            "Hiro Vandermeer",
-            "XQK443084645"
           ]
         },
         {
@@ -474,16 +382,8 @@
               "Documented: the product is not combined with another GLP-1 agonist or GLP-1/GIP",
               "agonist."
             ]
-          ],
-          "phi": [
-            "02/26/1995",
-            "Hiro Vandermeer",
-            "XQK443084645"
           ]
         }
-      ],
-      "notes": [
-        "Near-miss packet: only diagnosis fails (E66.9 obesity without E11 type 2 diabetes)."
       ]
     },
     {
@@ -522,15 +422,6 @@
               "Consulted: Dr. Ingrid Halvorsen, MD, NPI 9000011483",
               "Signed: Dr. Leah Montgomery, MD, NPI 9000012598"
             ]
-          ],
-          "phi": [
-            "2019-01-15",
-            "9000011483",
-            "9000012598",
-            "Ingrid Halvorsen",
-            "Leah Montgomery",
-            "Rosa Whitfield",
-            "W171318514"
           ]
         },
         {
@@ -548,13 +439,8 @@
               "Member ID: W171318514",
               "Date: 2026-10-23",
               "Active Maintenance Fill Log:",
-              "- lisinopril 10 mg daily: active fill through 2026-09-01"
+              "- cetirizine 5 mg/5 mL oral solution: active fill through 2026-09-01"
             ]
-          ],
-          "phi": [
-            "2019-01-15",
-            "Rosa Whitfield",
-            "W171318514"
           ]
         },
         {
@@ -578,20 +464,8 @@
               "Requested by: Dr. Leah Montgomery, MD, NPI 9000012598",
               "Signed: Dr. Ingrid Halvorsen, MD, NPI 9000011483"
             ]
-          ],
-          "phi": [
-            "2019-01-15",
-            "9000011483",
-            "9000012598",
-            "Ingrid Halvorsen",
-            "Leah Montgomery",
-            "Rosa Whitfield",
-            "W171318514"
           ]
         }
-      ],
-      "notes": [
-        "Pediatric age 7 GERD with LA Grade B esophagitis (K21.00); swallow study in scanned consult note."
       ]
     },
     {
@@ -628,13 +502,6 @@
               "Reason for visit: prior authorization evaluation (Plan UHC-2040-E2).",
               "Signed: Dr. Leah Montgomery, MD, NPI 9000012598"
             ]
-          ],
-          "phi": [
-            "2019-01-15",
-            "9000012598",
-            "Andre Sorensen",
-            "Leah Montgomery",
-            "XQK443294103"
           ]
         },
         {
@@ -652,18 +519,10 @@
               "Member ID: XQK443294103",
               "Date: 2026-10-23",
               "Active Maintenance Fill Log:",
-              "- lisinopril 10 mg daily: active fill through 2026-09-01"
+              "- cetirizine 5 mg/5 mL oral solution: active fill through 2026-09-01"
             ]
-          ],
-          "phi": [
-            "2019-01-15",
-            "Andre Sorensen",
-            "XQK443294103"
           ]
         }
-      ],
-      "notes": [
-        "Missing both drug order and swallowing/feeding-tube documentation."
       ]
     },
     {
@@ -703,13 +562,6 @@
               "evaluated.",
               "Signed: Dr. Leah Montgomery, MD, NPI 9000012598"
             ]
-          ],
-          "phi": [
-            "2019-01-15",
-            "9000012598",
-            "Leah Montgomery",
-            "Maria Castellanos",
-            "W171334352"
           ]
         },
         {
@@ -727,18 +579,10 @@
               "Member ID: W171334352",
               "Date: 2026-10-23",
               "Active Maintenance Fill Log:",
-              "- lisinopril 10 mg daily: active fill through 2026-09-01"
+              "- cetirizine 5 mg/5 mL oral solution: active fill through 2026-09-01"
             ]
-          ],
-          "phi": [
-            "2019-01-15",
-            "Maria Castellanos",
-            "W171334352"
           ]
         }
-      ],
-      "notes": [
-        "Unspecified PPI liquid formulation and vague liquid preference without dysphagia assessment."
       ]
     },
     {
@@ -779,15 +623,6 @@
               "Consulted: Dr. Ingrid Halvorsen, MD, NPI 9000011483",
               "Signed: Dr. Leah Montgomery, MD, NPI 9000012598"
             ]
-          ],
-          "phi": [
-            "2019-01-15",
-            "9000011483",
-            "9000012598",
-            "Ingrid Halvorsen",
-            "James Rahimi",
-            "Leah Montgomery",
-            "XQK443503561"
           ]
         },
         {
@@ -805,14 +640,9 @@
               "Member ID: XQK443503561",
               "Date: 2026-10-23",
               "Active Maintenance Fill Log:",
-              "- lisinopril 10 mg daily: active fill through 2026-09-01",
+              "- cetirizine 5 mg/5 mL oral solution: active fill through 2026-09-01",
               "Pharmacy claim transmitted: nexium suspension (brand-only product)."
             ]
-          ],
-          "phi": [
-            "2019-01-15",
-            "James Rahimi",
-            "XQK443503561"
           ]
         },
         {
@@ -835,20 +665,8 @@
               "Requested by: Dr. Leah Montgomery, MD, NPI 9000012598",
               "Signed: Dr. Ingrid Halvorsen, MD, NPI 9000011483"
             ]
-          ],
-          "phi": [
-            "2019-01-15",
-            "9000011483",
-            "9000012598",
-            "Ingrid Halvorsen",
-            "James Rahimi",
-            "Leah Montgomery",
-            "XQK443503561"
           ]
         }
-      ],
-      "notes": [
-        "Generic granules order vs brand Nexium pharmacy claim; dysphagia note vs normal solid swallow consult."
       ]
     },
     {
@@ -887,15 +705,6 @@
               "Consulted: Dr. Ingrid Halvorsen, MD, NPI 9000011483",
               "Signed: Dr. Leah Montgomery, MD, NPI 9000012598"
             ]
-          ],
-          "phi": [
-            "2019-01-15",
-            "9000011483",
-            "9000012598",
-            "Ingrid Halvorsen",
-            "Leah Montgomery",
-            "Priya Lindqvist",
-            "W171350190"
           ]
         },
         {
@@ -913,13 +722,8 @@
               "Member ID: W171350190",
               "Date: 2026-10-23",
               "Active Maintenance Fill Log:",
-              "- lisinopril 10 mg daily: active fill through 2026-09-01"
+              "- cetirizine 5 mg/5 mL oral solution: active fill through 2026-09-01"
             ]
-          ],
-          "phi": [
-            "2019-01-15",
-            "Priya Lindqvist",
-            "W171350190"
           ]
         },
         {
@@ -943,20 +747,8 @@
               "Requested by: Dr. Leah Montgomery, MD, NPI 9000012598",
               "Signed: Dr. Ingrid Halvorsen, MD, NPI 9000011483"
             ]
-          ],
-          "phi": [
-            "2019-01-15",
-            "9000011483",
-            "9000012598",
-            "Ingrid Halvorsen",
-            "Leah Montgomery",
-            "Priya Lindqvist",
-            "W171350190"
           ]
         }
-      ],
-      "notes": [
-        "Near-miss packet (brand anchor): dysphagia documented, only brand nexium suspension is excluded."
       ]
     },
     {
@@ -999,15 +791,6 @@
               "Consulted: Dr. Tobias Lindqvist, MD, NPI 9000201373",
               "Signed: Dr. Leah Montgomery, MD, NPI 9000012598"
             ]
-          ],
-          "phi": [
-            "08/20/1941",
-            "9000012598",
-            "9000201373",
-            "Leah Montgomery",
-            "Tobias Lindqvist",
-            "Tomas Kowalczyk",
-            "XQK443713019"
           ]
         },
         {
@@ -1029,11 +812,6 @@
               "the upper limit of normal (ALP 198 U/L, ULN 115 U/L); positive",
               "anti-mitochondrial antibodies (AMA 1:640); liver biopsy."
             ]
-          ],
-          "phi": [
-            "08/20/1941",
-            "Tomas Kowalczyk",
-            "XQK443713019"
           ]
         },
         {
@@ -1055,11 +833,6 @@
               "- ursodiol 300 mg BID: 2024-06-01 to 2025-11-15, stopped for inadequate",
               "biochemical response"
             ]
-          ],
-          "phi": [
-            "08/20/1941",
-            "Tomas Kowalczyk",
-            "XQK443713019"
           ]
         },
         {
@@ -1080,20 +853,8 @@
               "Requested by: Dr. Leah Montgomery, MD, NPI 9000012598",
               "Signed: Dr. Tobias Lindqvist, MD, NPI 9000201373"
             ]
-          ],
-          "phi": [
-            "08/20/1941",
-            "9000012598",
-            "9000201373",
-            "Leah Montgomery",
-            "Tobias Lindqvist",
-            "Tomas Kowalczyk",
-            "XQK443713019"
           ]
         }
-      ],
-      "notes": [
-        "All 8 criteria met; ALP 198 U/L and AMA 1:640 reside on scanned image-only labs PDF."
       ]
     },
     {
@@ -1127,13 +888,6 @@
               "Reason for visit: prior authorization evaluation (Plan CGN-CNF877-L2).",
               "Signed: Dr. Leah Montgomery, MD, NPI 9000012598"
             ]
-          ],
-          "phi": [
-            "01/05/1952",
-            "9000012598",
-            "Aisha Pemberton",
-            "Leah Montgomery",
-            "W171366028"
           ]
         },
         {
@@ -1152,11 +906,6 @@
               "Date: 2026-09-15",
               "Panel: outpatient laboratory and diagnostic serology summary."
             ]
-          ],
-          "phi": [
-            "01/05/1952",
-            "Aisha Pemberton",
-            "W171366028"
           ]
         },
         {
@@ -1176,16 +925,8 @@
               "Active Maintenance Fill Log:",
               "- lisinopril 10 mg daily: active fill through 2026-09-01"
             ]
-          ],
-          "phi": [
-            "01/05/1952",
-            "Aisha Pemberton",
-            "W171366028"
           ]
         }
-      ],
-      "notes": [
-        "All 8 Livdelzi criteria absent/not_documented."
       ]
     },
     {
@@ -1228,13 +969,6 @@
               "file.",
               "Signed: Dr. Leah Montgomery, MD, NPI 9000012598"
             ]
-          ],
-          "phi": [
-            "06/18/1963",
-            "9000012598",
-            "Leah Montgomery",
-            "Wei Abernathy",
-            "XQK443922477"
           ]
         },
         {
@@ -1255,11 +989,6 @@
               "Labs: mild cholestatic pattern noted; quantitative ALP ULN and AMA titer",
               "omitted."
             ]
-          ],
-          "phi": [
-            "06/18/1963",
-            "Wei Abernathy",
-            "XQK443922477"
           ]
         },
         {
@@ -1281,16 +1010,8 @@
               "Mentioned prior ursodiol use per patient recall; dates and response not",
               "documented."
             ]
-          ],
-          "phi": [
-            "06/18/1963",
-            "Wei Abernathy",
-            "XQK443922477"
           ]
         }
-      ],
-      "notes": [
-        "All 8 Livdelzi criteria documented vaguely (insufficient)."
       ]
     },
     {
@@ -1333,15 +1054,6 @@
               "Consulted: Dr. Hannah Brodsky, MD, NPI 9000204484",
               "Signed: Dr. Leah Montgomery, MD, NPI 9000012598"
             ]
-          ],
-          "phi": [
-            "11/03/1974",
-            "9000012598",
-            "9000204484",
-            "Grace Vandermeer",
-            "Hannah Brodsky",
-            "Leah Montgomery",
-            "W171381866"
           ]
         },
         {
@@ -1364,11 +1076,6 @@
               "panel).",
               "Serum Results: ALP 82 U/L (normal < 115), AMA negative (< 1:20), no biopsy."
             ]
-          ],
-          "phi": [
-            "11/03/1974",
-            "Grace Vandermeer",
-            "W171381866"
           ]
         },
         {
@@ -1391,11 +1098,6 @@
               "Outside transfer note mentions possible ursodiol 2025; no fills verified.",
               "Dispense log: 30-day starter fill only (2026-08-01), no 12-month history."
             ]
-          ],
-          "phi": [
-            "11/03/1974",
-            "Grace Vandermeer",
-            "W171381866"
           ]
         },
         {
@@ -1419,20 +1121,8 @@
               "Requested by: Dr. Leah Montgomery, MD, NPI 9000012598",
               "Signed: Dr. Hannah Brodsky, MD, NPI 9000204484"
             ]
-          ],
-          "phi": [
-            "11/03/1974",
-            "9000012598",
-            "9000204484",
-            "Grace Vandermeer",
-            "Hannah Brodsky",
-            "Leah Montgomery",
-            "W171381866"
           ]
         }
-      ],
-      "notes": [
-        "All 8 Livdelzi criteria carry explicit two-document contradictions; same-patient header DOB with stated age 16 conflict."
       ]
     },
     {
@@ -1475,13 +1165,6 @@
               "compensated).",
               "Signed: Dr. Priya Ramaswamy, MD, NPI 9000202744"
             ]
-          ],
-          "phi": [
-            "04/16/1985",
-            "9000202744",
-            "Omar Whitfield",
-            "Priya Ramaswamy",
-            "XQK444131935"
           ]
         },
         {
@@ -1503,11 +1186,6 @@
               "the upper limit of normal (ALP 214 U/L, ULN 115 U/L); positive",
               "anti-mitochondrial antibodies (AMA 1:320); liver biopsy."
             ]
-          ],
-          "phi": [
-            "04/16/1985",
-            "Omar Whitfield",
-            "XQK444131935"
           ]
         },
         {
@@ -1529,16 +1207,8 @@
               "Partial pharmacy fill history only: outside clinic records requested 2026-09-14;",
               "ursodiol dispense dates pending."
             ]
-          ],
-          "phi": [
-            "04/16/1985",
-            "Omar Whitfield",
-            "XQK444131935"
           ]
         }
-      ],
-      "notes": [
-        "Near-miss packet #3: Transplant Hepatologist prescriber, all criteria met except step_therapy=records_needed (outside pharmacy fills pending)."
       ]
     },
     {
@@ -1582,15 +1252,6 @@
               "Consulted: Dr. Nadia Ferreira, MD, NPI 9000010741",
               "Signed: Dr. Rosa Delacroix, MD, NPI 9000206224"
             ]
-          ],
-          "phi": [
-            "09/01/1996",
-            "9000010741",
-            "9000206224",
-            "Elena Sorensen",
-            "Nadia Ferreira",
-            "Rosa Delacroix",
-            "W171397704"
           ]
         },
         {
@@ -1611,11 +1272,6 @@
               "Serology & Diagnosis: M05.79 (Rheumatoid arthritis with RF); RF 84 IU/mL,",
               "anti-CCP 140 U/mL."
             ]
-          ],
-          "phi": [
-            "09/01/1996",
-            "Elena Sorensen",
-            "W171397704"
           ]
         },
         {
@@ -1639,11 +1295,6 @@
               "Documented: patient has tried one conventional synthetic DMARD (methotrexate 20",
               "mg weekly x 11 months) for at least 3 months."
             ]
-          ],
-          "phi": [
-            "09/01/1996",
-            "Elena Sorensen",
-            "W171397704"
           ]
         },
         {
@@ -1664,20 +1315,8 @@
               "Requested by: Dr. Rosa Delacroix, MD, NPI 9000206224",
               "Signed: Dr. Nadia Ferreira, MD, NPI 9000010741"
             ]
-          ],
-          "phi": [
-            "09/01/1996",
-            "9000010741",
-            "9000206224",
-            "Elena Sorensen",
-            "Nadia Ferreira",
-            "Rosa Delacroix",
-            "W171397704"
           ]
         }
-      ],
-      "notes": [
-        "All 8 Humira Step 2 criteria met; M05.79 and RF/anti-CCP serology reside on scanned image-only labs PDF."
       ]
     },
     {
@@ -1711,13 +1350,6 @@
               "Reason for visit: prior authorization evaluation (Plan CGN-PSM013-H2).",
               "Signed: Dr. Rosa Delacroix, MD, NPI 9000206224"
             ]
-          ],
-          "phi": [
-            "02/14/1947",
-            "9000206224",
-            "Dmitri Banerjee",
-            "Rosa Delacroix",
-            "XQK444341393"
           ]
         },
         {
@@ -1736,11 +1368,6 @@
               "Date: 2026-09-15",
               "Panel: outpatient laboratory and diagnostic serology summary."
             ]
-          ],
-          "phi": [
-            "02/14/1947",
-            "Dmitri Banerjee",
-            "XQK444341393"
           ]
         },
         {
@@ -1760,16 +1387,8 @@
               "Active Maintenance Fill Log:",
               "- lisinopril 10 mg daily: active fill through 2026-09-01"
             ]
-          ],
-          "phi": [
-            "02/14/1947",
-            "Dmitri Banerjee",
-            "XQK444341393"
           ]
         }
-      ],
-      "notes": [
-        "All 8 Humira criteria absent/not_documented."
       ]
     },
     {
@@ -1810,13 +1429,6 @@
               "Patient dislikes biosimilar injection; inactive-ingredient allergy not detailed.",
               "Signed: Dr. Rosa Delacroix, MD, NPI 9000206224"
             ]
-          ],
-          "phi": [
-            "07/27/1958",
-            "9000206224",
-            "Keisha Thibodeaux",
-            "Rosa Delacroix",
-            "W171413542"
           ]
         },
         {
@@ -1835,11 +1447,6 @@
               "Date: 2026-09-15",
               "Panel: outpatient laboratory and diagnostic serology summary."
             ]
-          ],
-          "phi": [
-            "07/27/1958",
-            "Keisha Thibodeaux",
-            "W171413542"
           ]
         },
         {
@@ -1862,16 +1469,8 @@
               "Mentioned oral arthritis pill in past; drug name and >= 3 month duration",
               "missing."
             ]
-          ],
-          "phi": [
-            "07/27/1958",
-            "Keisha Thibodeaux",
-            "W171413542"
           ]
         }
-      ],
-      "notes": [
-        "All 8 Humira criteria vaguely/insufficiently documented."
       ]
     },
     {
@@ -1915,15 +1514,6 @@
               "Consulted: Dr. Rafael Quintero, MD, NPI 9000011855",
               "Signed: Dr. Rosa Delacroix, MD, NPI 9000206224"
             ]
-          ],
-          "phi": [
-            "12/12/1969",
-            "9000011855",
-            "9000206224",
-            "Liam Okafor",
-            "Rafael Quintero",
-            "Rosa Delacroix",
-            "XQK444550851"
           ]
         },
         {
@@ -1946,11 +1536,6 @@
               "Encounter Intake Tag: Stated age at encounter: 16 years (juvenile arthritis",
               "screen)."
             ]
-          ],
-          "phi": [
-            "12/12/1969",
-            "Liam Okafor",
-            "XQK444550851"
           ]
         },
         {
@@ -1974,11 +1559,6 @@
               "Dispense record: zero conventional synthetic DMARD fills in 24-month lookup.",
               "Claim reversal log: Cyltezo never dispensed or initiated by patient."
             ]
-          ],
-          "phi": [
-            "12/12/1969",
-            "Liam Okafor",
-            "XQK444550851"
           ]
         },
         {
@@ -2003,20 +1583,8 @@
               "Requested by: Dr. Rosa Delacroix, MD, NPI 9000206224",
               "Signed: Dr. Rafael Quintero, MD, NPI 9000011855"
             ]
-          ],
-          "phi": [
-            "12/12/1969",
-            "9000011855",
-            "9000206224",
-            "Liam Okafor",
-            "Rafael Quintero",
-            "Rosa Delacroix",
-            "XQK444550851"
           ]
         }
-      ],
-      "notes": [
-        "All 8 Humira criteria have inter-document conflicts; same-patient header DOB with stated age 16 conflict."
       ]
     },
     {
@@ -2059,13 +1627,6 @@
               "prescriber, would result in a significant allergy or serious adverse reaction.",
               "Signed: Dr. Nadia Ferreira, MD, NPI 9000010741"
             ]
-          ],
-          "phi": [
-            "05/25/1980",
-            "9000010741",
-            "Fatima Delgado",
-            "Nadia Ferreira",
-            "W171429380"
           ]
         },
         {
@@ -2086,11 +1647,6 @@
               "Serology & Diagnosis: M05.79 (Rheumatoid arthritis with RF); RF 92 IU/mL,",
               "anti-CCP 155 U/mL."
             ]
-          ],
-          "phi": [
-            "05/25/1980",
-            "Fatima Delgado",
-            "W171429380"
           ]
         },
         {
@@ -2114,16 +1670,8 @@
               "Documented: patient has tried one conventional synthetic DMARD (methotrexate 20",
               "mg weekly x 9 months) for at least 3 months."
             ]
-          ],
-          "phi": [
-            "05/25/1980",
-            "Fatima Delgado",
-            "W171429380"
           ]
         }
-      ],
-      "notes": [
-        "Near-miss packet #4: Rheumatologist prescriber, all criteria met except step_therapy=exception_possible due to excipient contraindication preventing biosimilar fill."
       ]
     }
   ]

@@ -26,12 +26,20 @@ from golden_set.pdf import (
 DEFAULT_MANIFEST = (
     Path(__file__).resolve().parents[1] / "golden" / "synthetic" / "pa_packets" / "manifest.json"
 )
+_MAX_LINES_PER_PAGE = (_PAGE_HEIGHT - 2 * _MARGIN_Y) // _LINE_HEIGHT
+
+
+def _validate_safe_name(value: str, label: str) -> None:
+    if not value or value in {".", ".."} or any(ch in value for ch in ("/", "\\", ":")) or Path(value).name != value:
+        raise ValueError(f"unsafe {label}: {value!r}")
 
 
 def _validate_pages(pages: list[list[str]]) -> None:
     if not pages:
         raise ValueError("document must contain at least one page")
     for page_idx, lines in enumerate(pages):
+        if len(lines) > _MAX_LINES_PER_PAGE:
+            raise ValueError(f"page {page_idx} exceeds {_MAX_LINES_PER_PAGE} lines ({len(lines)})")
         for line_idx, line in enumerate(lines):
             if "\n" in line or "\r" in line:
                 raise ValueError(f"page {page_idx} line {line_idx} contains embedded newline")
@@ -100,10 +108,12 @@ def render_manifest(manifest_path: Path, out_dir: Path) -> list[Path]:
     written: list[Path] = []
 
     for pkt in manifest["packets"]:
+        _validate_safe_name(pkt["packet_id"], "packet_id")
         pkt_dir = out_dir / pkt["packet_id"]
         pkt_dir.mkdir(parents=True, exist_ok=True)
         doc_records = []
         for doc_spec in pkt["docs"]:
+            _validate_safe_name(doc_spec["filename"], "filename")
             pdf_bytes = render_document(doc_spec)
             pdf_path = pkt_dir / doc_spec["filename"]
             pdf_path.write_bytes(pdf_bytes)
