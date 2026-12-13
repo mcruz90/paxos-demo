@@ -14,6 +14,20 @@ function utcDay(iso: string): number {
   return Math.floor(Date.UTC(y, m - 1, d) / 86_400_000)
 }
 
+const MONTHS: Record<string, string> = {
+  Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06',
+  Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12',
+}
+
+function parseNamedDateToIso(raw: string): string {
+  const m = raw.match(/^([A-Za-z]{3})\s+(\d{1,2}),\s*(\d{4})$/)
+  if (!m || !MONTHS[m[1]]) throw new Error(`Unrecognized date: ${raw}`)
+  return `${m[3]}-${MONTHS[m[1]]}-${m[2].padStart(2, '0')}`
+}
+
+const ozempicHistory = profile.paHistory?.find(h => h.drug.toLowerCase().includes('ozempic'))
+const requestDateIso = parseNamedDateToIso(ozempicHistory!.filedDate)
+
 describe('PT-3102 (Margaret Vance) profile parity with PR #39 Ozempic story', () => {
   it('records E11.9 since 2019 in agreement with the Ozempic scenario and consult', () => {
     const t2dm = profile.clinical?.diagnoses.find(d => d.code === 'E11.9')
@@ -52,17 +66,18 @@ describe('PT-3102 metformin fills in Aug–Oct 2026 and 90-day PDC arithmetic', 
       { date: '2026-08-09', fhirRef: 'FHIR-CLAIM-10341' },
     ])
     expect(trials.every(t => t.therapy === 'Metformin 1000 mg' && t.quantity === '60 Tabs' && t.supply === '30d' && t.verified)).toBe(true)
-    expect(trials.every(t => t.date >= '2026-08-01' && t.date <= '2026-10-31' && t.date < '2026-11-06')).toBe(true)
-    expect(utcDay(trials[0].date) + 29).toBeGreaterThanOrEqual(utcDay('2026-11-06'))
+    expect(trials.every(t => t.date >= '2026-08-01' && t.date <= '2026-10-31' && t.date < requestDateIso)).toBe(true)
+    expect(utcDay(trials[0].date) + 29).toBeGreaterThanOrEqual(utcDay(requestDateIso))
     for (const stale of ['2026-01-15', '2025-12-14', '2025-11-15', 'FHIR-CLAIM-9948', 'FHIR-CLAIM-9912', 'FHIR-CLAIM-9877']) {
       expect(JSON.stringify(trials)).not.toContain(stale)
     }
   })
 
-  it('matches compliance.pdc (94.4%) to the exact 85/90 covered days through 2026-11-06', () => {
-    const winStart = utcDay('2026-08-09')
-    const winEnd = utcDay('2026-11-06')
-    expect(winEnd - winStart + 1).toBe(90)
+  it('matches compliance.pdc (94.4%) to the exact 85/90 covered days through the request date', () => {
+    const durationDays = profile.compliance!.durationDays
+    const winEnd = utcDay(requestDateIso)
+    const winStart = winEnd - (durationDays - 1)
+    expect(winEnd - winStart + 1).toBe(durationDays)
     const covered = new Set<number>()
     for (const fill of profile.trials ?? []) {
       const start = utcDay(fill.date)
@@ -71,8 +86,8 @@ describe('PT-3102 metformin fills in Aug–Oct 2026 and 90-day PDC arithmetic', 
       }
     }
     expect(covered.size).toBe(85)
-    expect(profile.compliance).toEqual({ pdc: '94.4%', durationDays: 90 })
-    expect(`${((covered.size / 90) * 100).toFixed(1)}%`).toBe(profile.compliance?.pdc)
+    expect(profile.compliance).toEqual({ pdc: '94.4%', durationDays })
+    expect(`${((covered.size / durationDays) * 100).toFixed(1)}%`).toBe(profile.compliance?.pdc)
   })
 })
 

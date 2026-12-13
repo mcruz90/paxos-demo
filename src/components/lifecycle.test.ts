@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { computeSkeletonDeltas, LIFECYCLE_SKELETON_V1, type LifecycleStage } from './LifecycleSkeleton'
+import { groupStagesIntoPhases, swapStages } from './lifecycleSkeletonData'
 
 const clone = (): typeof LIFECYCLE_SKELETON_V1 => JSON.parse(JSON.stringify(LIFECYCLE_SKELETON_V1))
 
@@ -29,5 +30,65 @@ describe('computeSkeletonDeltas', () => {
     expect(keys).toContain('intake')
     expect(keys).toContain('determination')
     expect(keys).toContain('appeal')
+  })
+})
+
+describe('swapStages', () => {
+  const stages = LIFECYCLE_SKELETON_V1.stages
+
+  it('swaps adjacent stages forward and backward without mutating input', () => {
+    const origKeys = stages.map(s => s.key)
+    const forward = swapStages(stages, 1, 1)
+    expect(forward[1].key).toBe(stages[2].key)
+    expect(forward[2].key).toBe(stages[1].key)
+    expect(stages.map(s => s.key)).toEqual(origKeys)
+
+    const backward = swapStages(stages, 2, -1)
+    expect(backward[1].key).toBe(stages[2].key)
+    expect(backward[2].key).toBe(stages[1].key)
+  })
+
+  it('returns the exact same array reference when moving out of bounds', () => {
+    expect(swapStages(stages, 0, -1)).toBe(stages)
+    expect(swapStages(stages, stages.length - 1, 1)).toBe(stages)
+  })
+})
+
+describe('groupStagesIntoPhases', () => {
+  const mkStage = (key: string, name: string): LifecycleStage => ({
+    key, name, node: 'Intake', role: '', gates: [], fields: [],
+  })
+
+  it('groups LIFECYCLE_SKELETON_V1 into 4 phases of 2 stages each', () => {
+    const phases = groupStagesIntoPhases(LIFECYCLE_SKELETON_V1.stages)
+    expect(phases.map(p => p.label)).toEqual([
+      'Establish need', 'Build the case', 'Validate & submit', 'Resolve',
+    ])
+    expect(phases.every(p => p.stages.length === 2)).toBe(true)
+  })
+
+  it('splits non-consecutive stages that share a phase key', () => {
+    const phases = groupStagesIntoPhases([
+      mkStage('intake', 'Order Intake'),
+      mkStage('appeal', 'Appeal'),
+      mkStage('coverage', 'Coverage Discovery'),
+    ])
+    expect(phases.map(p => [p.label, p.stages.map(s => s.key)])).toEqual([
+      ['Establish need', ['intake']],
+      ['Resolve', ['appeal']],
+      ['Establish need', ['coverage']],
+    ])
+  })
+
+  it('keeps unmapped stages as standalone groups even when consecutive names match', () => {
+    const phases = groupStagesIntoPhases([
+      mkStage('custom_a', 'Custom Step'),
+      mkStage('custom_b', 'Custom Step'),
+    ])
+    expect(phases).toHaveLength(2)
+    expect(phases[0].label).toBe('Custom Step')
+    expect(phases[1].label).toBe('Custom Step')
+    expect(phases[0].stages.map(s => s.key)).toEqual(['custom_a'])
+    expect(phases[1].stages.map(s => s.key)).toEqual(['custom_b'])
   })
 })
