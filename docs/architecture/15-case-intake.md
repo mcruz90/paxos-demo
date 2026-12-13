@@ -63,7 +63,7 @@ A caller with write access to the patient case can upload a file with
 Send a multipart `file` part and a `data_origin` part containing `synthetic`.
 Choose the document UUID before the first attempt and reuse it on retry.
 The response contains the original filename, detected media type, size and
-SHA-256. A conflicting payload returns 409. A retry after case erasure
+SHA-256. A changed filename or payload returns 409. A retry after case erasure
 returns 404. The stored file becomes eligible for deletion with its case.
 File intake performs structural validation. Text extraction is deferred.
 [ADR 0027](adr/0027-synthetic-document-files.md) records the limits and lifecycle.

@@ -66,6 +66,8 @@ async def upload_document(
     service: Annotated[CaseService, Depends(case_service)],
 ) -> DocumentReceipt:
     try:
+        with case_errors():
+            await run_in_threadpool(service.read, patient_ref, case_id)
         filename, raw, origin = await read_parts(request)
         with case_errors():
             return await run_in_threadpool(

@@ -704,9 +704,9 @@ export interface components {
         CaseEventRecord: {
             /**
              * Action
-             * @constant
+             * @enum {string}
              */
-            action: "case_created";
+            action: "case_created" | "document_uploaded";
             /** Actor Id */
             actor_id: string;
             /** Case Id */

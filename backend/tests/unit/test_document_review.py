@@ -1,21 +1,34 @@
-import pytest
 import pymupdf
+import pytest
 
 from api.document_parts import boundary_for, parse_parts
 from etl.document_file import DocumentError, inspect_file
 
 
 def form(header=b'filename="x"', extra=b""):
-    return (b'--b\r\nContent-Disposition: form-data; name="file"; ' + header + extra
-            + b'\r\n\r\nabc\r\n--b\r\nContent-Disposition: form-data; name="data_origin"'
-            + b'\r\n\r\nsynthetic\r\n--b--\r\n')
+    return (
+        b'--b\r\nContent-Disposition: form-data; name="file"; '
+        + header
+        + extra
+        + b'\r\n\r\nabc\r\n--b\r\nContent-Disposition: form-data; name="data_origin"'
+        + b"\r\n\r\nsynthetic\r\n--b--\r\n"
+    )
 
 
-@pytest.mark.parametrize("body", [
-    form(extra=b"\r\nbroken"), form(extra=b"\r\nContent-Type: multipart/mixed; boundary=y"),
-    form(b'filename="../x"'), form(b"filename*=UTF-8''..%2Fx"), form(b'filename="a\x00b"'),
-    form(b'filename="a\x01b"'), form(b'filename="\xff"'), b"pre"+form(), form()+b"post",
-])
+@pytest.mark.parametrize(
+    "body",
+    [
+        form(extra=b"\r\nbroken"),
+        form(extra=b"\r\nContent-Type: multipart/mixed; boundary=y"),
+        form(b'filename="../x"'),
+        form(b"filename*=UTF-8''..%2Fx"),
+        form(b'filename="a\x00b"'),
+        form(b'filename="a\x01b"'),
+        form(b'filename="\xff"'),
+        b"pre" + form(),
+        form() + b"post",
+    ],
+)
 def test_reject_bad_forms(body):
     with pytest.raises(DocumentError) as error:
         filename, data, _ = parse_parts(body, b"b")

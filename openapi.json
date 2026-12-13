@@ -757,7 +757,10 @@
         "additionalProperties": false,
         "properties": {
           "action": {
-            "const": "case_created",
+            "enum": [
+              "case_created",
+              "document_uploaded"
+            ],
             "title": "Action",
             "type": "string"
           },

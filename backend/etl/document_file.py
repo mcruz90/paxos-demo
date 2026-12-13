@@ -29,7 +29,7 @@ def pdf_type(raw: bytes) -> str:
                 raise DocumentError(422, "encrypted_pdf")
             if doc.is_repaired or not 1 <= doc.page_count <= PAGE_LIMIT:
                 raise DocumentError(422, "invalid_pdf_or_page_count")
-    except (RuntimeError, pymupdf.FileDataError):
+    except (RuntimeError, pymupdf.FileDataError, pymupdf.mupdf.FzErrorBase):
         raise DocumentError(422, "invalid_pdf") from None
     return "application/pdf"
 

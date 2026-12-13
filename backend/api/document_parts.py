@@ -1,4 +1,4 @@
-"""Read two bounded form-data parts without spooling document bytes to disk."""
+"""Bounded multipart framing with offsets into one request buffer."""
 
 import re
 from email.message import Message
@@ -26,45 +26,65 @@ def boundary_for(value: str) -> bytes:
 
 async def read_parts(request: Request) -> tuple[str, bytes, str]:
     boundary = boundary_for(request.headers.get("content-type", ""))
+    length = request.headers.get("content-length")
+    if length and (not length.isdecimal() or len(length) > 16 or int(length) > BODY_LIMIT):
+        raise DocumentError(413, "document_too_large")
     buffer = bytearray()
     async for chunk in request.stream():
         if len(buffer) + len(chunk) > BODY_LIMIT:
             raise DocumentError(413, "document_too_large")
         buffer.extend(chunk)
-    return parse_parts(bytes(buffer), boundary)
+    return parse_parts(buffer, boundary)
 
 
-def parse_parts(body: bytes, boundary: bytes) -> tuple[str, bytes, str]:
+def part_headers(block: bytes | bytearray) -> Message:
+    try:
+        headers = HeaderParser(policy=default).parsestr(block.decode("utf-8"))
+    except UnicodeDecodeError:
+        raise DocumentError(422, "invalid_part_headers") from None
+    if (
+        headers.defects
+        or headers.get_payload()
+        or len(headers.get_all("Content-Disposition", [])) != 1
+        or headers.get_content_disposition() != "form-data"
+        or "Content-Transfer-Encoding" in headers
+        or len(headers.get_all("Content-Type", [])) > 1
+        or headers.get_content_maintype() == "multipart"
+    ):
+        raise DocumentError(422, "invalid_part_headers")
+    return headers
+
+
+def part_ranges(body: bytes | bytearray, boundary: bytes) -> tuple[tuple[int, int], ...]:
     marker = b"--" + boundary
-    end = marker + b"--"
-    if body.endswith(b"\r\n"):
-        body = body[:-2]
-    if not body.startswith(marker + b"\r\n") or not body.endswith(b"\r\n" + end):
+    separator = b"\r\n" + marker + b"\r\n"
+    suffix = b"\r\n" + marker + b"--"
+    end = len(body) - (2 if body.endswith(b"\r\n") else 0)
+    if not body.startswith(marker + b"\r\n") or not body.endswith(suffix, 0, end):
         raise DocumentError(422, "invalid_multipart")
-    middle = body[len(marker) + 2 : -len(end) - 2]
-    parts = middle.split(b"\r\n" + marker + b"\r\n", 2)
+    start = len(marker) + 2
+    stop = end - len(suffix)
+    split = body.find(separator, start, stop)
+    second = split + len(separator)
+    if split < 0 or body.find(separator, second, stop) >= 0:
+        raise DocumentError(422, "invalid_multipart")
+    return ((start, split), (second, stop))
+
+
+def parse_parts(body: bytes | bytearray, boundary: bytes) -> tuple[str, bytes, str]:
     filename = None
     raw = b""
     origin = None
-    for part in parts:
-        offset = part.find(b"\r\n\r\n", 0, HEADER_LIMIT)
+    for start, stop in part_ranges(body, boundary):
+        offset = body.find(b"\r\n\r\n", start, min(stop, start + HEADER_LIMIT))
         if offset < 0:
             raise DocumentError(422, "invalid_part_headers")
-        try:
-            headers = HeaderParser(policy=default).parsestr(part[:offset].decode("utf-8"))
-        except UnicodeDecodeError:
-            raise DocumentError(422, "invalid_part_headers") from None
-        if (
-            len(headers.get_all("Content-Disposition", [])) != 1
-            or headers.get_content_disposition() != "form-data"
-            or "Content-Transfer-Encoding" in headers
-        ):
-            raise DocumentError(422, "invalid_part_headers")
+        headers = part_headers(body[start:offset])
         name = headers.get_param("name", header="content-disposition")
-        data = part[offset + 4 :]
+        data = memoryview(body)[offset + 4 : stop]
         if name == "file" and filename is None and headers.get_filename() is not None:
             filename = headers.get_filename()
-            raw = data
+            raw = bytes(data)
         elif name == "data_origin" and origin is None and data == b"synthetic":
             origin = "synthetic"
         else:

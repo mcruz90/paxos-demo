@@ -45,19 +45,19 @@ def test_upload_wins_case_lock(browser, monkeypatch):
     from storage import case_documents
 
     client, target, case, path = setup_case(browser)
-    original = case_documents.inspect_file
+    original = case_documents.insert_document
     upload_locked, erase_started = Event(), Event()
 
-    def inspect(filename, raw):
+    def insert(*args):
         upload_locked.set()
         assert erase_started.wait(5)
-        return original(filename, raw)
+        return original(*args)
 
     def erase():
         erase_started.set()
         return client.post(f"{ROOT}/{case}/erasure", json={"request_id": str(uuid4())})
 
-    monkeypatch.setattr(case_documents, "inspect_file", inspect)
+    monkeypatch.setattr(case_documents, "insert_document", insert)
     with ThreadPoolExecutor(2) as pool:
         pending_upload = pool.submit(upload, client, path)
         assert upload_locked.wait(5)
