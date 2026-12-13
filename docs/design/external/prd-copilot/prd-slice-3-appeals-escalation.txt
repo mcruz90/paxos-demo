@@ -812,7 +812,7 @@ Each carries the new `appealLevel`, `deadlineIso`, and `p2pBundle` (for Level 3)
 | `level_derivation` graph node + edge | `backend/agents/graph.py` | Existing 425-test suite passes unmodified; IT-L1-1 green |
 | Extended `AppealRequest` + `PipelineState` | `backend/models/schemas.py` | No breaking change on existing API call; parity test updated and green |
 | Extended `DoneEvent` | `backend/models/schemas.py` | `appeal_level` present on all `done` events in integration tests |
-| Two new payer_procedures.json deadline entries | `golden/payer_procedures.json` | UT-DL-1 green for `CIGNA-CNF360-2024` |
+| Two new payer_procedures.json deadline entries | `golden/payer_procedures.json` | UT-DL-1 green for `CIGNA-CNF360-2026` |
 | Level badge in queue workspace (demo) | `src/components/portfolio/` | FT-UI-2 snapshot passes; Level 1 badge shows `L1` |
 
 ### 13.2 Slice 3B — Level-Specific Letter Generation

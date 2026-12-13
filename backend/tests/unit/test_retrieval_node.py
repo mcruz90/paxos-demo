@@ -47,7 +47,7 @@ def _ozempic_cigna_request() -> AppealRequest:
         denial_text="Authorization for Ozempic has been denied.",
         denial_reason="indication not confirmed",
         plan="Cigna Connect 500 PPO",
-        plan_id="CIGNA-CNF360-2024",
+        plan_id="CIGNA-CNF360-2026",
         criteria_results=[
             CriterionResult(
                 rule=Rule(type=RuleType.diagnostic, label="Type 2 Diabetes Mellitus"),
@@ -83,7 +83,7 @@ def test_retrieval_contains_drug_name(base_appeal_request) -> None:
 
 
 def test_retrieval_resolves_by_plan_id_cigna_ozempic() -> None:
-    """plan_id CIGNA-CNF360-2024 must resolve to the Cigna cnf_360 Ozempic pack."""
+    """plan_id CIGNA-CNF360-2026 must resolve to the Cigna cnf_360 Ozempic pack."""
     updated = run_retrieval(_state(_ozempic_cigna_request()))
     ctx = updated["pa_context"].lower()
     # Pack criteria text must mention the drug and payer
@@ -110,7 +110,7 @@ def test_retrieval_resolves_by_plan_id_uhc_esomeprazole() -> None:
 
 
 def test_retrieval_resolves_by_plan_id_cigna_livdelzi() -> None:
-    """plan_id CIGNA-CNF877-2024 must resolve to the Cigna cnf_877 Livdelzi pack."""
+    """plan_id CIGNA-CNF877-2026 must resolve to the Cigna cnf_877 Livdelzi pack."""
     req = AppealRequest(
         scenario_id="livdelzi-cigna-hepatology-clinical-pa",
         drug="Livdelzi (seladelpar)",
@@ -118,7 +118,7 @@ def test_retrieval_resolves_by_plan_id_cigna_livdelzi() -> None:
         denial_text="Authorization denied.",
         denial_reason="UDCA trial duration not met",
         plan="Cigna Connect 500 PPO",
-        plan_id="CIGNA-CNF877-2024",
+        plan_id="CIGNA-CNF877-2026",
         criteria_results=[],
     )
     updated = run_retrieval(_state(req))

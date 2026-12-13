@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { conflictScenario } from '../portfolio/conflictScenario.fixture'
 import { scenarios } from '../../data/scenarios'
 import type { DoneEvent } from '../../lib/wire'
 import * as inspectorModel from './inspectorModel'
@@ -23,7 +24,13 @@ describe('buildGateAssertions', () => {
       expect(g.value).not.toMatch(/PASS/i)
     }
     expect(gates.find(g => g.key === 'diagnosis_present')?.targetCiteIndex).toBe(0)
-    expect(gates.find(g => g.key === 'safety_conflict_check')?.targetCiteIndex).toBeGreaterThanOrEqual(0)
+    expect(gates.find(g => g.key === 'safety_conflict_check')?.targetCiteIndex).toBeUndefined()
+  })
+
+  it('links the safety gate to the conflicting criterion', () => {
+    const gates = buildGateAssertions(undefined, conflictScenario)
+    const index = gates.find(g => g.key === 'safety_conflict_check')?.targetCiteIndex
+    expect(conflictScenario.criteriaResults[index ?? -1]?.status).toBe('conflict')
   })
 
   it('maps real structural_scores from DoneEvent and keeps unmeasured no_phi_leakage as not_evaluated', () => {
@@ -58,6 +65,7 @@ describe('buildRunMetadata', () => {
     const done: DoneEvent = {
       event: 'done',
       correlation_id: 'case-123:a1',
+      pending_target_attempt: null,
       ref: 'art_9f2a',
       model: 'groq/llama-3.3-70b-versatile',
       pa_resolution: 'plan_id',

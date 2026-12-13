@@ -1,3 +1,4 @@
+import { applicableFindings } from '../../../criterionStatus'
 /**
  * Pure ScenarioConfig → AppealRequest mapper for live-mode generation.
  *
@@ -22,7 +23,7 @@ export function buildAppealRequest(scenario: ScenarioConfig, attempt = 1): Appea
     // The fixtures carry a short denial reason, not a full letter; reuse it as
     // the denial text (the mock backend does not parse a real letter).
     denial_text: scenario.denialReason,
-    criteria_results: scenario.criteriaResults as AppealRequest['criteria_results'],
+    criteria_results: applicableFindings(scenario.criteriaResults),
     attempt,
     security_hold: false,
     security_reason: '',

@@ -82,15 +82,7 @@ class AuditRecord(BaseModel):
 
 
 class PendingReviewItem(BaseModel):
-    """One parked exception-tier run awaiting human review (S3 Task 3).
-
-    Metadata only — never the letter/request text (CLAUDE.md PHI rule). A
-    reviewer surfaces the queue with this; the draft body is a deferred Slice
-    4c surface. ``parked_at`` is the timestamp of the exception ``done`` audit
-    record (when the run parked at ``hold``). ``tier`` is always ``exception``
-    today (only that tier parks), carried explicitly so the shape survives if
-    another tier ever gains a review checkpoint.
-    """
+    """Queue metadata for a committed pending case review, ordered by its park time."""
 
     correlation_id: str
     scenario_id: str

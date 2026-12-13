@@ -4,6 +4,8 @@ import { initialClients, scenarios } from './scenarios'
 import { getSamplePayloadPreview } from '../components/onboardingData'
 import { CaseContextSidebar } from '../components/poc/CaseContextSidebar'
 import { type PocContextValue, PocProvider } from '../components/poc/PocContext'
+import { DonePanel } from '../components/poc/DonePanel'
+import { InspectorGateColumn } from '../components/inspector/InspectorGateColumn'
 import { Round2DonePanel } from '../components/poc/Round2DonePanel'
 import { Round2SubmittedPanel } from '../components/poc/Round2SubmittedPanel'
 import { SubmittedPanel } from '../components/poc/SubmittedPanel'
@@ -172,5 +174,22 @@ describe('G-06 pediatric Nexium anchor story, planId, under-6 removal, and tour 
     for (const pattern of forbidden) {
       expect(combined).not.toMatch(pattern)
     }
+  })
+})
+
+describe('pediatric step-therapy bypass', () => {
+  const scenario = scenarios['pediatric-esomeprazole']
+
+  it('separates satisfied and inapplicable criteria in the completion summary', () => {
+    const html = renderToStaticMarkup(<PocProvider value={makePocValue(scenario)}><DonePanel /></PocProvider>)
+    expect(visibleText(html)).toContain('3 criteria satisfied, 1 not required')
+  })
+
+  it('uses neutral status text and dot in the inspector', () => {
+    const html = renderToStaticMarkup(<InspectorGateColumn scenario={scenario} steps={[]} streaming={false}
+      activeCiteIndex={null} onSelectCiteIndex={noop} />)
+    const row = html.match(/<button\b[^>]*>(?:(?!<\/button>)[\s\S])*?NOT REQUIRED<\/span><\/button>/)?.[0]
+    expect(row).toContain('bg-slate-400')
+    expect(row).toContain('text-slate-400')
   })
 })

@@ -41,7 +41,7 @@ if hasattr(sys.stdout, "reconfigure"):
 from agents.generate import run_pipeline  # noqa: E402
 from agents.initial_pa_graph import run_initial_pa_pipeline  # noqa: E402
 from agents.resume import run_resume  # noqa: E402
-from agents.review_queue import derive_pending_reviews, is_run_parked  # noqa: E402
+from agents.review_queue import pending_reviews  # noqa: E402
 from audit.store import all_records, reset_audit_log  # noqa: E402
 from ml.mock_backend import MockLLMBackend  # noqa: E402
 from models.schemas import (  # noqa: E402
@@ -58,7 +58,7 @@ from security.tenancy import TenancyScope  # noqa: E402
 # A real Cigna pack (resolves via plan_id → pa_resolution="plan_id", so tier is
 # driven by criteria confidence, not a generic-fallback exception signal).
 _PLAN = "Cigna Connect 500 PPO"
-_PLAN_ID = "CIGNA-CNF360-2024"
+_PLAN_ID = "CIGNA-CNF360-2026"
 _DRUG = "Ozempic (semaglutide)"
 _DIAGNOSIS = "Type 2 Diabetes Mellitus"
 
@@ -119,19 +119,28 @@ def _print_timeline(events: list) -> DoneEvent | None:
     return done
 
 
-async def _run_appeal(scenario_id: str, criteria: list[CriterionResult]) -> DoneEvent | None:
+async def _run_appeal(
+    scenario_id: str, criteria: list[CriterionResult], service=None, binding=None
+) -> DoneEvent | None:
     events = [
-        e async for e in run_pipeline(_request(scenario_id, criteria), llm_backend=MockLLMBackend())
+        e
+        async for e in run_pipeline(
+            _request(scenario_id, criteria).model_copy(update=binding or {}),
+            llm_backend=MockLLMBackend(),
+            review_service=service,
+        )
     ]
     return _print_timeline(events)
 
 
-def _print_pending() -> list:
-    reviews = derive_pending_reviews(all_records(TenancyScope.platform()), is_run_parked)
+def _print_pending(service) -> list:
+    reviews = pending_reviews(service)
     if not reviews:
         print("    (queue empty)")
     for r in reviews:
-        print(f"    ▸ {r.correlation_id}  {r.drug} / {r.plan}  tier={r.tier.value}  parked={r.parked_at}")
+        print(
+            f"    ▸ {r.correlation_id}  {r.drug} / {r.plan}  tier={r.tier.value}  parked={r.parked_at}"
+        )
     return reviews
 
 
@@ -148,6 +157,49 @@ def _print_audit_trail() -> None:
         )
 
 
+async def _exception_tour():
+    from functools import partial
+    from uuid import UUID
+
+    from models.schemas import CaseIdentity
+    from storage.appeal_review_service import ReviewService
+    from storage.config import load_database_config
+    from storage.connection import checked_connection
+
+    if not os.environ.get("SMOKE_CASE_ID"):
+        await _run_appeal("smoke-exception", [])
+        print(
+            "    For durable review, set SMOKE_CASE_ID, SMOKE_PATIENT_REF, SMOKE_TENANT_ID, "
+            "SMOKE_SUBJECT_ID and DATABASE_URL for an authorized demo case."
+        )
+        return
+    identity = CaseIdentity(
+        tenant_id=os.environ["SMOKE_TENANT_ID"], subject_id=os.environ["SMOKE_SUBJECT_ID"]
+    )
+    service = ReviewService(partial(checked_connection, load_database_config(os.environ)), identity)
+    fields = {
+        "case_id": UUID(os.environ["SMOKE_CASE_ID"]),
+        "patient_ref": os.environ["SMOKE_PATIENT_REF"],
+        "tenant_id": identity.tenant_id,
+        "attempt": int(os.environ.get("SMOKE_ATTEMPT", "1")),
+    }
+    done = await _run_appeal("smoke-exception", [], service, fields)
+    if done:
+        _print_pending(service)
+        _print_timeline(
+            [
+                event
+                async for event in run_resume(
+                    done.correlation_id,
+                    None,
+                    reviewed_by=identity.subject_id,
+                    review_context=service,
+                )
+            ]
+        )
+        _print_pending(service)
+
+
 async def main() -> None:
     reset_audit_log()
 
@@ -158,18 +210,7 @@ async def main() -> None:
     await _run_appeal("smoke-complex", [_criterion(0.98), _criterion(0.85)])
 
     _banner("PATH 3 — EXCEPTION (no criteria → park → list-pending → resume)")
-    done = await _run_appeal("smoke-exception", [])
-    corr = done.correlation_id if done else ""
-
-    print("\n  Pending review queue (derived from the audit trail, ADR-0011):")
-    _print_pending()
-
-    print(f"\n  Resuming {corr} as a human reviewer (approve draft as-is)…")
-    resume_events = [e async for e in run_resume(corr, edited_text=None)]
-    _print_timeline(resume_events)
-
-    print("\n  Pending review queue after resume:")
-    _print_pending()
+    await _exception_tour()
 
     _banner("PATH 4 — INITIAL PA (/api/pa/submit lifecycle — no LLM in this path)")
     pa_request = InitialPaRequest(

@@ -194,7 +194,7 @@ def test_unknown_chart_text_requires_review_even_with_a_supported_pathway():
 
 
 def test_other_matched_policy_requires_review():
-    result = assess(source(AGE), plan_id="CIGNA-CNF360-2024", drug="Ozempic", diagnosis="E11.9")
+    result = assess(source(AGE), plan_id="CIGNA-CNF360-2026", drug="Ozempic", diagnosis="E11.9")
     assert result.policy_text and result.policy_sha256 and not result.ready
     assert result.blockers == ("policy_review",) and result.next_action
 

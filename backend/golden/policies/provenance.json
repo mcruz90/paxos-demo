@@ -3,14 +3,16 @@
     {
       "anchor_id": "ozempic_cigna",
       "source_url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_360_coveragepositioncriteria_glucagon-like_peptide-1_agonists_pa.pdf",
-      "retrieved_date": "2026-06-25",
-      "effective_date": null,
+      "retrieved_date": "2026-12-05",
+      "effective_date": "2026-07-06",
       "market": "commercial",
       "cigna_policy_tier": "nonformulary",
-      "raw_sha256": "a0312b62d49cf311b5e3e4e6a04056e7be67b8f543e52f83bb66cf97173aafc6",
-      "markdown_sha256": "ed4a6f94669e717f9024e08592f069acf82a1f45a88d21fd6e67c55e389eff2c",
+      "raw_sha256": "f195e3c40466078756d22fb7a99a1878ed84d7b86236de1d39483642b2fa7cd5",
+      "markdown_sha256": "75ec3453cdd51306ed31ec4776f4648c2ff7188898f5667bcf046e37fcf951e4",
       "terms": "factual criteria extracted with citation; not redistributed verbatim",
-      "format": "pdf"
+      "format": "pdf",
+      "note": "Review date 2026-06-03. The demo applicability date uses the publisher timestamp, 2026-07-06; the PDF does not state a separate effective date.",
+      "archive_url": "https://web.archive.org/web/20261029113231id_/https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_360_coveragepositioncriteria_glucagon-like_peptide-1_agonists_pa.pdf"
     },
     {
       "anchor_id": "esomeprazole_uhc_pediatric",
@@ -27,14 +29,16 @@
     {
       "anchor_id": "livdelzi_cigna_hepatology",
       "source_url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_877_coveragepositioncriteria_hepatology_livdelzi_pa.pdf",
-      "retrieved_date": "2026-06-26",
-      "effective_date": "2025-08-13",
+      "retrieved_date": "2026-12-05",
+      "effective_date": "2026-07-06",
       "market": "commercial",
       "cigna_policy_tier": "nonformulary",
-      "raw_sha256": "069d3275b98f2e65926973c1ea231e6327a91d6f92b4497ac5a52049a50aeaa9",
-      "markdown_sha256": "b0df2afaa8add39b8fea1a0aaa24f47e4fc81cbbafaa1374c2a2d8ed7d4370af",
+      "raw_sha256": "c848b5ab085b2325b2a1b93b3a57ea8b55bfe633a8178cbe82f4fb3d72dc0b7c",
+      "markdown_sha256": "babce183d5eb26c8c40ad9c56182845b584662b43c730fe0c84848bd82141469",
       "terms": "factual criteria extracted with citation; not redistributed verbatim",
-      "format": "pdf"
+      "format": "pdf",
+      "note": "Review date 2026-06-03. The demo applicability date uses the publisher timestamp, 2026-07-06; the PDF does not state a separate effective date.",
+      "archive_url": "https://web.archive.org/web/20261120030234id_/https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_877_coveragepositioncriteria_hepatology_livdelzi_pa.pdf"
     },
     {
       "anchor_id": "livdelzi_cigna_employer_pdl",

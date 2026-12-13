@@ -5,9 +5,6 @@ Depends on ``models.requests`` (AppealRequest, InitialPaRequest, PaSubmission),
 (PaResolution) and ``models.enums`` (CaseTier). Re-exported through
 ``models.schemas`` — import from there, not from here.
 
-LangGraph checkpoint deserialization (the resume path) resolves these
-annotations against this module's namespace, so every referenced class is
-imported here, not just forward-referenced.
 """
 
 from __future__ import annotations
@@ -28,7 +25,6 @@ class PipelineState(TypedDict):
     policy_hold: NotRequired[str]
     appeal_text: str
     model_name: str
-    resume_hold_reason: NotRequired[str]
     resume_gate: NotRequired[ResumeGate]
     passed_gatekeeper: bool
     retry_count: int

@@ -1,3 +1,4 @@
+import { needsCriterionReview } from '../../criterionStatus'
 import type { DoneEvent } from '../../lib/wire'
 import type { CaseTier, ScenarioConfig } from '../../types'
 
@@ -31,7 +32,7 @@ export function buildGateAssertions(
   scenario: ScenarioConfig,
 ): GateAssertion[] {
   const conflictIdx = scenario.criteriaResults.findIndex(cr => cr.status === 'conflict')
-  const openIdx = scenario.criteriaResults.findIndex(cr => cr.status !== 'found')
+  const openIdx = scenario.criteriaResults.findIndex(needsCriterionReview)
 
   if (doneScores) {
     return [

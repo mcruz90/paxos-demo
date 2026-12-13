@@ -70,7 +70,7 @@ def _request(confidences: list[float | None]) -> AppealRequest:
         denial_text="Denied.",
         denial_reason="step therapy",
         plan="Cigna Connect 500 PPO",
-        plan_id="CIGNA-CNF360-2024",
+        plan_id="CIGNA-CNF360-2026",
         criteria_results=[_criterion(c) for c in confidences],
     )
 

@@ -1,9 +1,11 @@
+import { needsCriterionReview } from '../../criterionStatus'
 import { type CriterionResult, type ScenarioConfig } from '../../types'
 import { type LocalCaseState } from './caseQueue'
 import { type PatientProfileData } from './patient'
 
 export type TaxonomyCode =
   | 'met'
+  | 'not_required'
   | 'reassessed_met'
   | 'records_needed'
   | 'not_documented'
@@ -28,7 +30,7 @@ export function sortCriteriaForReview(
     const isResolved =
       localState.overrides[c.rule.label] !== undefined ||
       localState.dispatched.includes(c.rule.label)
-    if (isResolved || c.status === 'found') return 2
+    if (isResolved || !needsCriterionReview(c)) return 2
     return c.status === 'conflict' ? 0 : 1
   }
   return criteriaResults
@@ -41,6 +43,7 @@ export function classifyCriterionTaxonomy(
   localState: LocalCaseState,
 ): CriterionTaxonomy {
   const label = criterion.rule.label
+  if (criterion.status === 'not_required') return { code: 'not_required', label: 'Not required' }
   if (localState.findingsDeltas?.[label] || localState.overrides[label] !== undefined) {
     return { code: 'reassessed_met', label: 'Addressed (Reassessed)' }
   }

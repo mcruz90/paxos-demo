@@ -1,35 +1,14 @@
-"""agents/graph.py — LangGraph StateGraph appeal orchestrator (ADR-0001).
-
-Defines and compiles the appeal-generation DAG:
-    ingestion → retrieval → synthesis⇄gatekeeper → tier_router → finalize
-    → (hold → resume_finalize | END), with an exhausted error branch
-
-as a ``StateGraph(PipelineState)``. The synthesis→gatekeeper cycle retries up
-to MAX_RETRIES times via a conditional edge; an exception-tier run parks at
-``hold`` via ``interrupt()`` behind an ``InMemorySaver`` checkpointer (S3
-Slice 4a, ADR-0010). SSE-compatible AppealEvent objects are emitted through
-LangGraph's custom stream channel, so ``run_pipeline`` keeps a stable public
-signature and event contract.
-
-This module owns the graph definition, the node wrappers, the shared
-``_build_done_event`` helper, and the compiled ``_PIPELINE`` singleton. The two
-entrypoints that drive that singleton are its clients, split out to keep this
-module within the CLAUDE.md size limit:
-[agents/generate.py](generate.py) (``run_pipeline`` — a fresh appeal run) and
-[agents/resume.py](resume.py) (``run_resume`` — re-entering a parked run).
-Neither ``_PIPELINE`` nor ``_build_done_event`` is duplicated in them.
-"""
+"""Stateless appeal generation graph with deterministic gate and human-review routing."""
 
 from __future__ import annotations
 
 import hashlib
 import logging
+from asyncio import to_thread
 
 from langchain_core.runnables import RunnableConfig
-from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.config import get_stream_writer
 from langgraph.graph import END, START, StateGraph
-from langgraph.types import interrupt
 
 from agents.nodes.gatekeeper import MAX_RETRIES, run_gatekeeper
 from agents.nodes.ingestion import run_ingestion
@@ -45,6 +24,8 @@ from models.schemas import (
     PipelineState,
     StepEvent,
 )
+from storage.appeal_review_repository import ReviewError
+from storage.case_authorization import CaseAccessDenied
 
 logger = logging.getLogger(__name__)
 
@@ -131,53 +112,31 @@ def _build_done_event(state: PipelineState) -> DoneEvent:
     )
 
 
-async def _finalize_node(state: PipelineState) -> PipelineState:
+async def _finalize_node(state: PipelineState, config: RunnableConfig) -> PipelineState:
     writer = get_stream_writer()
-    writer(_build_done_event(state))
-    return state
-
-
-async def _hold_node(state: PipelineState) -> PipelineState:
-    """Park an exception-tier run at a durable checkpoint for human review
-    (S3 Slice 4a) — the compliance-critical HITL primitive, LangGraph's own
-    (ADR-0001), never hand-rolled.
-
-    ``finalize`` has already emitted the exception ``DoneEvent``, so the SSE
-    stream terminated with ``done`` (contract preserved) before this pause.
-    ``interrupt()`` then suspends the run; the checkpoint is retained under
-    ``thread_id = correlation_id`` so a human can resume it (S3 Slice 4b).
-    Nothing side-effecting runs before ``interrupt()`` — on resume this node
-    re-executes from the top, and ``interrupt()`` returns the human's input:
-    ``{"edited_text": <str|None>}``. A non-empty ``edited_text`` replaces the
-    drafted letter as the outbound artifact only after passing the gate.
-    """
-    review = interrupt(
-        {
-            "reason": state.get("resume_hold_reason")
-            or "exception tier — human review required before submission"
-        }
-    )
-    edited = review.get("edited_text") if isinstance(review, dict) else None
-    if not edited or edited == state["appeal_text"]:
-        return {**state, "resume_gate": "draft_reused", "resume_hold_reason": ""}
-
-    checked = run_gatekeeper({**state, "appeal_text": edited, "errors": []})
-    if checked["passed_gatekeeper"]:
-        return {**checked, "resume_gate": "edit_passed", "resume_hold_reason": ""}
-
-    reason = " ".join(checked["errors"])
-    get_stream_writer()(ErrorEvent(message=reason, resume_gate="edit_failed"))
-    # Preserve the passed draft as the candidate for a later approve-as-is.
-    return {**state, "resume_gate": "edit_failed", "resume_hold_reason": reason}
-
-
-async def _resume_finalize_node(state: PipelineState) -> PipelineState:
-    """Emit the terminal DoneEvent for a resumed run (S3 Slice 4b). Only
-    reached on resume — the first pass parks at ``hold`` before it. Re-scores
-    and re-hashes the (possibly human-edited) letter so the resume terminal
-    and its audit record describe the actual outbound artifact."""
-    writer = get_stream_writer()
-    writer(_build_done_event(state))
+    binding = config["configurable"].get("review_context")
+    if state["tier"] == CaseTier.exception:
+        if binding is None:
+            writer(ErrorEvent(message="An authorized case is required for exception review."))
+            return state
+        try:
+            state = await to_thread(binding.service.park, binding, state)
+        except (ReviewError, CaseAccessDenied) as exc:
+            writer(ErrorEvent(message=str(exc)))
+            return state
+    done = _build_done_event(state)
+    if state["tier"] != CaseTier.exception and state["request"].replaces_attempt is not None:
+        if binding is None:
+            writer(ErrorEvent(message="case_not_found"))
+            return state
+        try:
+            done.pending_target_attempt = await to_thread(
+                binding.service.pending_target, binding, state["request"]
+            )
+        except (ReviewError, CaseAccessDenied) as exc:
+            writer(ErrorEvent(message=str(exc)))
+            return state
+    writer(done)
     return state
 
 
@@ -214,14 +173,6 @@ def _after_gatekeeper(state: PipelineState) -> str:
     return "exhausted"
 
 
-def _after_finalize(state: PipelineState) -> str:
-    """Conditional edge: exception tier → hold (park for human review); every
-    other tier → END. ``finalize`` already emitted the terminal DoneEvent
-    either way, so parking the exception run does not break the SSE contract
-    (S3 Slice 4a)."""
-    return "hold" if state["tier"] == CaseTier.exception else END
-
-
 def _build_graph() -> StateGraph:
     graph: StateGraph = StateGraph(PipelineState)
     graph.add_node("ingestion", _ingestion_node)
@@ -230,8 +181,6 @@ def _build_graph() -> StateGraph:
     graph.add_node("gatekeeper", _gatekeeper_node)
     graph.add_node("tier_router", _tier_router_node)
     graph.add_node("finalize", _finalize_node)
-    graph.add_node("hold", _hold_node)
-    graph.add_node("resume_finalize", _resume_finalize_node)
     graph.add_node("exhausted", _exhausted_node)
 
     graph.add_edge(START, "ingestion")
@@ -248,48 +197,9 @@ def _build_graph() -> StateGraph:
         {"tier_router": "tier_router", "synthesis": "synthesis", "exhausted": "exhausted"},
     )
     graph.add_edge("tier_router", "finalize")
-    graph.add_conditional_edges("finalize", _after_finalize, {"hold": "hold", END: END})
-    # Rejected edits park again with the original draft. Only a cleared letter can finalize.
-    graph.add_conditional_edges(
-        "hold",
-        lambda state: "hold" if state.get("resume_gate") == "edit_failed" else "resume_finalize",
-        {"hold": "hold", "resume_finalize": "resume_finalize"},
-    )
-    graph.add_edge("resume_finalize", END)
+    graph.add_edge("finalize", END)
     graph.add_edge("exhausted", END)
     return graph
 
 
-# Compiled once at import with an in-memory checkpointer (S3 Slice 4a,
-# ADR-0010): required so an exception-tier run can park at an interrupt and be
-# resumed. Isolation (ACID §Isolation) is preserved because checkpoints are
-# *keyed* by thread_id = correlation_id (case_id:aN, unique per logical run) —
-# runs never share mutable state; the store is keyed, not global-mutable.
-# Known limits (both accepted pre-DB; a PostgreSQL checkpointer replaces this
-# saver at Phase 3 alongside the durable audit store — ADR-0010):
-#   1. The in-memory saver shards under multiple uvicorn workers, same as the
-#      audit list.
-#   2. langgraph 1.2.7 prints a deprecation notice when it deserializes our
-#      schema types (RuleType/CaseTier/AppealRequest/…) from the checkpoint on
-#      resume ("blocked in a future version"). Harmless today — resume works,
-#      and it is a stderr notice, not a raised warning. It is *not* silenced by
-#      the saver's serde config (the checkpoint load path does not honor a
-#      per-instance allowlist here), so the fix belongs with the langgraph
-#      upgrade / durable checkpointer, which registers the schema types.
-_CHECKPOINTER = InMemorySaver()
-_PIPELINE = _build_graph().compile(checkpointer=_CHECKPOINTER)
-
-
-def reset_checkpointer() -> None:
-    """Test-only: clear the in-memory checkpoint store between tests.
-
-    The compiled ``_PIPELINE`` (and its ``InMemorySaver``) is a process
-    singleton, so parked checkpoints otherwise leak across tests — and the
-    generate re-entry guard (which refuses to restart a parked thread; see
-    [generate.py](generate.py)) then correctly fails a later test that reuses a
-    parked correlation_id. Clears the saver's stores in place so every test
-    starts from an empty checkpoint store, without rebinding the singleton that
-    other modules imported by reference."""
-    _CHECKPOINTER.storage.clear()
-    _CHECKPOINTER.writes.clear()
-    _CHECKPOINTER.blobs.clear()
+_PIPELINE = _build_graph().compile()

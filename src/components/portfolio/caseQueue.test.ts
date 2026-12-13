@@ -78,11 +78,10 @@ describe('countActionable', () => {
 })
 
 describe('exception resolution', () => {
-  // gilead-livdelzi carries a conflict criterion in the canonical fixtures
   const scenario = scenarios['gilead-livdelzi']
   const unresolved = unresolvedCriteria(scenario)
 
-  it('finds the unresolved criteria in a conflict scenario', () => {
+  it('finds the unresolved criteria in the Livdelzi scenario', () => {
     expect(unresolved.length).toBeGreaterThan(0)
     expect(unresolved.every(c => c.status !== 'found')).toBe(true)
   })

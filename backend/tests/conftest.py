@@ -125,21 +125,6 @@ def mock_llm() -> MockLLMBackend:
     return MockLLMBackend()
 
 
-@pytest.fixture(autouse=True)
-def _isolate_checkpointer() -> None:
-    """Clear the process-singleton graph checkpointer before every test.
-
-    The compiled ``_PIPELINE`` and its ``InMemorySaver`` live for the whole test
-    session, so a parked exception-tier checkpoint otherwise leaks into later
-    tests — and the generate re-entry guard then (correctly) refuses to restart a
-    thread a prior test left parked, e.g. the SSE happy-path tests that reuse one
-    correlation_id. Resetting here makes checkpoint isolation explicit instead of
-    depending on the pre-fix orphan-and-restart behavior."""
-    from agents.graph import reset_checkpointer
-
-    reset_checkpointer()
-
-
 # ---------------------------------------------------------------------------
 # ScenarioConfig + criteria fixtures derived from golden ozempic_cigna scenario
 # ---------------------------------------------------------------------------
@@ -150,12 +135,10 @@ _EXCEPTION_SCENARIO_CONFIG: ScenarioConfig = eval_scenario_to_scenario_config(_L
 
 # Pull found / needs_review criteria once from the derived config
 _FOUND_CRITERIA = [
-    cr for cr in _BASE_SCENARIO_CONFIG.criteria_results
-    if cr.status == CriterionStatus.found
+    cr for cr in _BASE_SCENARIO_CONFIG.criteria_results if cr.status == CriterionStatus.found
 ]
 _NEEDS_REVIEW_CRITERIA = [
-    cr for cr in _BASE_SCENARIO_CONFIG.criteria_results
-    if cr.status == CriterionStatus.needs_review
+    cr for cr in _BASE_SCENARIO_CONFIG.criteria_results if cr.status == CriterionStatus.needs_review
 ]
 
 
@@ -201,7 +184,7 @@ _BASE_APPEAL_REQUEST: AppealRequest = eval_scenario_to_appeal_request(_OZEMPIC_S
 def base_appeal_request() -> AppealRequest:
     """AppealRequest for Ozempic/Cigna, derived from the golden set.
 
-    plan_id is CIGNA-CNF360-2024 (the canonical Cigna cnf_360 pack).
+    plan_id is CIGNA-CNF360-2026 (the canonical Cigna cnf_360 pack).
     retrieval.py resolves this to the correct Cigna Ozempic PA criteria.
     """
     return _BASE_APPEAL_REQUEST
@@ -220,6 +203,7 @@ def make_pipeline_state(base_appeal_request: AppealRequest):
         def test_foo(make_pipeline_state):
             state = make_pipeline_state(appeal_text="...", pa_context="...")
     """
+
     def _make(
         appeal_text: str = "",
         pa_context: str = "PA requirements: step therapy required.",
@@ -240,4 +224,5 @@ def make_pipeline_state(base_appeal_request: AppealRequest):
             "errors": errors or [],
             "tier": None,
         }
+
     return _make

@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { PatientProfile } from '../components/portfolio/PatientProfile'
 import { patientForClient } from '../components/portfolio/patient'
+import { normalizeDateToIso } from './parityDates'
 import { patientProfiles } from './patients'
 import { initialClients, scenarios } from './scenarios'
 
@@ -14,19 +15,9 @@ function utcDay(iso: string): number {
   return Math.floor(Date.UTC(y, m - 1, d) / 86_400_000)
 }
 
-const MONTHS: Record<string, string> = {
-  Jan: '01', Feb: '02', Mar: '03', Apr: '04', May: '05', Jun: '06',
-  Jul: '07', Aug: '08', Sep: '09', Oct: '10', Nov: '11', Dec: '12',
-}
-
-function parseNamedDateToIso(raw: string): string {
-  const m = raw.match(/^([A-Za-z]{3})\s+(\d{1,2}),\s*(\d{4})$/)
-  if (!m || !MONTHS[m[1]]) throw new Error(`Unrecognized date: ${raw}`)
-  return `${m[3]}-${MONTHS[m[1]]}-${m[2].padStart(2, '0')}`
-}
-
 const ozempicHistory = profile.paHistory?.find(h => h.drug.toLowerCase().includes('ozempic'))
-const requestDateIso = parseNamedDateToIso(ozempicHistory!.filedDate)
+const paFiledDate = scenario.timeline?.find(e => e.label === 'PA Filed')?.date
+const requestDateIso = normalizeDateToIso(paFiledDate!)
 
 describe('PT-3102 (Margaret Vance) profile parity with PR #39 Ozempic story', () => {
   it('records E11.9 since 2019 in agreement with the Ozempic scenario and consult', () => {
@@ -47,9 +38,9 @@ describe('PT-3102 (Margaret Vance) profile parity with PR #39 Ozempic story', ()
   })
 
   it('records the initial Ozempic PA (Nov 6, 2026, DEN-77120) as denied rather than approved Jan 3, 2026', () => {
-    const ozempicHistory = profile.paHistory?.find(h => h.drug.toLowerCase().includes('ozempic'))
     expect(ozempicHistory).toBeDefined()
     expect(ozempicHistory?.filedDate).toBe('Nov 6, 2026')
+    expect(normalizeDateToIso(ozempicHistory!.filedDate)).toBe(requestDateIso)
     expect(ozempicHistory?.decision).toBe('denied')
     expect(ozempicHistory?.determinationId).toBe('DEN-77120')
     expect(JSON.stringify(profile.paHistory)).not.toContain('Jan 3, 2026')

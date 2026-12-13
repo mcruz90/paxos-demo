@@ -1,3 +1,4 @@
+import { conflictScenario } from './conflictScenario.fixture'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { scenarios } from '../../data/scenarios'
@@ -21,7 +22,7 @@ describe('ExceptionResolverModal & EvidenceDiscoveryConsole usability (2b, 2c, 2
   const humiraCrit = humira.criteriaResults.find(c => c.status === 'needs_review')!
   const humiraCtx = buildCriterionResolverContext(humira, humiraCrit)
 
-  const livdelzi = scenarios['gilead-livdelzi']
+  const livdelzi = conflictScenario
   const livdelziConflictCrit = livdelzi.criteriaResults.find(c => c.status === 'conflict')!
   const livdelziConflictCtx = buildCriterionResolverContext(livdelzi, livdelziConflictCrit)
 

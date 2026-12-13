@@ -35,7 +35,7 @@ def _valid_request_kwargs() -> dict:
         "drug": "Ozempic (semaglutide)",
         "diagnosis": "Type 2 Diabetes Mellitus",
         "plan": "Cigna Commercial",
-        "plan_id": "CIGNA-CNF360-2024",
+        "plan_id": "CIGNA-CNF360-2026",
         "requested_therapy": "Ozempic 0.5 mg subcutaneous weekly",
         "criteria_results": [],
     }

@@ -7,8 +7,9 @@ Depends on ``models.domain`` (CriterionResult). Re-exported through
 from __future__ import annotations
 
 from typing import Annotated
+from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from models.domain import CriterionResult
 from models.tenancy import SEEDED_TENANT_ID
@@ -28,6 +29,7 @@ class AppealRequest(BaseModel):
 
     model_config = ConfigDict(strict=True)
 
+    case_id: Annotated[UUID, Field(strict=False)] | None = None
     scenario_id: Annotated[str, Field(max_length=64, pattern=r"^[a-z0-9\-]+$")]
     drug: Annotated[str, Field(max_length=200)]
     diagnosis: Annotated[str, Field(max_length=200)]
@@ -44,6 +46,15 @@ class AppealRequest(BaseModel):
     # (case_id + attempt, ADR-0009). A transport retry reuses the same attempt;
     # a client bumps it to file the same case again on purpose.
     attempt: Annotated[int, Field(ge=1)] = 1
+    replaces_attempt: Annotated[int, Field(ge=1, le=2147483647)] | None = None
+
+    @model_validator(mode="after")
+    def validate_replacement(self):
+        if self.replaces_attempt is not None:
+            if self.case_id is None or self.replaces_attempt >= self.attempt:
+                raise ValueError("Replacement requires a bound case and a lower attempt.")
+        return self
+
     # Set by ETL pipeline when hidden/suspicious content is detected in source document.
     # Not expected from HTTP clients — defaults to False on inbound requests.
     security_hold: bool = False
@@ -55,7 +66,7 @@ class ResumeAppealRequest(BaseModel):
     Slice 4b): a human clears a parked exception-tier run for submission.
 
     ``correlation_id`` is the parked run's handle — the value carried on that
-    run's terminal ``DoneEvent`` (= its checkpoint ``thread_id``). When
+    run's terminal ``DoneEvent`` (its durable review reference). When
     ``edited_text`` is present it replaces the drafted letter as the outbound
     artifact; the resume records ``provenance=human_edited`` when the text
     actually changed and ``human_approved`` when the draft was cleared as-is.

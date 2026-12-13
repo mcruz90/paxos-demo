@@ -9,12 +9,14 @@
 import type { ScenarioConfig, CriterionStatus } from '../../../types'
 
 const STATUS_CHIP: Record<CriterionStatus, string> = {
+  not_required: 'bg-slate-700/20 text-slate-300 border-slate-600',
   found: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
   needs_review: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
   conflict: 'bg-red-500/10 text-red-400 border-red-500/20',
 }
 
 const STATUS_LABEL: Record<CriterionStatus, string> = {
+  not_required: 'Not required',
   found: 'Found',
   needs_review: 'Needs review',
   conflict: 'Conflict',

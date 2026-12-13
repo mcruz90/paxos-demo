@@ -98,14 +98,16 @@ stateDiagram-v2
     synthesis --> gatekeeper : stream collected
     gatekeeper --> tier_router : passed
     tier_router --> finalize : tier assigned (+ eval_structural, ref hash)
-    finalize --> done_event
-    done_event --> hold : tier == exception (park for human review)
+    finalize --> done_event : routine or complex
+    finalize --> error_event : authorization, revision or replacement target check failed
+    finalize --> persist_hold : exception, authorized case
+    persist_hold --> done_event : transaction committed
+    persist_hold --> error_event : authorization or write failed
     gatekeeper --> synthesis : failed, attempt < 3
     gatekeeper --> error_event : failed, attempt == 3
     ingestion --> error_event : unhandled exception (broad catch)
     retrieval --> error_event : policy hold or unhandled exception
-    done_event --> [*] : routine / complex
-    hold --> [*] : parked — first stream ends; resume is a separate request
+    done_event --> [*] : generation stream ends; parked appeals resume in a separate request
     error_event --> [*]
 ```
 
@@ -123,25 +125,9 @@ exception rule is therefore unreachable from this wired path (the exhausted
 branch intercepts `>= MAX_RETRIES` first) and stays a defensive completeness
 guard, exercised only in `decide_tier`'s unit tests.
 
-Exception-tier park (S3 Slice 4a; [ADR-0010](adr/0010-in-memory-checkpointer-exception-interrupt.md)):
-after `finalize` emits the `DoneEvent` for an `exception` run, a post-finalize
-conditional edge sends it to the **`hold`** node, which calls `interrupt()` —
-the run parks at a durable checkpoint keyed by `thread_id = correlation_id`
-so a human can resume it. Because the `DoneEvent` was already emitted, the SSE
-stream still terminates with `done` (no new terminal type); the interrupt
-surfaces on LangGraph's `updates` channel, which the custom stream does not
-forward, so the client's stream simply ends. Routine/complex runs skip `hold`
-and go straight to `[*]`.
+An exception-tier appeal commits its passing draft, pending review and park event to the case store before the stream emits `done`. Each request runs a stateless graph. If the request names an older pending attempt, the same transaction closes that hold and records its replacement. Independent holds remain actionable. A routine or complex result naming a pending target reports its attempt in `pending_target_attempt`. [ADR-0025](adr/0025-human-holds-in-the-case-store.md)
 
-Resume (S3 Slice 4b) is a **separate request** — `POST /api/appeal/resume`
-with the parked run's `correlation_id`. `run_resume` re-enters the graph at
-`hold` via `Command(resume={"edited_text": …})`; `hold` applies the reviewer's
-edit, then `resume_finalize` emits a fresh `done` terminal for the cleared
-letter. That resume stream writes its own `human_edited` `AuditRecord`
-(distinct `idempotency_key`, same `correlation_id`), so the trail holds the
-machine draft and the human sign-off side by side. Resuming a run that is not
-parked (unknown id, or already resumed) is a terminal `error` with no audit —
-resume is idempotent. The HITL UX that calls this endpoint is Slice 4c.
+A separate `POST /api/appeal/resume` transaction reauthorizes the reviewer, locks the case and checks the draft’s source revision. A rejected edit leaves the original draft pending. Approval releases the validated version. A retry by the same authorized actor can replay the matching release receipt. Superseded holds refuse sign-off.
 
 ## Initial-PA pipeline run — one request (S2)
 

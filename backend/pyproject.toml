@@ -87,13 +87,16 @@ module = ["third_party.*"]
 ignore_errors = true
 
 # Security constraints govern existing transitive dependencies without making
-# unused packages direct runtime dependencies. Reviewed 2026-11-18.
+# unused packages direct runtime dependencies. Reviewed 2026-11-18; langgraph-sdk
+# and langsmith raised 2026-12-11 to drop orjson (no fixed release) for
+# meteorjson (docs/dependency-remediation-2026-12-11.md).
 [tool.uv]
 constraint-dependencies = [
   "anyio==4.14.2",
   "certifi==2026.10.23",
   "filelock==4.3.0",
-  "langgraph-sdk==0.4.6",
+  "langgraph-sdk==0.4.16",
+  "langsmith>=0.16.11",
   "msgpack==1.2.3",
   "pip==26.2",
 ]

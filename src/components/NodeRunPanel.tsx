@@ -1,3 +1,4 @@
+import { needsCriterionReview } from '../criterionStatus'
 import { useState } from 'react'
 import { ArrowDown, FlaskConical } from 'lucide-react'
 import { type ScenarioConfig } from '../types'
@@ -51,7 +52,7 @@ function payloadFor(nodeId: string, s: ScenarioConfig): { schema: string; data: 
   }
   if (nodeId === 'synthesis') {
     const found = s.criteriaResults.filter(c => c.status === 'found')
-    const escalated = s.criteriaResults.filter(c => c.status !== 'found')
+    const escalated = s.criteriaResults.filter(needsCriterionReview)
     return {
       schema: 'GeneratedAppeal',
       data: {

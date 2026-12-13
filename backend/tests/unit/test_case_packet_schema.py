@@ -138,7 +138,7 @@ def test_coverage_info_with_medicaid_secondary() -> None:
     primary = Coverage(
         payer="Cigna",
         plan_type="commercial",
-        plan_id="CIGNA-CNF360-2024",
+        plan_id="CIGNA-CNF360-2026",
         member_id="CGN001",
         group_id="GRP-001",
         bin="004336",
@@ -266,7 +266,7 @@ def test_case_packet_full_construction() -> None:
             primary=Coverage(
                 payer="Cigna Connect 500 PPO",
                 plan_type="commercial",
-                plan_id="CIGNA-CNF360-2024",
+                plan_id="CIGNA-CNF360-2026",
                 member_id="CGN00123456",
                 group_id="GRP-78001",
                 bin="004336",
@@ -404,7 +404,7 @@ def test_ozempic_primary_is_cigna_commercial() -> None:
     ci = get_coverage("ozempic_cigna")
     assert ci.primary.payer == "Cigna Connect 500 PPO"
     assert ci.primary.plan_type == "commercial"
-    assert ci.primary.plan_id == "CIGNA-CNF360-2024"
+    assert ci.primary.plan_id == "CIGNA-CNF360-2026"
 
 
 def test_ozempic_secondary_is_medicaid() -> None:
@@ -423,7 +423,7 @@ def test_livdelzi_primary_is_cigna_commercial() -> None:
     ci = get_coverage("livdelzi_cigna_hepatology")
     assert ci.primary.payer == "Cigna Connect 500 PPO"
     assert ci.primary.plan_type == "commercial"
-    assert ci.primary.plan_id == "CIGNA-CNF877-2024"
+    assert ci.primary.plan_id == "CIGNA-CNF877-2026"
 
 
 def test_livdelzi_secondary_is_commercial_spouse() -> None:

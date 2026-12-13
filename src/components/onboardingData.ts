@@ -127,7 +127,7 @@ const PAYLOAD_PREVIEWS: Record<string, SamplePayloadPreview> = {
   'beacon-hub': {
     rawFormat: 'Salesforce Health Cloud SObject (Patient__c)',
     rawSnippet: 'Patient__c.Diagnosis__c="K74.3" · Therapy__c.Product__c="Livdelzi" · Coverage__c.PlanId__c="CIGNA-PPO"',
-    normalizedJson: { drug: 'Livdelzi (seladelpar) · RxCUI 2689012', diagnosis: 'Primary Biliary Cholangitis (K74.3)', plan_id: 'CIGNA-PPO', denial_reason: 'Decompensation & specialist' },
+    normalizedJson: { drug: 'Livdelzi (seladelpar) · RxCUI 2689012', diagnosis: 'Primary Biliary Cholangitis (K74.3)', plan_id: 'CIGNA-PPO', denial_reason: 'Ursodiol trial duration' },
     deidTokenPreview: '{{HEPATOLOGIST_NAME_1}} · {{PATIENT_NAME_1}} · Date Shift: -42d',
   },
   'meridian-health': {

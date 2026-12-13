@@ -1,26 +1,15 @@
-"""agents/generate.py — the appeal generation entrypoint (run_pipeline).
-
-Like [agents/resume.py](resume.py), this is a *client* of the compiled
-``_PIPELINE`` singleton defined in [agents/graph.py](graph.py): it drives a
-fresh appeal run from an :class:`AppealRequest` to a terminal ``done``/``error``
-event, wrapping the graph stream in the audit boundary and the security-hold
-gate. The graph definition, node wrappers, and ``_PIPELINE`` stay in
-``graph.py`` — this module imports the singleton, never rebuilds it.
-
-Split out of ``graph.py`` so the graph-definition module stays within the
-CLAUDE.md size limit and so the two entrypoints (generate, resume) sit
-symmetrically beside the graph they both drive.
-"""
+"""Run a request-local appeal graph and audit its terminal event."""
 
 from __future__ import annotations
 
 import logging
+from asyncio import to_thread
 from collections.abc import AsyncIterator
 from typing import cast
 
 from langchain_core.runnables import RunnableConfig
 
-from agents.graph import _PIPELINE
+from agents.graph import _PIPELINE, _build_done_event
 from audit.boundary import with_audit
 from audit.ids import (
     derive_case_id,
@@ -35,40 +24,45 @@ from models.schemas import (
     AuditRecord,
     ErrorEvent,
 )
+from storage.appeal_review_repository import ReviewError
+from storage.case_authorization import CaseAccessDenied
 
 logger = logging.getLogger(__name__)
 
 
 async def run_pipeline(
     request: AppealRequest,
-    llm_backend,
+    llm_backend=None,
+    review_service=None,
+    *,
+    build_backend=None,
 ) -> AsyncIterator[AppealEvent]:
-    """Execute the appeal generation pipeline and yield SSE events.
-
-    Boundary contract: every stream terminates with a ``done`` or ``error``
-    event, the terminal event carries the run's ``correlation_id``, and
-    exactly one :class:`AuditRecord` is written before the terminal event is
-    yielded (idempotent on case + attempt — a transport retry never
-    double-writes; ADR-0009).
-
-    Args:
-        request: A fully-validated :class:`AppealRequest`.
-        llm_backend: LLM backend implementing ``generate`` and
-            ``generate_stream``. Injected for testability.
-
-    Yields:
-        :class:`StepEvent`, :class:`ChunkEvent`, :class:`DoneEvent`,
-        or :class:`ErrorEvent` objects.
-    """
-    # AppealRequest carries no case_ref; scenario_id is the case identity.
-    case_id = derive_case_id("", request.scenario_id)
+    """Authorize a bound case before generating or auditing its appeal."""
+    case_id = derive_case_id(str(request.case_id or ""), request.scenario_id)
     correlation_id = derive_correlation_id(case_id, request.attempt)
     idempotency_key = derive_idempotency_key(case_id, request.attempt)
 
+    try:
+        binding = await to_thread(_authorized_binding, request, review_service)
+    except (ReviewError, CaseAccessDenied) as exc:
+        yield ErrorEvent(message=str(exc), correlation_id=correlation_id)
+        return
+    except Exception:
+        logger.error("Appeal authorization unavailable")
+        yield ErrorEvent(message="Appeal authorization unavailable.", correlation_id=correlation_id)
+        return
+
+    if build_backend is not None and (binding is None or binding.parked is None):
+        try:
+            llm_backend = build_backend()
+        except Exception:
+            logger.error("LLM backend construction failed")
+            yield ErrorEvent(
+                message="Server LLM backend is not configured.", correlation_id=correlation_id
+            )
+            return
+
     def build_record(event: AppealEvent, duration_ms: int) -> AuditRecord:
-        # Every pipeline-boundary artifact is machine output as-is (no
-        # gatekeeper-correction or human-edit path runs here); an error terminal
-        # records the generating backend's name (audit/records.py).
         return build_audit_record(
             event=event,
             duration_ms=duration_ms,
@@ -80,18 +74,26 @@ async def run_pipeline(
         )
 
     async for event in with_audit(
-        _generate_events(request, llm_backend, thread_id=correlation_id),
+        _generate_events(request, llm_backend, binding=binding),
         correlation_id=correlation_id,
         build_record=build_record,
     ):
         yield event
 
 
+def _authorized_binding(request, service):
+    if request.case_id is None:
+        return None
+    if service is None:
+        raise ReviewError("An authorized case is required for this appeal.")
+    return service.bind(request)
+
+
 async def _generate_events(
     request: AppealRequest,
     llm_backend,
     *,
-    thread_id: str,
+    binding,
 ) -> AsyncIterator[AppealEvent]:
     """Pipeline event stream: security gate → graph run → guaranteed terminal.
 
@@ -101,12 +103,6 @@ async def _generate_events(
     converts failures at the API boundary, it does not hide them (full detail
     is logged server-side; the client gets a generic message).
 
-    ``thread_id`` (= correlation_id) keys the run's checkpoint so an
-    exception-tier run can park at an interrupt and be resumed (S3 Slice 4a).
-    An exception run streams its terminal DoneEvent from ``finalize`` and then
-    parks at ``hold``; the astream iterator ends cleanly (the interrupt
-    surfaces on the ``updates`` channel, which ``stream_mode="custom"`` does
-    not forward), so the client sees a normal ``done`` terminal.
     """
     try:
         # --- security hold enforcement (before any node runs) ---
@@ -122,27 +118,12 @@ async def _generate_events(
             )
             return
 
-        config: RunnableConfig = {
-            "configurable": {"llm_backend": llm_backend, "thread_id": thread_id}
-        }
-
-        # --- re-entry guard (inverse of resume's parked-check) ---
-        # This thread may already be parked at the `hold` interrupt from an
-        # earlier exception-tier run (same correlation_id ⇒ same thread). Streaming
-        # fresh input restarts from START, orphaning that checkpoint and breaking
-        # ADR-0010's durable-pause guarantee — and a later resume by the old
-        # correlation_id would then drive the WRONG run. Refuse instead: resume it,
-        # or resubmit under a higher `attempt` (a new correlation_id, ADR-0009).
-        if _PIPELINE.get_state(config).next:
-            yield ErrorEvent(
-                message=(
-                    "This case is parked awaiting human review; resume it or "
-                    "resubmit with a higher attempt."
-                ),
-                retry_count=0,
-            )
+        if binding is not None and binding.parked is not None:
+            yield _build_done_event(binding.parked)
             return
-
+        config: RunnableConfig = {
+            "configurable": {"llm_backend": llm_backend, "review_context": binding}
+        }
         async for event in _PIPELINE.astream(
             {"request": request}, config=config, stream_mode="custom"
         ):

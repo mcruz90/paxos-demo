@@ -18,8 +18,8 @@ flowchart TB
     subgraph l2 ["Orchestration"]
         graph["agents/graph.py — StateGraph def + node wrappers + compiled _PIPELINE"]
         generate["agents/generate.py — run_pipeline() (generate entrypoint; client of _PIPELINE)"]
-        resume["agents/resume.py — run_resume() (resume saga; client of _PIPELINE)"]
-        rqueue["agents/review_queue.py — derive_pending_reviews() + is_run_parked()"]
+        resume["agents/resume.py — run_resume() — authorized stored review"]
+        rqueue["agents/review_queue.py — pending_reviews() — authorized pending headers"]
     end
     subgraph l3 ["Nodes (pure functions over PipelineState)"]
         ing["nodes/ingestion.py"]
@@ -46,8 +46,9 @@ flowchart TB
     end
 
     main --> generate --> graph
-    main --> resume --> graph
-    main --> rqueue --> graph
+    main --> resume --> store["PostgreSQL case store"]
+    graph -->|park exception| store
+    main --> rqueue --> store
     graph --> ing --> ret --> syn --> gate
     syn --> prompts
     graph --> proto
@@ -120,7 +121,7 @@ I/O once at module load):
 | [retrieval.py](../../backend/agents/nodes/retrieval.py) | `(PipelineState) → PipelineState` | Loads criteria from the compatible payer policy for the request's own plan or records a hold; another plan's pack never supplies criteria (ADR-0019). A policy hold ends the run before synthesis |
 | [synthesis.py](../../backend/agents/nodes/synthesis.py) | `build_prompt(state) → str`; `apply_synthesis(state, text, model) → PipelineState` | Fills the XML-delimited template from `agents/prompts.py`; the *graph* owns the streaming loop so it can interleave ChunkEvents (hard-9) |
 | [gatekeeper.py](../../backend/agents/nodes/gatekeeper.py) | `(PipelineState) → PipelineState` | Deterministic checks, in order: length ≥ 300 chars, drug present, diagnosis present, no refusal/AI-identity phrases. Sets `passed_gatekeeper`, appends `errors`. Owns `MAX_RETRIES` (the graph's conditional edge and the tier router both import it) |
-| [tier_router.py](../../backend/agents/nodes/tier_router.py) | `decide_tier(TierSignals) → CaseTier`; `(PipelineState) → PipelineState` | **Deterministic HITL tier routing (S3 Slice 2) — never an LLM deciding tier** (Illinois, MD HB 1563). Routine = all criteria confidence ≥ 0.95 + first-pass gatekeeper; complex = any [0.70, 0.95), counter-offer, or passed-after-retries; exception = any < 0.70/unassessed/no criteria, gatekeeper exhausted, novel denial reason, or no policy for this plan (`counter_offer` and `novel_denial_reason` have no upstream producer yet: see the module docstring) (`pa_resolution` `"generic"`, or `"drug_alias"` in historical signals, ADR-0019). Current policy holds stop before tier routing. Exception > complex. Sets `PipelineState.tier`. **Wired (S3 Slice 3):** the gatekeeper-pass conditional edge routes `gatekeeper → tier_router → finalize`, and `tier` rides the `DoneEvent` + `AuditRecord`. The exhausted path carries no tier (no letter produced). **S3 Slice 4a:** an `exception` tier then parks at the `hold` node via `interrupt()` for human review (ADR-0010) — after `finalize` emits the `DoneEvent`, so the stream still terminates with `done` |
+| [tier_router.py](../../backend/agents/nodes/tier_router.py) | `decide_tier(TierSignals) → CaseTier`; `(PipelineState) → PipelineState` | **Deterministic HITL tier routing (S3 Slice 2) — never an LLM deciding tier** (Illinois, MD HB 1563). Routine = all criteria confidence ≥ 0.95 + first-pass gatekeeper; complex = any [0.70, 0.95), counter-offer, or passed-after-retries; exception = any < 0.70/unassessed/no criteria, gatekeeper exhausted, novel denial reason, or no policy for this plan (`counter_offer` and `novel_denial_reason` have no upstream producer yet: see the module docstring) (`pa_resolution` `"generic"`, or `"drug_alias"` in historical signals, ADR-0019). Current policy holds stop before tier routing. Exception > complex. Sets `PipelineState.tier`. **Wired (S3 Slice 3):** the gatekeeper-pass conditional edge routes `gatekeeper → tier_router → finalize`, and `tier` rides the `DoneEvent` + `AuditRecord`. The exhausted path carries no tier (no letter produced). An exception draft commits to its bound case before `finalize` emits the terminal event. |
 
 ## The initial-PA pipeline (S2)
 
@@ -183,33 +184,9 @@ runs it per request. Design points:
   deterministic HITL) runs before `finalize`, which emits the `DoneEvent`
   carrying the review `tier`; `exhausted` emits the terminal `ErrorEvent` with
   `retry_count=3` and no tier (no letter was produced).
-- **`llm_backend` is injected via `config["configurable"]`**, not captured in
-  a closure — the compiled graph is a module-level singleton. `thread_id`
-  rides the same `configurable` (S3 Slice 4a). Per-run state isolation (ACID
-  §Isolation) holds because the checkpointer is **keyed** by
-  `thread_id = correlation_id` — distinct runs never share checkpoint state
-  ([ADR-0010](adr/0010-in-memory-checkpointer-exception-interrupt.md)).
-- **Boundary guarantees carry over:** the `security_hold` gate runs in
-  `run_pipeline` before the graph is invoked (LLM never constructed into a
-  node call for held requests), and the one deliberate broad catch still
-  converts any node exception into a terminal `error` event.
-- **Checkpointing/interrupts are enabled for the exception tier** (S3 Slice
-  4a, [ADR-0010](adr/0010-in-memory-checkpointer-exception-interrupt.md)): the
-  appeal graph compiles with an `InMemorySaver`, and an exception-tier run
-  parks at the `hold` node via `interrupt()` after `finalize` has emitted its
-  `DoneEvent` (so the `done`|`error` contract holds — no new terminal type).
-  **Resume is live (Slice 4b):** `POST /api/appeal/resume` → `run_resume`
-  ([agents/resume.py](../../backend/agents/resume.py) — the resume saga is
-  split out of `graph.py` as a client of the compiled `_PIPELINE`, which stays
-  in `graph.py` with the shared `_build_done_event`)
-  re-enters the graph at `hold` via `Command(resume=…)`, applies the reviewer's
-  `edited_text`, and `resume_finalize` emits the terminal `DoneEvent`; the
-  resume writes its own `human_edited` audit record. The frontend HITL resume
-  UX is Slice 4c. `langgraph-checkpoint` (floor-pinned `>=3.0`,
-  CVE-2025-67644) is now active, not just present. A PostgreSQL checkpointer
-  replaces the in-memory saver at Phase 3 (shards under multi-worker today,
-  like the audit list; and owns the checkpoint-serialization forward-compat
-  note in ADR-0010).
+- Each invocation passes its LLM backend and authorized case binding through LangGraph's request configuration. The graph compiles without a checkpointer. Security holds stop generation before synthesis.
+- Exception-tier generation commits a passing letter version, a pending header and a review event in one PostgreSQL transaction before emitting `done`. An unbound exception ends with `error`. A retry of the same committed park returns its original terminal.
+- Resume locks the authorized case, reads its durable review and checks the case revision. It applies the same gatekeeper to changed text. A rejected version stays in history with the draft pending. Successful review releases the exact validated version. See [ADR-0025](adr/0025-human-holds-in-the-case-store.md).
 - **LangSmith stays dark.** `langsmith` arrives as a mandatory transitive of
   `langchain-core`; `main.py` force-sets `LANGSMITH_TRACING` /
   `LANGCHAIN_TRACING_V2` to `"false"` after `load_dotenv()` so PHI trace
@@ -219,31 +196,7 @@ runs it per request. Design points:
 
 ## Introspection endpoints & the review queue (S3 Task 3)
 
-Two read-only GETs — authenticated by either Bearer key or `paxos_session`
-cookie (ADR-0013), like every `/api/*` route — expose in-flight/completed state
-without a new storage layer (contract in [06-api-contract.md](06-api-contract.md)):
-
-- `GET /api/audit/records` returns the audit store snapshot as-is
-  (`audit/store.all_records()`) — metadata + hashes only.
-- `GET /api/reviews/pending` lists exception-tier runs parked at `hold`
-  awaiting review.
-
-**The audit trail is the queue index** — there is no separate queue structure
-([ADR-0011](adr/0011-audit-trail-as-review-queue-index.md)). The derivation
-lives in
-[agents/review_queue.py](../../backend/agents/review_queue.py), split by
-testability so the `main.py` handlers stay logic-free (CLAUDE.md §File
-Organization):
-
-- `derive_pending_reviews(records, is_parked)` — **pure**: a `correlation_id`
-  is pending iff it has an exception-tier `done` record, no `human_edited`
-  record for the same id, and `is_parked` confirms a live checkpoint.
-  Unit-tested with literal records and a fake `is_parked`.
-- `is_run_parked(correlation_id)` — the concrete checker the route wires in;
-  touches the checkpointer via the **same public API `run_resume` uses**
-  (`_PIPELINE.get_state(config).next`), never `InMemorySaver` internals — so it
-  survives the Phase 3 PostgreSQL checkpointer swap (audit store + checkpointer
-  move to durable storage together; ADR-0009/0010/0011).
+`GET /api/audit/records` retains the existing in-memory audit listing with its own tenant/platform policy. The pending queue reads committed PostgreSQL review headers. It returns up to 50 pending reviews, oldest first, within the caller's tenant and current patient panel. A successful list response uses `Cache-Control: no-store`. A bearer without a case identity receives 403. [API contract](06-api-contract.md)
 
 ## Patterns in force
 

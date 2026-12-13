@@ -69,13 +69,15 @@ SEEDS: dict[str, AnchorSeed] = {
         anchor_id="ozempic_cigna",
         drug="Ozempic (semaglutide)",
         payer="Cigna Connect 500 PPO",
-        plan_id="CIGNA-CNF360-2024",
+        plan_id="CIGNA-CNF360-2026",
         diagnosis="Type II Diabetes Mellitus",
         # No period inside — ETL regex captures until the trailing "."
         denial_reason=(
             "indication not confirmed as limited to glycemic management in Type II Diabetes; "
             "concurrent obesity documentation may indicate weight-loss use outside policy scope"
         ),
+        determination_date="2026-11-09",
+        prescription_date="2026-11-04",
         icd_code="E11.9",
     ),
     "esomeprazole_uhc_pediatric": AnchorSeed(
@@ -100,12 +102,14 @@ SEEDS: dict[str, AnchorSeed] = {
         anchor_id="livdelzi_cigna_hepatology",
         drug="Livdelzi (seladelpar)",
         payer="Cigna Connect 500 PPO",
-        plan_id="CIGNA-CNF877-2024",
+        plan_id="CIGNA-CNF877-2026",
         diagnosis="Primary Biliary Cholangitis",
         denial_reason=(
             "inadequate documentation of UDCA trial duration; "
             "prescriber attestation of at least twelve continuous months required"
         ),
+        determination_date="2026-11-17",
+        prescription_date="2026-10-22",
         # K74.3 = Primary Biliary Cholangitis (PBC).
         # K83.01 = Primary SCLEROSING Cholangitis — a different disease; corrected here.
         icd_code="K74.3",
@@ -126,7 +130,7 @@ PROFILES: dict[str, ScenarioProfile] = {
                 rule_type="diagnostic",
                 status="met",
                 evidence=(
-                    "HbA1c 8.2% on 03/14/2024 (ref range < 5.7%). "
+                    "HbA1c 8.2% on 11/06/2026 (ref range < 5.7%). "
                     "ICD-10 E11.9 documented in chart since 2019. "
                     "Fasting glucose 187 mg/dL confirming active T2DM."
                 ),
@@ -137,7 +141,7 @@ PROFILES: dict[str, ScenarioProfile] = {
                 rule_type="diagnostic",
                 status="met",
                 evidence=(
-                    "Patient DOB 03/14/1972; age 52 at time of request. "
+                    "Patient DOB 03/14/1972; age 54 at time of request. "
                     "Cigna GLP-1 policy minimum age 18 years met."
                 ),
             ),
@@ -147,7 +151,7 @@ PROFILES: dict[str, ScenarioProfile] = {
                 rule_type="safety",
                 status="met",
                 evidence=(
-                    "Current medication list reviewed 03/14/2024: metformin 1000 mg BID, "
+                    "Current medication list reviewed 11/06/2026: metformin 1000 mg BID, "
                     "lisinopril 10 mg, atorvastatin 40 mg. "
                     "No other GLP-1 or GLP-1/GIP agonist (Wegovy, Trulicity, Mounjaro, "
                     "Saxenda, Zepbound) on active list."
@@ -160,7 +164,7 @@ PROFILES: dict[str, ScenarioProfile] = {
                 status="needs_review",
                 review_note=(
                     "Chart includes BMI 33.2 kg/m2 and a notation 'weight management goals "
-                    "discussed' from 01/10/2024 visit. Payer requests clarification that "
+                    "discussed' from 09/03/2026 visit. Payer requests clarification that "
                     "Ozempic is prescribed solely for T2DM glycemic control and not for "
                     "obesity/weight-loss management, which falls under a separate policy."
                 ),
@@ -222,8 +226,8 @@ PROFILES: dict[str, ScenarioProfile] = {
                 rule_type="diagnostic",
                 status="met",
                 evidence=(
-                    "ALP 198 U/L (ref < 115 U/L) on 02/20/2024. "
-                    "AMA positive (titer 1:640) on 01/08/2024. "
+                    "ALP 198 U/L (ref < 115 U/L) on 10/14/2026. "
+                    "AMA positive (titer 1:640) on 09/21/2026. "
                     "Meets AASLD 2021 diagnostic criteria: 2 of 3 criteria present "
                     "(elevated ALP above ULN + positive AMA); liver biopsy not required."
                 ),
@@ -234,7 +238,7 @@ PROFILES: dict[str, ScenarioProfile] = {
                 rule_type="diagnostic",
                 status="met",
                 evidence=(
-                    "Patient DOB 11/07/1970; age 54 at time of request. "
+                    "Patient DOB 11/07/1970; age 55 at time of request. "
                     "Cigna Livdelzi policy requires patient be at least 18 years old."
                 ),
             ),
@@ -244,9 +248,9 @@ PROFILES: dict[str, ScenarioProfile] = {
                 rule_type="safety",
                 status="met",
                 evidence=(
-                    "Hepatology notes reviewed through 03/2024: no history of ascites, "
+                    "Hepatology notes reviewed through 10/2026: no history of ascites, "
                     "variceal bleeding, or hepatic encephalopathy. MELD score 9. "
-                    "Liver function compensated per Dr. Okonkwo attestation 02/20/2024."
+                    "Liver function compensated per Dr. Okonkwo attestation 11/03/2026."
                 ),
             ),
             CriterionSpec(
@@ -266,8 +270,8 @@ PROFILES: dict[str, ScenarioProfile] = {
                 rule_type="temporal",
                 status="needs_review",
                 review_note=(
-                    "Ursodiol 300 mg TID initiated 06/15/2023 per pharmacy records. "
-                    "Duration at time of PA request (02/20/2024): approximately 8 months. "
+                    "Ursodiol 300 mg TID initiated 02/26/2026 per pharmacy records. "
+                    "Duration at time of PA request (11/03/2026): approximately 8 months. "
                     "Cigna policy requires at least 12 continuous months before Livdelzi "
                     "is considered. ALP remains elevated (198 U/L) but duration requirement "
                     "is not yet met."

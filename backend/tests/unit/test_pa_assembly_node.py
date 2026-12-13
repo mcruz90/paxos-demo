@@ -28,7 +28,7 @@ def _request() -> InitialPaRequest:
         drug="Ozempic (semaglutide)",
         diagnosis="Type 2 Diabetes Mellitus",
         plan="Cigna Connect 500 PPO",
-        plan_id="CIGNA-CNF360-2024",
+        plan_id="CIGNA-CNF360-2026",
         requested_therapy="Ozempic 0.5 mg subcutaneous weekly",
         criteria_results=[
             CriterionResult(
@@ -72,7 +72,7 @@ def test_build_submission_carries_request_facts() -> None:
     assert submission.scenario_id == "novo-ozempic-initial"
     assert submission.drug == "Ozempic (semaglutide)"
     assert submission.diagnosis == "Type 2 Diabetes Mellitus"
-    assert submission.plan_id == "CIGNA-CNF360-2024"
+    assert submission.plan_id == "CIGNA-CNF360-2026"
     assert submission.requested_therapy == "Ozempic 0.5 mg subcutaneous weekly"
     assert submission.pa_context == "Cigna criteria: A1c ≥ 7.0 despite metformin."
     assert len(submission.criteria_evidence) == 1
