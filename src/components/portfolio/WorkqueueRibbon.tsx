@@ -49,7 +49,7 @@ export function WorkqueueRibbon({
                 key={c.id}
                 type="button"
                 onClick={() => onSelectClient(c.id)}
-                title={`${c.patientDisplayName ?? c.name} — ${c.drug} (${c.deadline})`}
+                title={`${c.patientDisplayName ?? c.name} — ${c.drug}${c.deadline ? ` (${c.deadline})` : ''}`}
                 className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs whitespace-nowrap border transition-all shrink-0 ${
                   active ? 'bg-blue-500/10 border-blue-500/60 text-slate-100 font-semibold shadow-sm' : 'bg-slate-900/50 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700'
                 }`}

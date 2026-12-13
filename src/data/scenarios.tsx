@@ -1,4 +1,5 @@
 import { type CaseTier, type CaseStatus, type Client, type CriterionResult, type ScenarioConfig, type SourceDocument, type UniversalPrimitive } from '../types'
+import { clientDeadlineFields } from './caseDeadlines'
 import { scenarioHumiraCigna } from './scenarios_humira_cigna'
 
 export const universalPrimitives: UniversalPrimitive[] = [
@@ -544,14 +545,14 @@ export const initialClients: Client[] = [
     patientDisplayName: 'Robert Chen',   patientDob: '03/14/1972', payer: 'Cigna',
     gapSummary: 'Prescriber attestation needed — BMI note triggers T2DM-only indication review',
     status: 'exception',        clientType: 'patient', lastUpdated: 'Jun 5, 2026',
-    scenarioId: 'novo-ozempic-docgap',    deadline: 'Due tomorrow',   urgency: 'soon',
+    scenarioId: 'novo-ozempic-docgap',    ...clientDeadlineFields(scenarios['novo-ozempic-docgap']),
   },
   {
     id: 0, name: 'Case #PH-3098', patientRef: 'PT-3098', drug: 'Ozempic', categoryLabel: 'Endocrinology',
     patientDisplayName: 'Anita Patel',   patientDob: '08/22/1985', payer: 'Cigna',
     gapSummary: 'All criteria satisfied — ready for coordinator sign-off and PAS submission',
     status: 'ready_for_review', clientType: 'patient', lastUpdated: 'Jun 17, 2026',
-    scenarioId: 'novo-ozempic-initial',   deadline: 'Due in 2 days',  urgency: 'soon',
+    scenarioId: 'novo-ozempic-initial',   ...clientDeadlineFields(scenarios['novo-ozempic-initial']),
   },
   {
     id: 1, name: 'Case #PH-3102', patientRef: 'PT-3102', drug: 'Ozempic', categoryLabel: 'Endocrinology',
@@ -560,28 +561,28 @@ export const initialClients: Client[] = [
     patientDisplayName: 'Margaret Vance', patientDob: '03/14/1972', payer: 'Cigna',
     gapSummary: 'Appeal letter drafted — T2DM indication dispute, coordinator review needed',
     status: 'ready_for_review', clientType: 'patient', lastUpdated: 'Jun 8, 2026',
-    scenarioId: 'novo-ozempic',           deadline: 'Due today',      urgency: 'today',
+    scenarioId: 'novo-ozempic',           ...clientDeadlineFields(scenarios['novo-ozempic']),
   },
   {
     id: 2, name: 'Case #PH-4201', patientRef: 'PT-4201', drug: 'Esomeprazole Susp.', categoryLabel: 'Gastroenterology',
     patientDisplayName: 'Lucas Rivera',   patientDob: '01/15/2019',  payer: 'UnitedHealthcare',
     gapSummary: 'Partial approval: 28 of 56 days approved (2026-10-28); 2026-11-13 response upholds 28 days and offers peer-to-peer',
     status: 'payer_response',   clientType: 'patient', lastUpdated: 'Nov 13, 2026',
-    scenarioId: 'pediatric-esomeprazole', deadline: 'Due in 4 days',  urgency: 'later',
+    scenarioId: 'pediatric-esomeprazole', ...clientDeadlineFields(scenarios['pediatric-esomeprazole']),
   },
   {
     id: 3, name: 'Case #PH-2847', patientRef: 'PT-2847', drug: 'Livdelzi', categoryLabel: 'Hepatology',
     patientDisplayName: 'Diane Okafor',   patientDob: '09/01/1959',  payer: 'Cigna',
     gapSummary: 'Conflict: decompensation history disputed between consult and discharge notes',
     status: 'exception',        clientType: 'patient', lastUpdated: 'Jun 9, 2026',
-    scenarioId: 'gilead-livdelzi',        deadline: 'Due today',      urgency: 'today',
+    scenarioId: 'gilead-livdelzi',        ...clientDeadlineFields(scenarios['gilead-livdelzi']),
   },
   {
     id: 5, name: 'Case #PH-5177', patientRef: 'PT-5177', drug: 'Humira', categoryLabel: 'Rheumatology',
     patientDisplayName: 'Yvonne Castellano', patientDob: '05/19/1968', payer: 'Cigna',
     gapSummary: 'Non-preferred brand denial — preferred-product exception needs documented biosimilar failure',
     status: 'exception',        clientType: 'patient', lastUpdated: 'Jun 27, 2026',
-    scenarioId: 'humira-cigna',           deadline: 'Due in 2 days',  urgency: 'soon',
+    scenarioId: 'humira-cigna',           ...clientDeadlineFields(scenarios['humira-cigna']),
   },
 ]
 

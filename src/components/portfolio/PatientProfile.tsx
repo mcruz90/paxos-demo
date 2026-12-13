@@ -78,9 +78,11 @@ function StoryboardHeader({ patient, scenario, activeClient, assessment, onColla
       </div>
       {activeClient && (
         <div className="pt-1 flex flex-col items-center gap-1.5">
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-semibold">
-            <Clock className="w-3.5 h-3.5" /> SLA Clock: {activeClient.deadline}
-          </span>
+          {activeClient.deadline && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-semibold">
+              <Clock className="w-3.5 h-3.5" /> SLA Clock: {activeClient.deadline}
+            </span>
+          )}
           <StageBadge stage={getCaseStage(activeClient)} />
         </div>
       )}

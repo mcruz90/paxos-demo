@@ -3,6 +3,7 @@ import { Activity, Settings, Clock, ShieldAlert, User, Pill, Code, Info, Boxes }
 import { type CaseStatus, type CaseTier, type PaTargetType, type RuleType, type Urgency } from '../types'
 
 export function DueBadge({ deadline, urgency }: { deadline: string; urgency: Urgency }) {
+  if (!deadline.trim()) return null
   const cls: Record<Urgency, string> = {
     today: 'text-red-300 bg-red-500/10 border-red-500/30',
     soon:  'text-amber-300 bg-amber-500/10 border-amber-500/30',
