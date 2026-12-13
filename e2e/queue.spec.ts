@@ -15,8 +15,10 @@ test('case queue: action-needed grouping, Due column, no overdue, no New Case, a
   await expect(page.getByText('Respond to payer')).toBeVisible()
   await expect(page.getByText('Needs investigation')).toBeVisible()
 
-  // Due column present with urgency, and NO overdue tier anywhere
-  await expect(page.getByText('Due today').first()).toBeVisible()
+  // Derived deadline label on case row, and NO overdue tier anywhere
+  const ph3102Row = page.getByRole('button', { name: /Case #PH-3102/ })
+  await expect(ph3102Row).toBeVisible()
+  await expect(ph3102Row.getByText(/Appeal by May 8, 2027/)).toBeVisible()
   await expect(page.getByText(/Overdue/i)).toHaveCount(0)
 
   await page.screenshot({ path: 'e2e/__screens__/queue.png', fullPage: true })

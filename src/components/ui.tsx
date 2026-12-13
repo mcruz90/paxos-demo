@@ -2,7 +2,7 @@ import { type ReactNode } from 'react'
 import { Activity, Settings, Clock, ShieldAlert, User, Pill, Code, Info, Boxes } from 'lucide-react'
 import { type CaseStatus, type CaseTier, type PaTargetType, type RuleType, type Urgency } from '../types'
 
-export function DueBadge({ deadline, urgency }: { deadline: string; urgency: Urgency }) {
+export function DueBadge({ deadline, urgency, title }: { deadline: string; urgency: Urgency; title?: string }) {
   if (!deadline.trim()) return null
   const cls: Record<Urgency, string> = {
     today: 'text-red-300 bg-red-500/10 border-red-500/30',
@@ -10,7 +10,7 @@ export function DueBadge({ deadline, urgency }: { deadline: string; urgency: Urg
     later: 'text-slate-400 bg-slate-700/30 border-slate-600/40',
   }
   return (
-    <span className={`px-2 py-0.5 rounded-md text-xs font-medium border whitespace-nowrap ${cls[urgency]}`}>
+    <span title={title} className={`px-2 py-0.5 rounded-md text-xs font-medium border whitespace-nowrap ${cls[urgency]}`}>
       {deadline}
     </span>
   )

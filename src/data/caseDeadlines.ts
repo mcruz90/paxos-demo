@@ -13,14 +13,28 @@ export interface DerivedCaseDeadline {
 }
 
 const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const
-const CIGNA_APPEAL_WINDOW_DAYS = 180
+
+const APPEAL_WINDOW_BY_SCENARIO: Record<string, { windowDays: number; source: string }> = {
+  'novo-ozempic': {
+    windowDays: 180,
+    source: '180 calendar days from denial (stated in Ozempic denial letter, scenarios_ozempic.ts:97)',
+  },
+  'gilead-livdelzi': {
+    windowDays: 180,
+    source: 'assumed 180-day window, not stated in the letter',
+  },
+  'humira-cigna': {
+    windowDays: 180,
+    source: 'assumed 180-day window, not stated in the letter',
+  },
+}
 
 function isoToUtcDay(iso: string): number {
   const [y, m, d] = iso.split('-').map(Number)
   return Math.floor(Date.UTC(y, m - 1, d) / 86_400_000)
 }
 
-function addDaysIso(iso: string, days: number): string {
+export function addDaysIso(iso: string, days: number): string {
   const [y, m, d] = iso.split('-').map(Number)
   const dt = new Date(Date.UTC(y, m - 1, d + days))
   return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`
@@ -61,16 +75,17 @@ export function deriveCaseDeadline(
     return noDeadline('No payer filing deadline for unfiled commercial initial PA (regulatoryClocks.ts: commercial benefit/plan rule unverified)')
   }
   const denialEvent = scenario.timeline?.find(e => e.label === 'Denial' && e.date && e.date !== 'Pending')
-  if (denialEvent && scenario.plan.toLowerCase().includes('cigna')) {
+  const rule = APPEAL_WINDOW_BY_SCENARIO[scenario.id]
+  if (denialEvent && rule) {
     const eventDateIso = normalizeDateToIso(denialEvent.date)
-    const dueDateIso = addDaysIso(eventDateIso, CIGNA_APPEAL_WINDOW_DAYS)
+    const dueDateIso = addDaysIso(eventDateIso, rule.windowDays)
     const deltaDays = isoToUtcDay(dueDateIso) - isoToUtcDay(normalizeDateToIso(anchorToday))
     const { deadline, urgency } = formatWindowLabel(deltaDays, dueDateIso)
     return {
       eventLabel: denialEvent.label,
       eventDateIso,
-      windowDays: CIGNA_APPEAL_WINDOW_DAYS,
-      source: 'Cigna commercial internal appeal window (180 calendar days from denial; doc-denial / 29 CFR 2560.503-1(h)(3)(i))',
+      windowDays: rule.windowDays,
+      source: rule.source,
       dueDateIso,
       deadline,
       urgency,

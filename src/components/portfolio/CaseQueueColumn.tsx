@@ -1,4 +1,5 @@
 import { ArrowRight, Clock } from 'lucide-react'
+import { deriveCaseDeadline } from '../../data/caseDeadlines'
 import { getCaseStage, scenarios } from '../../data/scenarios'
 import { type CaseAssessment } from '../../lib/wire'
 import { type Client } from '../../types'
@@ -108,7 +109,7 @@ function QueueRow({
         {progressLine && <p className="text-[11px] text-slate-400 truncate" title={progressLine}>{progressLine}</p>}
       </div>
       <div className="lg:col-span-2 min-w-0 space-y-1">
-        <DueBadge deadline={client.deadline} urgency={client.urgency} />
+        <DueBadge deadline={client.deadline} urgency={client.urgency} title={deriveCaseDeadline(scenario).source} />
         <p className="text-[10px] text-slate-500 flex items-start gap-1 leading-tight">
           <Clock className="w-3 h-3 shrink-0 mt-0.5" />
           <span className="leading-tight" title={clock.authority}>{clock.authority} · {clock.windowLabel}</span>
