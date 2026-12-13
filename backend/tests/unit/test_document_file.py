@@ -1,5 +1,5 @@
-import pytest
 import pymupdf
+import pytest
 
 from etl.document_file import DocumentError, inspect_file
 

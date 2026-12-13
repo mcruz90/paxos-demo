@@ -34,3 +34,19 @@ def test_document_replay_conflict_and_erasure(browser):
     assert upload(client, path).status_code == 404
     with connection_for(target) as conn:
         assert conn.execute("SELECT count(*) FROM case_documents").fetchone() == (0,)
+
+
+def test_rejects_invalid_content_without_storing_bytes(browser):
+    import pymupdf
+
+    client, target = browser
+    case = client.post(ROOT, json=KEY).json()["case_id"]
+    path = f"{ROOT}/{case}/documents/{uuid4()}/file"
+    with pymupdf.open() as doc:
+        doc.new_page()
+        pdf = doc.tobytes(encryption=pymupdf.PDF_ENCRYPT_AES_256, owner_pw="owner")
+    for raw, status in [(pdf, 422), (b"PK\x03\x04", 415), (b"x" * (10 * 1024**2 + 1), 413)]:
+        result = upload(client, path, raw)
+        assert result.status_code == status, result.text
+    with connection_for(target) as conn:
+        assert conn.execute("SELECT count(*) FROM case_documents").fetchone() == (0,)

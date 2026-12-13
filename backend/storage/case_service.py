@@ -28,13 +28,13 @@ class CaseService:
         self.audit_store = audit_store
 
     @contextmanager
-    def _authorized(self, patient_ref: str) -> Iterator[tuple[CaseRepository, CaseAccess]]:
+    def authorized_case(self, patient_ref: str) -> Iterator[tuple[CaseRepository, CaseAccess]]:
         with checked_connection(self.config) as conn:
             grant = resolve_case_access(conn, self.identity, patient_ref)
             yield CaseRepository(conn), grant
 
     def create(self, patient_ref: str, command: CaseCreateRequest) -> CaseRecord:
-        with self._authorized(patient_ref) as (repo, grant):
+        with self.authorized_case(patient_ref) as (repo, grant):
             result = repo.create_case(grant, command)
         # The connection context has committed successfully before this return.
         return result
@@ -46,14 +46,14 @@ class CaseService:
         return receipt
 
     def read(self, patient_ref: str, case_id: str) -> CaseRecord:
-        with self._authorized(patient_ref) as (repo, grant):
+        with self.authorized_case(patient_ref) as (repo, grant):
             result = repo.read_case(grant, case_id)
             if result is None:
                 raise CaseAccessDenied()
         return result
 
     def events(self, patient_ref: str, case_id: str) -> tuple[CaseEventRecord, ...]:
-        with self._authorized(patient_ref) as (repo, grant):
+        with self.authorized_case(patient_ref) as (repo, grant):
             if repo.read_case(grant, case_id) is None:
                 raise CaseAccessDenied()
             result = repo.events_for_case(grant, case_id)
@@ -72,5 +72,5 @@ class CaseService:
     def discovery(
         self, patient_ref: str, case_id: str, *, write: bool = False
     ) -> Iterator[DiscoveryStore]:
-        with self._authorized(patient_ref) as (repo, grant):
+        with self.authorized_case(patient_ref) as (repo, grant):
             yield DiscoveryStore(repo.connection, grant, case_id, write)

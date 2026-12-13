@@ -7,6 +7,7 @@ from models.case_erasure import ErasureReceipt
 from storage.case_authorization import CaseAccessDenied, resolve_case_access
 
 _CASE_TABLES = (
+    "case_documents",
     "case_artifact_review_events",
     "case_artifact_reviews",
     "case_artifact_versions",
