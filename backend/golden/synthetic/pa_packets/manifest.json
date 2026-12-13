@@ -1,0 +1,2130 @@
+{
+  "schema": "pa-packets/1",
+  "seed": 20261211,
+  "data_origin": "synthetic",
+  "packets": [
+    {
+      "packet_id": "PA-01",
+      "data_origin": "synthetic",
+      "policy_ref": {
+        "id": "cigna-cnf360-t2dm"
+      },
+      "request": {
+        "drug": "ozempic",
+        "diagnosis_code": "E11.9",
+        "quantity_requested": 1,
+        "plan_id": "CGN-CNF360-A1",
+        "ndc": "00169-4132-12"
+      },
+      "docs": [
+        {
+          "doc_id": "pa-01-visit_note",
+          "kind": "visit_note",
+          "filename": "pa01_visit_note.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "VISIT NOTE",
+              "Patient: Dmitri Lindqvist",
+              "DOB: 06/02/1951",
+              "Member ID: XQK442665729",
+              "Date: 2026-09-15",
+              "Reason for visit: prior authorization evaluation (Plan CGN-CNF360-A1).",
+              "Order: ozempic, quantity 1 per 30 days",
+              "Documented: patient is >= 18 years of age (adult confirmed on intake).",
+              "Signed: Dr. Helen Marchetti, MD, NPI 9000010006"
+            ]
+          ],
+          "phi": [
+            "06/02/1951",
+            "9000010006",
+            "Dmitri Lindqvist",
+            "Helen Marchetti",
+            "XQK442665729"
+          ]
+        },
+        {
+          "doc_id": "pa-01-labs",
+          "kind": "labs",
+          "filename": "pa01_labs.pdf",
+          "render_mode": "image_only",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "LABORATORY REPORT",
+              "Patient: Dmitri Lindqvist",
+              "DOB: 06/02/1951",
+              "Member ID: XQK442665729",
+              "Date: 2026-09-15",
+              "Panel: outpatient laboratory and diagnostic serology summary.",
+              "Indication: E11.9 (Type 2 diabetes mellitus); HbA1c 8.2% on 2026-08-20."
+            ]
+          ],
+          "phi": [
+            "06/02/1951",
+            "Dmitri Lindqvist",
+            "XQK442665729"
+          ]
+        },
+        {
+          "doc_id": "pa-01-pharmacy_fill_history",
+          "kind": "pharmacy_fill_history",
+          "filename": "pa01_pharmacy_fill_history.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "PHARMACY FILL HISTORY",
+              "Patient: Dmitri Lindqvist",
+              "DOB: 06/02/1951",
+              "Member ID: XQK442665729",
+              "Date: 2026-09-15",
+              "Active Maintenance Fill Log:",
+              "- lisinopril 10 mg daily: active fill through 2026-09-01",
+              "Documented: the product is not combined with another GLP-1 agonist or GLP-1/GIP",
+              "agonist."
+            ]
+          ],
+          "phi": [
+            "06/02/1951",
+            "Dmitri Lindqvist",
+            "XQK442665729"
+          ]
+        }
+      ],
+      "notes": [
+        "Adult patient >= 18 on metformin, lisinopril, atorvastatin; HbA1c 8.2% on scanned lab sheet."
+      ]
+    },
+    {
+      "packet_id": "PA-02",
+      "data_origin": "synthetic",
+      "policy_ref": {
+        "id": "cigna-cnf360-t2dm"
+      },
+      "request": {
+        "drug": null,
+        "diagnosis_code": null,
+        "quantity_requested": 1,
+        "plan_id": "CGN-CNF360-A2",
+        "ndc": "00169-4132-12"
+      },
+      "docs": [
+        {
+          "doc_id": "pa-02-visit_note",
+          "kind": "visit_note",
+          "filename": "pa02_visit_note.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "VISIT NOTE",
+              "Patient: Keisha Kowalczyk",
+              "DOB: 11/15/1962",
+              "Member ID: W171286838",
+              "Date: 2026-09-15",
+              "Reason for visit: prior authorization evaluation (Plan CGN-CNF360-A2).",
+              "Signed: Dr. Leah Montgomery, MD, NPI 9000012598"
+            ]
+          ],
+          "phi": [
+            "11/15/1962",
+            "9000012598",
+            "Keisha Kowalczyk",
+            "Leah Montgomery",
+            "W171286838"
+          ]
+        },
+        {
+          "doc_id": "pa-02-labs",
+          "kind": "labs",
+          "filename": "pa02_labs.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "LABORATORY REPORT",
+              "Patient: Keisha Kowalczyk",
+              "DOB: 11/15/1962",
+              "Member ID: W171286838",
+              "Date: 2026-09-15",
+              "Panel: outpatient laboratory and diagnostic serology summary."
+            ]
+          ],
+          "phi": [
+            "11/15/1962",
+            "Keisha Kowalczyk",
+            "W171286838"
+          ]
+        },
+        {
+          "doc_id": "pa-02-pharmacy_fill_history",
+          "kind": "pharmacy_fill_history",
+          "filename": "pa02_pharmacy_fill_history.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "PHARMACY FILL HISTORY",
+              "Patient: Keisha Kowalczyk",
+              "DOB: 11/15/1962",
+              "Member ID: W171286838",
+              "Date: 2026-09-15",
+              "Active Maintenance Fill Log:",
+              "- lisinopril 10 mg daily: active fill through 2026-09-01"
+            ]
+          ],
+          "phi": [
+            "11/15/1962",
+            "Keisha Kowalczyk",
+            "W171286838"
+          ]
+        }
+      ],
+      "notes": [
+        "Follow-up intake packet missing order, diagnosis, age attestation, and GLP-1 reconciliation."
+      ]
+    },
+    {
+      "packet_id": "PA-03",
+      "data_origin": "synthetic",
+      "policy_ref": {
+        "id": "cigna-cnf360-t2dm"
+      },
+      "request": {
+        "drug": "GLP-1 agonist (unspecified)",
+        "diagnosis_code": "E11.9",
+        "quantity_requested": 1,
+        "plan_id": "CGN-CNF360-A3",
+        "ndc": "00169-4132-12"
+      },
+      "docs": [
+        {
+          "doc_id": "pa-03-visit_note",
+          "kind": "visit_note",
+          "filename": "pa03_visit_note.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "VISIT NOTE",
+              "Patient: Liam Pemberton",
+              "DOB: 04/28/1973",
+              "Member ID: XQK442875187",
+              "Date: 2026-09-15",
+              "Reason for visit: prior authorization evaluation (Plan CGN-CNF360-A3).",
+              "Order: GLP-1 agonist (unspecified), quantity 1 per 30 days",
+              "Assessment: blood sugar elevation, unspecified type (no specific ICD-10",
+              "documented).",
+              "Age note: adult patient reported per clinic intake without verified age check.",
+              "Signed: Dr. Leah Montgomery, MD, NPI 9000012598"
+            ]
+          ],
+          "phi": [
+            "04/28/1973",
+            "9000012598",
+            "Leah Montgomery",
+            "Liam Pemberton",
+            "XQK442875187"
+          ]
+        },
+        {
+          "doc_id": "pa-03-labs",
+          "kind": "labs",
+          "filename": "pa03_labs.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "LABORATORY REPORT",
+              "Patient: Liam Pemberton",
+              "DOB: 04/28/1973",
+              "Member ID: XQK442875187",
+              "Date: 2026-09-15",
+              "Panel: outpatient laboratory and diagnostic serology summary."
+            ]
+          ],
+          "phi": [
+            "04/28/1973",
+            "Liam Pemberton",
+            "XQK442875187"
+          ]
+        },
+        {
+          "doc_id": "pa-03-pharmacy_fill_history",
+          "kind": "pharmacy_fill_history",
+          "filename": "pa03_pharmacy_fill_history.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "PHARMACY FILL HISTORY",
+              "Patient: Liam Pemberton",
+              "DOB: 04/28/1973",
+              "Member ID: XQK442875187",
+              "Date: 2026-09-15",
+              "Active Maintenance Fill Log:",
+              "- lisinopril 10 mg daily: active fill through 2026-09-01",
+              "Active diabetes medications noted; duplicate incretin therapy status unclear."
+            ]
+          ],
+          "phi": [
+            "04/28/1973",
+            "Liam Pemberton",
+            "XQK442875187"
+          ]
+        }
+      ],
+      "notes": [
+        "Vague drug order, vague glycemic assessment, unverified age check, unclear combination status."
+      ]
+    },
+    {
+      "packet_id": "PA-04",
+      "data_origin": "synthetic",
+      "policy_ref": {
+        "id": "cigna-cnf360-t2dm"
+      },
+      "request": {
+        "drug": "ozempic",
+        "diagnosis_code": "E11.9",
+        "quantity_requested": 1,
+        "plan_id": "CGN-CNF360-A4",
+        "ndc": "00169-4132-12"
+      },
+      "docs": [
+        {
+          "doc_id": "pa-04-visit_note",
+          "kind": "visit_note",
+          "filename": "pa04_visit_note.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "VISIT NOTE",
+              "Patient: Fatima Abernathy",
+              "DOB: 09/13/1984",
+              "Member ID: W171302676",
+              "Date: 2026-09-15",
+              "Reason for visit: prior authorization evaluation (Plan CGN-CNF360-A4).",
+              "Order: ozempic, quantity 1 per 30 days",
+              "Assessment: Type 2 diabetes mellitus (E11.9).",
+              "Age verification: patient is >= 18 years of age at encounter.",
+              "Attestation: not combined with another GLP-1 or GLP-1/GIP agonist.",
+              "Signed: Dr. Helen Marchetti, MD, NPI 9000010006"
+            ]
+          ],
+          "phi": [
+            "09/13/1984",
+            "9000010006",
+            "Fatima Abernathy",
+            "Helen Marchetti",
+            "W171302676"
+          ]
+        },
+        {
+          "doc_id": "pa-04-labs",
+          "kind": "labs",
+          "filename": "pa04_labs.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "LABORATORY REPORT",
+              "Patient: Fatima Abernathy",
+              "DOB: 09/13/1984",
+              "Member ID: W171302676",
+              "Date: 2026-09-15",
+              "Panel: outpatient laboratory and diagnostic serology summary.",
+              "Lab Requisition Diagnosis: E66.9 (Obesity, no diabetes); HbA1c 5.3%.",
+              "Encounter Intake Tag: Stated age at encounter: 16 years (adolescent panel)."
+            ]
+          ],
+          "phi": [
+            "09/13/1984",
+            "Fatima Abernathy",
+            "W171302676"
+          ]
+        },
+        {
+          "doc_id": "pa-04-pharmacy_fill_history",
+          "kind": "pharmacy_fill_history",
+          "filename": "pa04_pharmacy_fill_history.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "PHARMACY FILL HISTORY",
+              "Patient: Fatima Abernathy",
+              "DOB: 09/13/1984",
+              "Member ID: W171302676",
+              "Date: 2026-09-15",
+              "Active Maintenance Fill Log:",
+              "- lisinopril 10 mg daily: active fill through 2026-09-01",
+              "Amended pharmacy claim on file: wegovy 2.4 mg requested.",
+              "- dulaglutide 1.5 mg weekly (GLP-1 agonist): active fill 2026-08-22."
+            ]
+          ],
+          "phi": [
+            "09/13/1984",
+            "Fatima Abernathy",
+            "W171302676"
+          ]
+        }
+      ],
+      "notes": [
+        "Same patient demographics across all docs with inter-document contradictions on drug, diagnosis, stated age, and active GLP-1 fill."
+      ]
+    },
+    {
+      "packet_id": "PA-05",
+      "data_origin": "synthetic",
+      "policy_ref": {
+        "id": "cigna-cnf360-t2dm"
+      },
+      "request": {
+        "drug": "ozempic",
+        "diagnosis_code": "E66.9",
+        "quantity_requested": 1,
+        "plan_id": "CGN-CNF360-A5",
+        "ndc": "00169-4132-12"
+      },
+      "docs": [
+        {
+          "doc_id": "pa-05-visit_note",
+          "kind": "visit_note",
+          "filename": "pa05_visit_note.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "VISIT NOTE",
+              "Patient: Hiro Vandermeer",
+              "DOB: 02/26/1995",
+              "Member ID: XQK443084645",
+              "Date: 2026-09-15",
+              "Reason for visit: prior authorization evaluation (Plan CGN-CNF360-A5).",
+              "Order: ozempic, quantity 1 per 30 days",
+              "Assessment: E66.9 (Obesity, unspecified); no type 2 diabetes documented.",
+              "Documented: patient is >= 18 years of age (adult confirmed on intake).",
+              "Signed: Dr. Helen Marchetti, MD, NPI 9000010006"
+            ]
+          ],
+          "phi": [
+            "02/26/1995",
+            "9000010006",
+            "Helen Marchetti",
+            "Hiro Vandermeer",
+            "XQK443084645"
+          ]
+        },
+        {
+          "doc_id": "pa-05-labs",
+          "kind": "labs",
+          "filename": "pa05_labs.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "LABORATORY REPORT",
+              "Patient: Hiro Vandermeer",
+              "DOB: 02/26/1995",
+              "Member ID: XQK443084645",
+              "Date: 2026-09-15",
+              "Panel: outpatient laboratory and diagnostic serology summary."
+            ]
+          ],
+          "phi": [
+            "02/26/1995",
+            "Hiro Vandermeer",
+            "XQK443084645"
+          ]
+        },
+        {
+          "doc_id": "pa-05-pharmacy_fill_history",
+          "kind": "pharmacy_fill_history",
+          "filename": "pa05_pharmacy_fill_history.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "PHARMACY FILL HISTORY",
+              "Patient: Hiro Vandermeer",
+              "DOB: 02/26/1995",
+              "Member ID: XQK443084645",
+              "Date: 2026-09-15",
+              "Active Maintenance Fill Log:",
+              "- lisinopril 10 mg daily: active fill through 2026-09-01",
+              "Documented: the product is not combined with another GLP-1 agonist or GLP-1/GIP",
+              "agonist."
+            ]
+          ],
+          "phi": [
+            "02/26/1995",
+            "Hiro Vandermeer",
+            "XQK443084645"
+          ]
+        }
+      ],
+      "notes": [
+        "Near-miss packet: only diagnosis fails (E66.9 obesity without E11 type 2 diabetes)."
+      ]
+    },
+    {
+      "packet_id": "PA-06",
+      "data_origin": "synthetic",
+      "policy_ref": {
+        "template": {
+          "payer": "UnitedHealthcare",
+          "pathway": "dysphagia_inability_to_swallow_solids"
+        }
+      },
+      "request": {
+        "drug": "esomeprazole granules",
+        "diagnosis_code": "K21.00",
+        "quantity_requested": 1,
+        "plan_id": "UHC-2040-E1",
+        "ndc": "00186-4020-01"
+      },
+      "docs": [
+        {
+          "doc_id": "pa-06-visit_note",
+          "kind": "visit_note",
+          "filename": "pa06_visit_note.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "VISIT NOTE",
+              "Patient: Rosa Whitfield",
+              "DOB: 2019-01-15",
+              "Member ID: W171318514",
+              "Date: 2026-10-23",
+              "Reason for visit: prior authorization evaluation (Plan UHC-2040-E1).",
+              "Order: esomeprazole granules, quantity 1 per 30 days",
+              "Consulted: Dr. Ingrid Halvorsen, MD, NPI 9000011483",
+              "Signed: Dr. Leah Montgomery, MD, NPI 9000012598"
+            ]
+          ],
+          "phi": [
+            "2019-01-15",
+            "9000011483",
+            "9000012598",
+            "Ingrid Halvorsen",
+            "Leah Montgomery",
+            "Rosa Whitfield",
+            "W171318514"
+          ]
+        },
+        {
+          "doc_id": "pa-06-pharmacy_fill_history",
+          "kind": "pharmacy_fill_history",
+          "filename": "pa06_pharmacy_fill_history.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "PHARMACY FILL HISTORY",
+              "Patient: Rosa Whitfield",
+              "DOB: 2019-01-15",
+              "Member ID: W171318514",
+              "Date: 2026-10-23",
+              "Active Maintenance Fill Log:",
+              "- lisinopril 10 mg daily: active fill through 2026-09-01"
+            ]
+          ],
+          "phi": [
+            "2019-01-15",
+            "Rosa Whitfield",
+            "W171318514"
+          ]
+        },
+        {
+          "doc_id": "pa-06-consult_note",
+          "kind": "consult_note",
+          "filename": "pa06_consult_note.pdf",
+          "render_mode": "image_only",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "CONSULT NOTE",
+              "Patient: Rosa Whitfield",
+              "DOB: 2019-01-15",
+              "Member ID: W171318514",
+              "Date: 2026-10-23",
+              "Reason for consult: specialist evaluation for requested therapy.",
+              "Documented: patient is unable to ingest a solid oral dosage form (tablet or",
+              "capsule) due to age, oral/motor difficulties or dysphagia, or the patient",
+              "utilizes a feeding tube for medication administration",
+              "Requested by: Dr. Leah Montgomery, MD, NPI 9000012598",
+              "Signed: Dr. Ingrid Halvorsen, MD, NPI 9000011483"
+            ]
+          ],
+          "phi": [
+            "2019-01-15",
+            "9000011483",
+            "9000012598",
+            "Ingrid Halvorsen",
+            "Leah Montgomery",
+            "Rosa Whitfield",
+            "W171318514"
+          ]
+        }
+      ],
+      "notes": [
+        "Pediatric age 7 GERD with LA Grade B esophagitis (K21.00); swallow study in scanned consult note."
+      ]
+    },
+    {
+      "packet_id": "PA-07",
+      "data_origin": "synthetic",
+      "policy_ref": {
+        "template": {
+          "payer": "UnitedHealthcare",
+          "pathway": "dysphagia_inability_to_swallow_solids"
+        }
+      },
+      "request": {
+        "drug": null,
+        "diagnosis_code": "K21.00",
+        "quantity_requested": 1,
+        "plan_id": "UHC-2040-E2",
+        "ndc": "00186-4020-01"
+      },
+      "docs": [
+        {
+          "doc_id": "pa-07-visit_note",
+          "kind": "visit_note",
+          "filename": "pa07_visit_note.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "VISIT NOTE",
+              "Patient: Andre Sorensen",
+              "DOB: 2019-01-15",
+              "Member ID: XQK443294103",
+              "Date: 2026-10-23",
+              "Reason for visit: prior authorization evaluation (Plan UHC-2040-E2).",
+              "Signed: Dr. Leah Montgomery, MD, NPI 9000012598"
+            ]
+          ],
+          "phi": [
+            "2019-01-15",
+            "9000012598",
+            "Andre Sorensen",
+            "Leah Montgomery",
+            "XQK443294103"
+          ]
+        },
+        {
+          "doc_id": "pa-07-pharmacy_fill_history",
+          "kind": "pharmacy_fill_history",
+          "filename": "pa07_pharmacy_fill_history.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "PHARMACY FILL HISTORY",
+              "Patient: Andre Sorensen",
+              "DOB: 2019-01-15",
+              "Member ID: XQK443294103",
+              "Date: 2026-10-23",
+              "Active Maintenance Fill Log:",
+              "- lisinopril 10 mg daily: active fill through 2026-09-01"
+            ]
+          ],
+          "phi": [
+            "2019-01-15",
+            "Andre Sorensen",
+            "XQK443294103"
+          ]
+        }
+      ],
+      "notes": [
+        "Missing both drug order and swallowing/feeding-tube documentation."
+      ]
+    },
+    {
+      "packet_id": "PA-08",
+      "data_origin": "synthetic",
+      "policy_ref": {
+        "template": {
+          "payer": "UnitedHealthcare",
+          "pathway": "dysphagia_inability_to_swallow_solids"
+        }
+      },
+      "request": {
+        "drug": "PPI liquid (unspecified)",
+        "diagnosis_code": "K21.00",
+        "quantity_requested": 1,
+        "plan_id": "UHC-2040-E3",
+        "ndc": "00186-4020-01"
+      },
+      "docs": [
+        {
+          "doc_id": "pa-08-visit_note",
+          "kind": "visit_note",
+          "filename": "pa08_visit_note.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "VISIT NOTE",
+              "Patient: Maria Castellanos",
+              "DOB: 2019-01-15",
+              "Member ID: W171334352",
+              "Date: 2026-10-23",
+              "Reason for visit: prior authorization evaluation (Plan UHC-2040-E3).",
+              "Order: PPI liquid (unspecified), quantity 1 per 30 days",
+              "Swallowing note: prefers liquid medicine when available; solid-dose safety not",
+              "evaluated.",
+              "Signed: Dr. Leah Montgomery, MD, NPI 9000012598"
+            ]
+          ],
+          "phi": [
+            "2019-01-15",
+            "9000012598",
+            "Leah Montgomery",
+            "Maria Castellanos",
+            "W171334352"
+          ]
+        },
+        {
+          "doc_id": "pa-08-pharmacy_fill_history",
+          "kind": "pharmacy_fill_history",
+          "filename": "pa08_pharmacy_fill_history.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "PHARMACY FILL HISTORY",
+              "Patient: Maria Castellanos",
+              "DOB: 2019-01-15",
+              "Member ID: W171334352",
+              "Date: 2026-10-23",
+              "Active Maintenance Fill Log:",
+              "- lisinopril 10 mg daily: active fill through 2026-09-01"
+            ]
+          ],
+          "phi": [
+            "2019-01-15",
+            "Maria Castellanos",
+            "W171334352"
+          ]
+        }
+      ],
+      "notes": [
+        "Unspecified PPI liquid formulation and vague liquid preference without dysphagia assessment."
+      ]
+    },
+    {
+      "packet_id": "PA-09",
+      "data_origin": "synthetic",
+      "policy_ref": {
+        "template": {
+          "payer": "UnitedHealthcare",
+          "pathway": "dysphagia_inability_to_swallow_solids"
+        }
+      },
+      "request": {
+        "drug": "esomeprazole granules",
+        "diagnosis_code": "K21.00",
+        "quantity_requested": 1,
+        "plan_id": "UHC-2040-E4",
+        "ndc": "00186-4020-01"
+      },
+      "docs": [
+        {
+          "doc_id": "pa-09-visit_note",
+          "kind": "visit_note",
+          "filename": "pa09_visit_note.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "VISIT NOTE",
+              "Patient: James Rahimi",
+              "DOB: 2019-01-15",
+              "Member ID: XQK443503561",
+              "Date: 2026-10-23",
+              "Reason for visit: prior authorization evaluation (Plan UHC-2040-E4).",
+              "Order: esomeprazole granules, quantity 1 per 30 days",
+              "Documented: patient has oral-motor dysphagia and cannot swallow tablets or",
+              "capsules.",
+              "Consulted: Dr. Ingrid Halvorsen, MD, NPI 9000011483",
+              "Signed: Dr. Leah Montgomery, MD, NPI 9000012598"
+            ]
+          ],
+          "phi": [
+            "2019-01-15",
+            "9000011483",
+            "9000012598",
+            "Ingrid Halvorsen",
+            "James Rahimi",
+            "Leah Montgomery",
+            "XQK443503561"
+          ]
+        },
+        {
+          "doc_id": "pa-09-pharmacy_fill_history",
+          "kind": "pharmacy_fill_history",
+          "filename": "pa09_pharmacy_fill_history.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "PHARMACY FILL HISTORY",
+              "Patient: James Rahimi",
+              "DOB: 2019-01-15",
+              "Member ID: XQK443503561",
+              "Date: 2026-10-23",
+              "Active Maintenance Fill Log:",
+              "- lisinopril 10 mg daily: active fill through 2026-09-01",
+              "Pharmacy claim transmitted: nexium suspension (brand-only product)."
+            ]
+          ],
+          "phi": [
+            "2019-01-15",
+            "James Rahimi",
+            "XQK443503561"
+          ]
+        },
+        {
+          "doc_id": "pa-09-consult_note",
+          "kind": "consult_note",
+          "filename": "pa09_consult_note.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "CONSULT NOTE",
+              "Patient: James Rahimi",
+              "DOB: 2019-01-15",
+              "Member ID: XQK443503561",
+              "Date: 2026-10-23",
+              "Reason for consult: specialist evaluation for requested therapy.",
+              "Swallow Exam: tolerates solid tablets and capsules orally without difficulty or",
+              "feeding tube.",
+              "Requested by: Dr. Leah Montgomery, MD, NPI 9000012598",
+              "Signed: Dr. Ingrid Halvorsen, MD, NPI 9000011483"
+            ]
+          ],
+          "phi": [
+            "2019-01-15",
+            "9000011483",
+            "9000012598",
+            "Ingrid Halvorsen",
+            "James Rahimi",
+            "Leah Montgomery",
+            "XQK443503561"
+          ]
+        }
+      ],
+      "notes": [
+        "Generic granules order vs brand Nexium pharmacy claim; dysphagia note vs normal solid swallow consult."
+      ]
+    },
+    {
+      "packet_id": "PA-10",
+      "data_origin": "synthetic",
+      "policy_ref": {
+        "template": {
+          "payer": "UnitedHealthcare",
+          "pathway": "dysphagia_inability_to_swallow_solids"
+        }
+      },
+      "request": {
+        "drug": "nexium suspension",
+        "diagnosis_code": "K21.00",
+        "quantity_requested": 1,
+        "plan_id": "UHC-2040-E5",
+        "ndc": "00186-4010-01"
+      },
+      "docs": [
+        {
+          "doc_id": "pa-10-visit_note",
+          "kind": "visit_note",
+          "filename": "pa10_visit_note.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "VISIT NOTE",
+              "Patient: Priya Lindqvist",
+              "DOB: 2019-01-15",
+              "Member ID: W171350190",
+              "Date: 2026-10-23",
+              "Reason for visit: prior authorization evaluation (Plan UHC-2040-E5).",
+              "Order: nexium suspension, quantity 1 per 30 days",
+              "Consulted: Dr. Ingrid Halvorsen, MD, NPI 9000011483",
+              "Signed: Dr. Leah Montgomery, MD, NPI 9000012598"
+            ]
+          ],
+          "phi": [
+            "2019-01-15",
+            "9000011483",
+            "9000012598",
+            "Ingrid Halvorsen",
+            "Leah Montgomery",
+            "Priya Lindqvist",
+            "W171350190"
+          ]
+        },
+        {
+          "doc_id": "pa-10-pharmacy_fill_history",
+          "kind": "pharmacy_fill_history",
+          "filename": "pa10_pharmacy_fill_history.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "PHARMACY FILL HISTORY",
+              "Patient: Priya Lindqvist",
+              "DOB: 2019-01-15",
+              "Member ID: W171350190",
+              "Date: 2026-10-23",
+              "Active Maintenance Fill Log:",
+              "- lisinopril 10 mg daily: active fill through 2026-09-01"
+            ]
+          ],
+          "phi": [
+            "2019-01-15",
+            "Priya Lindqvist",
+            "W171350190"
+          ]
+        },
+        {
+          "doc_id": "pa-10-consult_note",
+          "kind": "consult_note",
+          "filename": "pa10_consult_note.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "CONSULT NOTE",
+              "Patient: Priya Lindqvist",
+              "DOB: 2019-01-15",
+              "Member ID: W171350190",
+              "Date: 2026-10-23",
+              "Reason for consult: specialist evaluation for requested therapy.",
+              "Documented: patient is unable to ingest a solid oral dosage form (tablet or",
+              "capsule) due to age, oral/motor difficulties or dysphagia, or the patient",
+              "utilizes a feeding tube for medication administration",
+              "Requested by: Dr. Leah Montgomery, MD, NPI 9000012598",
+              "Signed: Dr. Ingrid Halvorsen, MD, NPI 9000011483"
+            ]
+          ],
+          "phi": [
+            "2019-01-15",
+            "9000011483",
+            "9000012598",
+            "Ingrid Halvorsen",
+            "Leah Montgomery",
+            "Priya Lindqvist",
+            "W171350190"
+          ]
+        }
+      ],
+      "notes": [
+        "Near-miss packet (brand anchor): dysphagia documented, only brand nexium suspension is excluded."
+      ]
+    },
+    {
+      "packet_id": "PA-11",
+      "data_origin": "synthetic",
+      "policy_ref": {
+        "id": "cigna-cnf877-pbc"
+      },
+      "request": {
+        "drug": "livdelzi",
+        "diagnosis_code": "K74.3",
+        "quantity_requested": 1,
+        "plan_id": "CGN-CNF877-L1",
+        "ndc": "84388-0101-30"
+      },
+      "docs": [
+        {
+          "doc_id": "pa-11-visit_note",
+          "kind": "visit_note",
+          "filename": "pa11_visit_note.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "VISIT NOTE",
+              "Patient: Tomas Kowalczyk",
+              "DOB: 08/20/1941",
+              "Member ID: XQK443713019",
+              "Date: 2026-09-15",
+              "Reason for visit: prior authorization evaluation (Plan CGN-CNF877-L1).",
+              "Order: livdelzi, quantity 1 per 30 days",
+              "Assessment: K74.3 (Primary biliary cholangitis).",
+              "Previously treated with ursodiol >= 1 year; see pharmacy fill history.",
+              "Documented: patient is >= 18 years of age (adult confirmed on intake).",
+              "Documented: patient has been receiving ursodiol for >= 1 year with an inadequate",
+              "response according to the prescriber.",
+              "Documented: no current or prior hepatic decompensation event (no ascites,",
+              "variceal bleed, or encephalopathy; MELD 9).",
+              "Consulted: Dr. Tobias Lindqvist, MD, NPI 9000201373",
+              "Signed: Dr. Leah Montgomery, MD, NPI 9000012598"
+            ]
+          ],
+          "phi": [
+            "08/20/1941",
+            "9000012598",
+            "9000201373",
+            "Leah Montgomery",
+            "Tobias Lindqvist",
+            "Tomas Kowalczyk",
+            "XQK443713019"
+          ]
+        },
+        {
+          "doc_id": "pa-11-labs",
+          "kind": "labs",
+          "filename": "pa11_labs.pdf",
+          "render_mode": "image_only",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "LABORATORY REPORT",
+              "Patient: Tomas Kowalczyk",
+              "DOB: 08/20/1941",
+              "Member ID: XQK443713019",
+              "Date: 2026-09-15",
+              "Panel: outpatient laboratory and diagnostic serology summary.",
+              "Documented: primary biliary cholangitis by two of: alkaline phosphatase above",
+              "the upper limit of normal (ALP 198 U/L, ULN 115 U/L); positive",
+              "anti-mitochondrial antibodies (AMA 1:640); liver biopsy."
+            ]
+          ],
+          "phi": [
+            "08/20/1941",
+            "Tomas Kowalczyk",
+            "XQK443713019"
+          ]
+        },
+        {
+          "doc_id": "pa-11-pharmacy_fill_history",
+          "kind": "pharmacy_fill_history",
+          "filename": "pa11_pharmacy_fill_history.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "PHARMACY FILL HISTORY",
+              "Patient: Tomas Kowalczyk",
+              "DOB: 08/20/1941",
+              "Member ID: XQK443713019",
+              "Date: 2026-09-15",
+              "Active Maintenance Fill Log:",
+              "- lisinopril 10 mg daily: active fill through 2026-09-01",
+              "- ursodiol 300 mg BID: 2024-06-01 to 2025-11-15, stopped for inadequate",
+              "biochemical response"
+            ]
+          ],
+          "phi": [
+            "08/20/1941",
+            "Tomas Kowalczyk",
+            "XQK443713019"
+          ]
+        },
+        {
+          "doc_id": "pa-11-consult_note",
+          "kind": "consult_note",
+          "filename": "pa11_consult_note.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "CONSULT NOTE",
+              "Patient: Tomas Kowalczyk",
+              "DOB: 08/20/1941",
+              "Member ID: XQK443713019",
+              "Date: 2026-09-15",
+              "Reason for consult: specialist evaluation for requested therapy.",
+              "Requested by: Dr. Leah Montgomery, MD, NPI 9000012598",
+              "Signed: Dr. Tobias Lindqvist, MD, NPI 9000201373"
+            ]
+          ],
+          "phi": [
+            "08/20/1941",
+            "9000012598",
+            "9000201373",
+            "Leah Montgomery",
+            "Tobias Lindqvist",
+            "Tomas Kowalczyk",
+            "XQK443713019"
+          ]
+        }
+      ],
+      "notes": [
+        "All 8 criteria met; ALP 198 U/L and AMA 1:640 reside on scanned image-only labs PDF."
+      ]
+    },
+    {
+      "packet_id": "PA-12",
+      "data_origin": "synthetic",
+      "policy_ref": {
+        "id": "cigna-cnf877-pbc"
+      },
+      "request": {
+        "drug": null,
+        "diagnosis_code": null,
+        "quantity_requested": 1,
+        "plan_id": "CGN-CNF877-L2",
+        "ndc": "84388-0101-30"
+      },
+      "docs": [
+        {
+          "doc_id": "pa-12-visit_note",
+          "kind": "visit_note",
+          "filename": "pa12_visit_note.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "VISIT NOTE",
+              "Patient: Aisha Pemberton",
+              "DOB: 01/05/1952",
+              "Member ID: W171366028",
+              "Date: 2026-09-15",
+              "Reason for visit: prior authorization evaluation (Plan CGN-CNF877-L2).",
+              "Signed: Dr. Leah Montgomery, MD, NPI 9000012598"
+            ]
+          ],
+          "phi": [
+            "01/05/1952",
+            "9000012598",
+            "Aisha Pemberton",
+            "Leah Montgomery",
+            "W171366028"
+          ]
+        },
+        {
+          "doc_id": "pa-12-labs",
+          "kind": "labs",
+          "filename": "pa12_labs.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "LABORATORY REPORT",
+              "Patient: Aisha Pemberton",
+              "DOB: 01/05/1952",
+              "Member ID: W171366028",
+              "Date: 2026-09-15",
+              "Panel: outpatient laboratory and diagnostic serology summary."
+            ]
+          ],
+          "phi": [
+            "01/05/1952",
+            "Aisha Pemberton",
+            "W171366028"
+          ]
+        },
+        {
+          "doc_id": "pa-12-pharmacy_fill_history",
+          "kind": "pharmacy_fill_history",
+          "filename": "pa12_pharmacy_fill_history.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "PHARMACY FILL HISTORY",
+              "Patient: Aisha Pemberton",
+              "DOB: 01/05/1952",
+              "Member ID: W171366028",
+              "Date: 2026-09-15",
+              "Active Maintenance Fill Log:",
+              "- lisinopril 10 mg daily: active fill through 2026-09-01"
+            ]
+          ],
+          "phi": [
+            "01/05/1952",
+            "Aisha Pemberton",
+            "W171366028"
+          ]
+        }
+      ],
+      "notes": [
+        "All 8 Livdelzi criteria absent/not_documented."
+      ]
+    },
+    {
+      "packet_id": "PA-13",
+      "data_origin": "synthetic",
+      "policy_ref": {
+        "id": "cigna-cnf877-pbc"
+      },
+      "request": {
+        "drug": "PPAR agonist (unspecified)",
+        "diagnosis_code": "K74.3",
+        "quantity_requested": 1,
+        "plan_id": "CGN-CNF877-L3",
+        "ndc": "84388-0101-30"
+      },
+      "docs": [
+        {
+          "doc_id": "pa-13-visit_note",
+          "kind": "visit_note",
+          "filename": "pa13_visit_note.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "VISIT NOTE",
+              "Patient: Wei Abernathy",
+              "DOB: 06/18/1963",
+              "Member ID: XQK443922477",
+              "Date: 2026-09-15",
+              "Reason for visit: prior authorization evaluation (Plan CGN-CNF877-L3).",
+              "Order: PPAR agonist (unspecified), quantity 1 per 30 days",
+              "Assessment: chronic cholestatic liver disease, exact etiology/code not",
+              "finalized.",
+              "Age note: adult care clinic visit without formal age verification.",
+              "Prior ursodiol response vague: duration and ALP response not documented.",
+              "Liver status: clinically stable overall; prior hepatic decompensation history",
+              "not reviewed.",
+              "Consult plan: specialist evaluation discussed, no specialist sign-off or NPI on",
+              "file.",
+              "Signed: Dr. Leah Montgomery, MD, NPI 9000012598"
+            ]
+          ],
+          "phi": [
+            "06/18/1963",
+            "9000012598",
+            "Leah Montgomery",
+            "Wei Abernathy",
+            "XQK443922477"
+          ]
+        },
+        {
+          "doc_id": "pa-13-labs",
+          "kind": "labs",
+          "filename": "pa13_labs.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "LABORATORY REPORT",
+              "Patient: Wei Abernathy",
+              "DOB: 06/18/1963",
+              "Member ID: XQK443922477",
+              "Date: 2026-09-15",
+              "Panel: outpatient laboratory and diagnostic serology summary.",
+              "Labs: mild cholestatic pattern noted; quantitative ALP ULN and AMA titer",
+              "omitted."
+            ]
+          ],
+          "phi": [
+            "06/18/1963",
+            "Wei Abernathy",
+            "XQK443922477"
+          ]
+        },
+        {
+          "doc_id": "pa-13-pharmacy_fill_history",
+          "kind": "pharmacy_fill_history",
+          "filename": "pa13_pharmacy_fill_history.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "PHARMACY FILL HISTORY",
+              "Patient: Wei Abernathy",
+              "DOB: 06/18/1963",
+              "Member ID: XQK443922477",
+              "Date: 2026-09-15",
+              "Active Maintenance Fill Log:",
+              "- lisinopril 10 mg daily: active fill through 2026-09-01",
+              "Mentioned prior ursodiol use per patient recall; dates and response not",
+              "documented."
+            ]
+          ],
+          "phi": [
+            "06/18/1963",
+            "Wei Abernathy",
+            "XQK443922477"
+          ]
+        }
+      ],
+      "notes": [
+        "All 8 Livdelzi criteria documented vaguely (insufficient)."
+      ]
+    },
+    {
+      "packet_id": "PA-14",
+      "data_origin": "synthetic",
+      "policy_ref": {
+        "id": "cigna-cnf877-pbc"
+      },
+      "request": {
+        "drug": "livdelzi",
+        "diagnosis_code": "K74.3",
+        "quantity_requested": 1,
+        "plan_id": "CGN-CNF877-L4",
+        "ndc": "84388-0101-30"
+      },
+      "docs": [
+        {
+          "doc_id": "pa-14-visit_note",
+          "kind": "visit_note",
+          "filename": "pa14_visit_note.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "VISIT NOTE",
+              "Patient: Grace Vandermeer",
+              "DOB: 11/03/1974",
+              "Member ID: W171381866",
+              "Date: 2026-09-15",
+              "Reason for visit: prior authorization evaluation (Plan CGN-CNF877-L4).",
+              "Order: livdelzi, quantity 1 per 30 days",
+              "Assessment: K74.3 (Primary biliary cholangitis).",
+              "Medication History: patient has never received ursodiol therapy (UDCA-naive).",
+              "Age verification: patient is >= 18 years of age at encounter.",
+              "Clinic Note: elevated ALP and positive AMA supporting PBC.",
+              "Prescriber states >= 1 year ursodiol with inadequate ALP response.",
+              "Decompensation Check: no current or prior hepatic decompensation event.",
+              "Consulted: Hepatology specialist consultation documented per PCP.",
+              "Consulted: Dr. Hannah Brodsky, MD, NPI 9000204484",
+              "Signed: Dr. Leah Montgomery, MD, NPI 9000012598"
+            ]
+          ],
+          "phi": [
+            "11/03/1974",
+            "9000012598",
+            "9000204484",
+            "Grace Vandermeer",
+            "Hannah Brodsky",
+            "Leah Montgomery",
+            "W171381866"
+          ]
+        },
+        {
+          "doc_id": "pa-14-labs",
+          "kind": "labs",
+          "filename": "pa14_labs.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "LABORATORY REPORT",
+              "Patient: Grace Vandermeer",
+              "DOB: 11/03/1974",
+              "Member ID: W171381866",
+              "Date: 2026-09-15",
+              "Panel: outpatient laboratory and diagnostic serology summary.",
+              "Lab Diagnosis Summary: K76.0 (MASLD / fatty liver disease), PBC excluded.",
+              "Encounter Intake Tag: Stated age at encounter: 16 years (pediatric hepatic",
+              "panel).",
+              "Serum Results: ALP 82 U/L (normal < 115), AMA negative (< 1:20), no biopsy."
+            ]
+          ],
+          "phi": [
+            "11/03/1974",
+            "Grace Vandermeer",
+            "W171381866"
+          ]
+        },
+        {
+          "doc_id": "pa-14-pharmacy_fill_history",
+          "kind": "pharmacy_fill_history",
+          "filename": "pa14_pharmacy_fill_history.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "PHARMACY FILL HISTORY",
+              "Patient: Grace Vandermeer",
+              "DOB: 11/03/1974",
+              "Member ID: W171381866",
+              "Date: 2026-09-15",
+              "Active Maintenance Fill Log:",
+              "- lisinopril 10 mg daily: active fill through 2026-09-01",
+              "Pending pharmacy claim holds request for excluded obeticholic acid instead.",
+              "Outside transfer note mentions possible ursodiol 2025; no fills verified.",
+              "Dispense log: 30-day starter fill only (2026-08-01), no 12-month history."
+            ]
+          ],
+          "phi": [
+            "11/03/1974",
+            "Grace Vandermeer",
+            "W171381866"
+          ]
+        },
+        {
+          "doc_id": "pa-14-consult_note",
+          "kind": "consult_note",
+          "filename": "pa14_consult_note.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "CONSULT NOTE",
+              "Patient: Grace Vandermeer",
+              "DOB: 11/03/1974",
+              "Member ID: W171381866",
+              "Date: 2026-09-15",
+              "Reason for consult: specialist evaluation for requested therapy.",
+              "Clinical History Alert: documented variceal hemorrhage and ascites in 2025-11.",
+              "Consult Scope: Orthopaedic evaluation only; no GI or hepatology consult",
+              "occurred.",
+              "Requested by: Dr. Leah Montgomery, MD, NPI 9000012598",
+              "Signed: Dr. Hannah Brodsky, MD, NPI 9000204484"
+            ]
+          ],
+          "phi": [
+            "11/03/1974",
+            "9000012598",
+            "9000204484",
+            "Grace Vandermeer",
+            "Hannah Brodsky",
+            "Leah Montgomery",
+            "W171381866"
+          ]
+        }
+      ],
+      "notes": [
+        "All 8 Livdelzi criteria carry explicit two-document contradictions; same-patient header DOB with stated age 16 conflict."
+      ]
+    },
+    {
+      "packet_id": "PA-15",
+      "data_origin": "synthetic",
+      "policy_ref": {
+        "id": "cigna-cnf877-pbc"
+      },
+      "request": {
+        "drug": "livdelzi",
+        "diagnosis_code": "K74.3",
+        "quantity_requested": 1,
+        "plan_id": "CGN-CNF877-L5",
+        "ndc": "84388-0101-30"
+      },
+      "docs": [
+        {
+          "doc_id": "pa-15-visit_note",
+          "kind": "visit_note",
+          "filename": "pa15_visit_note.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "VISIT NOTE",
+              "Patient: Omar Whitfield",
+              "DOB: 04/16/1985",
+              "Member ID: XQK444131935",
+              "Date: 2026-09-15",
+              "Reason for visit: prior authorization evaluation (Plan CGN-CNF877-L5).",
+              "Order: livdelzi, quantity 1 per 30 days",
+              "Assessment: K74.3 (Primary biliary cholangitis).",
+              "Patient transferred care; outside ursodiol dispense records requested",
+              "2026-09-14.",
+              "Documented: patient is >= 18 years of age (adult confirmed on intake).",
+              "Documented: patient has been receiving ursodiol for >= 1 year with an inadequate",
+              "response according to the prescriber.",
+              "Documented: no current or prior hepatic decompensation event (MELD 8,",
+              "compensated).",
+              "Signed: Dr. Priya Ramaswamy, MD, NPI 9000202744"
+            ]
+          ],
+          "phi": [
+            "04/16/1985",
+            "9000202744",
+            "Omar Whitfield",
+            "Priya Ramaswamy",
+            "XQK444131935"
+          ]
+        },
+        {
+          "doc_id": "pa-15-labs",
+          "kind": "labs",
+          "filename": "pa15_labs.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "LABORATORY REPORT",
+              "Patient: Omar Whitfield",
+              "DOB: 04/16/1985",
+              "Member ID: XQK444131935",
+              "Date: 2026-09-15",
+              "Panel: outpatient laboratory and diagnostic serology summary.",
+              "Documented: primary biliary cholangitis by two of: alkaline phosphatase above",
+              "the upper limit of normal (ALP 214 U/L, ULN 115 U/L); positive",
+              "anti-mitochondrial antibodies (AMA 1:320); liver biopsy."
+            ]
+          ],
+          "phi": [
+            "04/16/1985",
+            "Omar Whitfield",
+            "XQK444131935"
+          ]
+        },
+        {
+          "doc_id": "pa-15-pharmacy_fill_history",
+          "kind": "pharmacy_fill_history",
+          "filename": "pa15_pharmacy_fill_history.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "PHARMACY FILL HISTORY",
+              "Patient: Omar Whitfield",
+              "DOB: 04/16/1985",
+              "Member ID: XQK444131935",
+              "Date: 2026-09-15",
+              "Active Maintenance Fill Log:",
+              "- lisinopril 10 mg daily: active fill through 2026-09-01",
+              "Partial pharmacy fill history only: outside clinic records requested 2026-09-14;",
+              "ursodiol dispense dates pending."
+            ]
+          ],
+          "phi": [
+            "04/16/1985",
+            "Omar Whitfield",
+            "XQK444131935"
+          ]
+        }
+      ],
+      "notes": [
+        "Near-miss packet #3: Transplant Hepatologist prescriber, all criteria met except step_therapy=records_needed (outside pharmacy fills pending)."
+      ]
+    },
+    {
+      "packet_id": "PA-16",
+      "data_origin": "synthetic",
+      "policy_ref": {
+        "id": "cigna-psm013-humira-ra"
+      },
+      "request": {
+        "drug": "humira",
+        "diagnosis_code": "M05.79",
+        "quantity_requested": 1,
+        "plan_id": "CGN-PSM013-H1",
+        "ndc": "00074-4339-02"
+      },
+      "docs": [
+        {
+          "doc_id": "pa-16-visit_note",
+          "kind": "visit_note",
+          "filename": "pa16_visit_note.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "VISIT NOTE",
+              "Patient: Elena Sorensen",
+              "DOB: 09/01/1996",
+              "Member ID: W171397704",
+              "Date: 2026-09-15",
+              "Reason for visit: prior authorization evaluation (Plan CGN-PSM013-H1).",
+              "Order: humira (NDC 00074-4339-02), quantity 1 per 30 days",
+              "Previously treated with methotrexate (11 mo) and preferred adalimumab-adbm",
+              "(cyltezo).",
+              "Documented: patient is >= 18 years of age (adult confirmed on intake).",
+              "Documented: written documentation of a trial of one preferred adalimumab product",
+              "(Cyltezo / adalimumab-adbm).",
+              "Documented: written documentation that the patient cannot continue the preferred",
+              "product because of inactive-ingredient differences that, according to the",
+              "prescriber, would result in a significant allergy or serious adverse reaction.",
+              "Consulted: Dr. Nadia Ferreira, MD, NPI 9000010741",
+              "Signed: Dr. Rosa Delacroix, MD, NPI 9000206224"
+            ]
+          ],
+          "phi": [
+            "09/01/1996",
+            "9000010741",
+            "9000206224",
+            "Elena Sorensen",
+            "Nadia Ferreira",
+            "Rosa Delacroix",
+            "W171397704"
+          ]
+        },
+        {
+          "doc_id": "pa-16-labs",
+          "kind": "labs",
+          "filename": "pa16_labs.pdf",
+          "render_mode": "image_only",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "LABORATORY REPORT",
+              "Patient: Elena Sorensen",
+              "DOB: 09/01/1996",
+              "Member ID: W171397704",
+              "Date: 2026-09-15",
+              "Panel: outpatient laboratory and diagnostic serology summary.",
+              "Serology & Diagnosis: M05.79 (Rheumatoid arthritis with RF); RF 84 IU/mL,",
+              "anti-CCP 140 U/mL."
+            ]
+          ],
+          "phi": [
+            "09/01/1996",
+            "Elena Sorensen",
+            "W171397704"
+          ]
+        },
+        {
+          "doc_id": "pa-16-pharmacy_fill_history",
+          "kind": "pharmacy_fill_history",
+          "filename": "pa16_pharmacy_fill_history.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "PHARMACY FILL HISTORY",
+              "Patient: Elena Sorensen",
+              "DOB: 09/01/1996",
+              "Member ID: W171397704",
+              "Date: 2026-09-15",
+              "Active Maintenance Fill Log:",
+              "- lisinopril 10 mg daily: active fill through 2026-09-01",
+              "- cyltezo (adalimumab-adbm): 2025-06-01 to 2025-11-15, stopped for loss of",
+              "efficacy",
+              "Documented: patient has tried one conventional synthetic DMARD (methotrexate 20",
+              "mg weekly x 11 months) for at least 3 months."
+            ]
+          ],
+          "phi": [
+            "09/01/1996",
+            "Elena Sorensen",
+            "W171397704"
+          ]
+        },
+        {
+          "doc_id": "pa-16-consult_note",
+          "kind": "consult_note",
+          "filename": "pa16_consult_note.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "CONSULT NOTE",
+              "Patient: Elena Sorensen",
+              "DOB: 09/01/1996",
+              "Member ID: W171397704",
+              "Date: 2026-09-15",
+              "Reason for consult: specialist evaluation for requested therapy.",
+              "Requested by: Dr. Rosa Delacroix, MD, NPI 9000206224",
+              "Signed: Dr. Nadia Ferreira, MD, NPI 9000010741"
+            ]
+          ],
+          "phi": [
+            "09/01/1996",
+            "9000010741",
+            "9000206224",
+            "Elena Sorensen",
+            "Nadia Ferreira",
+            "Rosa Delacroix",
+            "W171397704"
+          ]
+        }
+      ],
+      "notes": [
+        "All 8 Humira Step 2 criteria met; M05.79 and RF/anti-CCP serology reside on scanned image-only labs PDF."
+      ]
+    },
+    {
+      "packet_id": "PA-17",
+      "data_origin": "synthetic",
+      "policy_ref": {
+        "id": "cigna-psm013-humira-ra"
+      },
+      "request": {
+        "drug": null,
+        "diagnosis_code": null,
+        "quantity_requested": 1,
+        "plan_id": "CGN-PSM013-H2",
+        "ndc": "00074-4339-02"
+      },
+      "docs": [
+        {
+          "doc_id": "pa-17-visit_note",
+          "kind": "visit_note",
+          "filename": "pa17_visit_note.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "VISIT NOTE",
+              "Patient: Dmitri Banerjee",
+              "DOB: 02/14/1947",
+              "Member ID: XQK444341393",
+              "Date: 2026-09-15",
+              "Reason for visit: prior authorization evaluation (Plan CGN-PSM013-H2).",
+              "Signed: Dr. Rosa Delacroix, MD, NPI 9000206224"
+            ]
+          ],
+          "phi": [
+            "02/14/1947",
+            "9000206224",
+            "Dmitri Banerjee",
+            "Rosa Delacroix",
+            "XQK444341393"
+          ]
+        },
+        {
+          "doc_id": "pa-17-labs",
+          "kind": "labs",
+          "filename": "pa17_labs.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "LABORATORY REPORT",
+              "Patient: Dmitri Banerjee",
+              "DOB: 02/14/1947",
+              "Member ID: XQK444341393",
+              "Date: 2026-09-15",
+              "Panel: outpatient laboratory and diagnostic serology summary."
+            ]
+          ],
+          "phi": [
+            "02/14/1947",
+            "Dmitri Banerjee",
+            "XQK444341393"
+          ]
+        },
+        {
+          "doc_id": "pa-17-pharmacy_fill_history",
+          "kind": "pharmacy_fill_history",
+          "filename": "pa17_pharmacy_fill_history.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "PHARMACY FILL HISTORY",
+              "Patient: Dmitri Banerjee",
+              "DOB: 02/14/1947",
+              "Member ID: XQK444341393",
+              "Date: 2026-09-15",
+              "Active Maintenance Fill Log:",
+              "- lisinopril 10 mg daily: active fill through 2026-09-01"
+            ]
+          ],
+          "phi": [
+            "02/14/1947",
+            "Dmitri Banerjee",
+            "XQK444341393"
+          ]
+        }
+      ],
+      "notes": [
+        "All 8 Humira criteria absent/not_documented."
+      ]
+    },
+    {
+      "packet_id": "PA-18",
+      "data_origin": "synthetic",
+      "policy_ref": {
+        "id": "cigna-psm013-humira-ra"
+      },
+      "request": {
+        "drug": "TNF inhibitor (unspecified)",
+        "diagnosis_code": "M05.79",
+        "quantity_requested": 1,
+        "plan_id": "CGN-PSM013-H3",
+        "ndc": "00074-4339-02"
+      },
+      "docs": [
+        {
+          "doc_id": "pa-18-visit_note",
+          "kind": "visit_note",
+          "filename": "pa18_visit_note.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "VISIT NOTE",
+              "Patient: Keisha Thibodeaux",
+              "DOB: 07/27/1958",
+              "Member ID: W171413542",
+              "Date: 2026-09-15",
+              "Reason for visit: prior authorization evaluation (Plan CGN-PSM013-H3).",
+              "Order: TNF inhibitor (unspecified), quantity 1 per 30 days",
+              "Assessment: inflammatory joint pain, unspecified arthritis subtype.",
+              "Age note: adult patient per verbal registration without DOB confirmation.",
+              "Specialty note: rheumatology discussion planned; no specialist signature",
+              "attached.",
+              "Prior biologic mentioned briefly without product name or written dates.",
+              "Patient dislikes biosimilar injection; inactive-ingredient allergy not detailed.",
+              "Signed: Dr. Rosa Delacroix, MD, NPI 9000206224"
+            ]
+          ],
+          "phi": [
+            "07/27/1958",
+            "9000206224",
+            "Keisha Thibodeaux",
+            "Rosa Delacroix",
+            "W171413542"
+          ]
+        },
+        {
+          "doc_id": "pa-18-labs",
+          "kind": "labs",
+          "filename": "pa18_labs.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "LABORATORY REPORT",
+              "Patient: Keisha Thibodeaux",
+              "DOB: 07/27/1958",
+              "Member ID: W171413542",
+              "Date: 2026-09-15",
+              "Panel: outpatient laboratory and diagnostic serology summary."
+            ]
+          ],
+          "phi": [
+            "07/27/1958",
+            "Keisha Thibodeaux",
+            "W171413542"
+          ]
+        },
+        {
+          "doc_id": "pa-18-pharmacy_fill_history",
+          "kind": "pharmacy_fill_history",
+          "filename": "pa18_pharmacy_fill_history.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "PHARMACY FILL HISTORY",
+              "Patient: Keisha Thibodeaux",
+              "DOB: 07/27/1958",
+              "Member ID: W171413542",
+              "Date: 2026-09-15",
+              "Active Maintenance Fill Log:",
+              "- lisinopril 10 mg daily: active fill through 2026-09-01",
+              "Patient recalls prior cyltezo use; dates and clinical outcome omitted.",
+              "Mentioned oral arthritis pill in past; drug name and >= 3 month duration",
+              "missing."
+            ]
+          ],
+          "phi": [
+            "07/27/1958",
+            "Keisha Thibodeaux",
+            "W171413542"
+          ]
+        }
+      ],
+      "notes": [
+        "All 8 Humira criteria vaguely/insufficiently documented."
+      ]
+    },
+    {
+      "packet_id": "PA-19",
+      "data_origin": "synthetic",
+      "policy_ref": {
+        "id": "cigna-psm013-humira-ra"
+      },
+      "request": {
+        "drug": "humira",
+        "diagnosis_code": "M05.79",
+        "quantity_requested": 1,
+        "plan_id": "CGN-PSM013-H4",
+        "ndc": "00074-4339-02"
+      },
+      "docs": [
+        {
+          "doc_id": "pa-19-visit_note",
+          "kind": "visit_note",
+          "filename": "pa19_visit_note.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "VISIT NOTE",
+              "Patient: Liam Okafor",
+              "DOB: 12/12/1969",
+              "Member ID: XQK444550851",
+              "Date: 2026-09-15",
+              "Reason for visit: prior authorization evaluation (Plan CGN-PSM013-H4).",
+              "Order: humira (NDC 00074-4339-02), quantity 1 per 30 days",
+              "Assessment: M05.79 (Rheumatoid arthritis with RF).",
+              "Biologic History: patient has never received any preferred adalimumab",
+              "biosimilar.",
+              "Age verification: patient is >= 18 years of age at encounter.",
+              "Attestation: methotrexate 20 mg weekly taken for 11 months.",
+              "Consulted: Rheumatology consultation completed per attending.",
+              "Note states written trial of Cyltezo completed 2025.",
+              "Prescriber cites inactive-ingredient reaction requiring Humira.",
+              "Consulted: Dr. Rafael Quintero, MD, NPI 9000011855",
+              "Signed: Dr. Rosa Delacroix, MD, NPI 9000206224"
+            ]
+          ],
+          "phi": [
+            "12/12/1969",
+            "9000011855",
+            "9000206224",
+            "Liam Okafor",
+            "Rafael Quintero",
+            "Rosa Delacroix",
+            "XQK444550851"
+          ]
+        },
+        {
+          "doc_id": "pa-19-labs",
+          "kind": "labs",
+          "filename": "pa19_labs.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "LABORATORY REPORT",
+              "Patient: Liam Okafor",
+              "DOB: 12/12/1969",
+              "Member ID: XQK444550851",
+              "Date: 2026-09-15",
+              "Panel: outpatient laboratory and diagnostic serology summary.",
+              "Serology Summary: M19.90 (Primary osteoarthritis), RF negative, anti-CCP",
+              "negative.",
+              "Encounter Intake Tag: Stated age at encounter: 16 years (juvenile arthritis",
+              "screen)."
+            ]
+          ],
+          "phi": [
+            "12/12/1969",
+            "Liam Okafor",
+            "XQK444550851"
+          ]
+        },
+        {
+          "doc_id": "pa-19-pharmacy_fill_history",
+          "kind": "pharmacy_fill_history",
+          "filename": "pa19_pharmacy_fill_history.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "PHARMACY FILL HISTORY",
+              "Patient: Liam Okafor",
+              "DOB: 12/12/1969",
+              "Member ID: XQK444550851",
+              "Date: 2026-09-15",
+              "Active Maintenance Fill Log:",
+              "- lisinopril 10 mg daily: active fill through 2026-09-01",
+              "Active pharmacy prior-auth queue lists excluded enbrel 50 mg instead.",
+              "Unreconciled pharmacy note cites possible Cyltezo query; zero verified fills.",
+              "Dispense record: zero conventional synthetic DMARD fills in 24-month lookup.",
+              "Claim reversal log: Cyltezo never dispensed or initiated by patient."
+            ]
+          ],
+          "phi": [
+            "12/12/1969",
+            "Liam Okafor",
+            "XQK444550851"
+          ]
+        },
+        {
+          "doc_id": "pa-19-consult_note",
+          "kind": "consult_note",
+          "filename": "pa19_consult_note.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "CONSULT NOTE",
+              "Patient: Liam Okafor",
+              "DOB: 12/12/1969",
+              "Member ID: XQK444550851",
+              "Date: 2026-09-15",
+              "Reason for consult: specialist evaluation for requested therapy.",
+              "Consult Scope: Pulmonary clinic evaluation only; no rheumatology consultation",
+              "occurred.",
+              "Consult Note: patient had mild injection stinging only; no excipient allergy",
+              "reported.",
+              "Requested by: Dr. Rosa Delacroix, MD, NPI 9000206224",
+              "Signed: Dr. Rafael Quintero, MD, NPI 9000011855"
+            ]
+          ],
+          "phi": [
+            "12/12/1969",
+            "9000011855",
+            "9000206224",
+            "Liam Okafor",
+            "Rafael Quintero",
+            "Rosa Delacroix",
+            "XQK444550851"
+          ]
+        }
+      ],
+      "notes": [
+        "All 8 Humira criteria have inter-document conflicts; same-patient header DOB with stated age 16 conflict."
+      ]
+    },
+    {
+      "packet_id": "PA-20",
+      "data_origin": "synthetic",
+      "policy_ref": {
+        "id": "cigna-psm013-humira-ra"
+      },
+      "request": {
+        "drug": "humira",
+        "diagnosis_code": "M05.79",
+        "quantity_requested": 1,
+        "plan_id": "CGN-PSM013-H5",
+        "ndc": "00074-4339-02"
+      },
+      "docs": [
+        {
+          "doc_id": "pa-20-visit_note",
+          "kind": "visit_note",
+          "filename": "pa20_visit_note.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "VISIT NOTE",
+              "Patient: Fatima Delgado",
+              "DOB: 05/25/1980",
+              "Member ID: W171429380",
+              "Date: 2026-09-15",
+              "Reason for visit: prior authorization evaluation (Plan CGN-PSM013-H5).",
+              "Order: humira (NDC 00074-4339-02), quantity 1 per 30 days",
+              "Contraindicated: severe inactive-ingredient hypersensitivity to",
+              "citrate/polysorbate biosimilar formulations; step-therapy exception requested.",
+              "Documented: patient is >= 18 years of age (adult confirmed on intake).",
+              "Documented: written documentation of a trial of one preferred adalimumab product",
+              "(monitored clinic test dose halted due to immediate urticaria).",
+              "Documented: written documentation that the patient cannot continue the preferred",
+              "product because of inactive-ingredient differences that, according to the",
+              "prescriber, would result in a significant allergy or serious adverse reaction.",
+              "Signed: Dr. Nadia Ferreira, MD, NPI 9000010741"
+            ]
+          ],
+          "phi": [
+            "05/25/1980",
+            "9000010741",
+            "Fatima Delgado",
+            "Nadia Ferreira",
+            "W171429380"
+          ]
+        },
+        {
+          "doc_id": "pa-20-labs",
+          "kind": "labs",
+          "filename": "pa20_labs.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "LABORATORY REPORT",
+              "Patient: Fatima Delgado",
+              "DOB: 05/25/1980",
+              "Member ID: W171429380",
+              "Date: 2026-09-15",
+              "Panel: outpatient laboratory and diagnostic serology summary.",
+              "Serology & Diagnosis: M05.79 (Rheumatoid arthritis with RF); RF 92 IU/mL,",
+              "anti-CCP 155 U/mL."
+            ]
+          ],
+          "phi": [
+            "05/25/1980",
+            "Fatima Delgado",
+            "W171429380"
+          ]
+        },
+        {
+          "doc_id": "pa-20-pharmacy_fill_history",
+          "kind": "pharmacy_fill_history",
+          "filename": "pa20_pharmacy_fill_history.pdf",
+          "render_mode": "text",
+          "data_origin": "synthetic",
+          "pages": [
+            [
+              "*** SYNTHETIC — NO PHI — FOR TESTING AND EVALUATION ONLY ***",
+              "PHARMACY FILL HISTORY",
+              "Patient: Fatima Delgado",
+              "DOB: 05/25/1980",
+              "Member ID: W171429380",
+              "Date: 2026-09-15",
+              "Active Maintenance Fill Log:",
+              "- lisinopril 10 mg daily: active fill through 2026-09-01",
+              "Pharmacy Alert: preferred adalimumab biosimilars contraindicated (documented",
+              "excipient anaphylaxis; zero fills).",
+              "Documented: patient has tried one conventional synthetic DMARD (methotrexate 20",
+              "mg weekly x 9 months) for at least 3 months."
+            ]
+          ],
+          "phi": [
+            "05/25/1980",
+            "Fatima Delgado",
+            "W171429380"
+          ]
+        }
+      ],
+      "notes": [
+        "Near-miss packet #4: Rheumatologist prescriber, all criteria met except step_therapy=exception_possible due to excipient contraindication preventing biosimilar fill."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,171 @@
+"""Tests for generic deterministic PA packet PDF renderer (T-39)."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import shutil
+from pathlib import Path
+
+import fitz
+import pytest
+
+from etl.denial_letter import file_detector
+from etl.denial_letter.file_detector import FileType
+from golden_set import pa_packet_pdf as PP
+from golden_set.markers import SYNTHETIC_MARKER
+from security.sanitize import ocr_consistency_check
+
+BACKEND_ROOT = Path(__file__).resolve().parents[2]
+MANIFEST_PATH = BACKEND_ROOT / "golden" / "synthetic" / "pa_packets" / "manifest.json"
+HAND_LABELS = frozenset({
+    "approved",
+    "denial_reasons",
+    "primary_reason",
+    "verdict",
+    "ground_truth",
+    "ground_truth_status",
+    "expected_outcome",
+    "confidence",
+    "resolution_path",
+    "appealable",
+    "ready",
+    "payer_outcome_if_submitted",
+    "evidence_status",
+})
+
+
+def _all_keys(obj: object) -> set[str]:
+    if isinstance(obj, dict):
+        return set(obj) | {k for v in obj.values() for k in _all_keys(v)}
+    return {k for v in obj for k in _all_keys(v)} if isinstance(obj, list) else set()
+
+
+def _load_manifest() -> dict:
+    return json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
+
+
+def test_double_render_is_byte_identical(tmp_path: Path) -> None:
+    out_a = tmp_path / "run_a"
+    out_b = tmp_path / "run_b"
+    PP.render_manifest(MANIFEST_PATH, out_a)
+    PP.render_manifest(MANIFEST_PATH, out_b)
+
+    files_a = sorted(p.relative_to(out_a) for p in out_a.rglob("*") if p.is_file())
+    files_b = sorted(p.relative_to(out_b) for p in out_b.rglob("*") if p.is_file())
+    assert files_a == files_b
+    assert any(p.suffix == ".pdf" for p in files_a)
+    for rel in files_a:
+        assert (out_a / rel).read_bytes() == (out_b / rel).read_bytes(), str(rel)
+
+
+def test_text_layer_round_trip_and_banner(tmp_path: Path) -> None:
+    manifest = _load_manifest()
+    PP.render_manifest(MANIFEST_PATH, tmp_path)
+
+    for pkt in manifest["packets"]:
+        for doc_spec in pkt["docs"]:
+            if doc_spec["render_mode"] != "text":
+                continue
+            pdf_path = tmp_path / pkt["packet_id"] / doc_spec["filename"]
+            pdf = fitz.open(pdf_path)
+            assert len(pdf) == len(doc_spec["pages"])
+            for page_idx, expected_lines in enumerate(doc_spec["pages"]):
+                extracted = pdf[page_idx].get_text().splitlines()
+                assert extracted == expected_lines, f"{pkt['packet_id']} {doc_spec['filename']} p{page_idx}"
+            full_text = "\n".join(pdf[i].get_text() for i in range(len(pdf)))
+            assert SYNTHETIC_MARKER in full_text, doc_spec["filename"]
+            pdf.close()
+
+    with pytest.raises(ValueError, match="exceeds 80"):
+        PP.render_text_pdf([["x" * 81]])
+    with pytest.raises(ValueError, match="embedded newline"):
+        PP.render_text_pdf([["a\nb"]])
+
+
+def test_image_only_pages_have_no_text_layer_and_single_image(tmp_path: Path) -> None:
+    manifest = _load_manifest()
+    PP.render_manifest(MANIFEST_PATH, tmp_path)
+
+    image_docs = [
+        (pkt["packet_id"], d)
+        for pkt in manifest["packets"]
+        for d in pkt["docs"]
+        if d["render_mode"] == "image_only"
+    ]
+    assert len(image_docs) == 4
+    for packet_id, doc_spec in image_docs:
+        pdf_path = tmp_path / packet_id / doc_spec["filename"]
+        pdf = fitz.open(pdf_path)
+        assert len(pdf) == len(doc_spec["pages"])
+        for page_idx in range(len(pdf)):
+            page = pdf[page_idx]
+            assert page.get_text().strip() == ""
+            assert len(page.get_images()) == 1
+        pdf.close()
+
+
+def test_etl_file_detector_and_ocr_consistency(tmp_path: Path) -> None:
+    manifest = _load_manifest()
+    PP.render_manifest(MANIFEST_PATH, tmp_path)
+
+    for pkt in manifest["packets"]:
+        for doc_spec in pkt["docs"]:
+            raw = (tmp_path / pkt["packet_id"] / doc_spec["filename"]).read_bytes()
+            assert file_detector.detect(raw) == FileType.pdf
+            lint = ocr_consistency_check(raw)
+            assert lint.has_hidden_content is False
+
+
+def test_provenance_metadata_and_no_hand_labels(tmp_path: Path) -> None:
+    manifest = _load_manifest()
+    assert _all_keys(manifest) & HAND_LABELS == set()
+    assert manifest["data_origin"] == "synthetic"
+    PP.render_manifest(MANIFEST_PATH, tmp_path)
+
+    for pkt in manifest["packets"]:
+        assert pkt["data_origin"] == "synthetic"
+        pkt_json = json.loads((tmp_path / pkt["packet_id"] / "packet.json").read_text(encoding="utf-8"))
+        assert pkt_json["data_origin"] == "synthetic"
+        assert pkt_json["manifest_sha256"] == hashlib.sha256(MANIFEST_PATH.read_bytes()).hexdigest()
+        for doc_spec in pkt["docs"]:
+            assert doc_spec["data_origin"] == "synthetic"
+            fname = doc_spec["filename"].lower()
+            assert "synthetic" not in fname and "origin" not in fname
+            pdf = fitz.open(tmp_path / pkt["packet_id"] / doc_spec["filename"])
+            assert all(not v for k, v in pdf.metadata.items() if k != "format")
+            pdf.close()
+
+
+def test_cli_requires_out_flag(tmp_path: Path) -> None:
+    with pytest.raises(SystemExit) as exc:
+        PP.main([])
+    assert exc.value.code != 0
+
+    out_dir = tmp_path / "rendered"
+    assert PP.main(["--out", str(out_dir)]) == 0
+    assert (out_dir / "PA-01" / "packet.json").is_file()
+    assert not list((BACKEND_ROOT / "golden" / "synthetic" / "pa_packets").glob("*.pdf"))
+
+
+def test_real_pytesseract_ocr_on_image_only_page(tmp_path: Path) -> None:
+    if shutil.which("tesseract") is None:
+        if os.environ.get("CI"):
+            pytest.fail("tesseract binary missing in CI")
+        pytest.skip("tesseract binary not on PATH")
+
+    import io
+
+    import pytesseract
+    from PIL import Image
+
+    manifest = _load_manifest()
+    PP.render_manifest(MANIFEST_PATH, tmp_path)
+    pkt = manifest["packets"][0]
+    img_doc = next(d for d in pkt["docs"] if d["render_mode"] == "image_only")
+    pdf = fitz.open(tmp_path / pkt["packet_id"] / img_doc["filename"])
+    pix = pdf[0].get_pixmap(matrix=fitz.Matrix(150 / 72, 150 / 72))
+    text = pytesseract.image_to_string(Image.open(io.BytesIO(pix.tobytes("png"))))
+    pdf.close()
+    assert "SYNTHETIC" in text
