@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from audit.store import all_records, reset_audit_log
+from main import app as audit_app
 from security.sessions import COOKIE_NAME, create_session
 from security.tenancy import TenancyScope
 from tests.integration.review_fixture import binding
@@ -49,11 +49,11 @@ def test_lost_stream_replays_original_terminal(review_client, browser, bound_cas
     assert signed["event"] == "done"
     released = version_count_and_revision(bound_case)
     assert released == (2 if edited else 1, 1)
-    reset_audit_log()  # Model a commit which survived but whose in-process audit did not.
+    audit_app.state.audit_store.clear()  # Model a commit which survived but whose in-process audit did not.
     assert resume_http(browser, bound_case, body) == signed
     assert resume_http(browser, bound_case, body) == signed
     assert resume_http(browser, bound_case, "Different text")["event"] == "error"
-    records = all_records(TenancyScope.platform())
+    records = audit_app.state.audit_store.all_records(TenancyScope.platform())
     assert [(r.idempotency_key, r.artifact_ref, r.reviewed_by) for r in records] == [
         (signed["correlation_id"] + ":resume", signed["ref"], "staff@example.test")
     ]
@@ -139,11 +139,11 @@ def test_release_replay_requires_original_actor(review_client, browser, bound_ca
     review_client.cookies.set(COOKIE_NAME, sid)
     review_client.headers["X-CSRF-Token"] = csrf
     assert review_client.get(f"/api/patients/PAT-X/cases/{bound_case[1]}").status_code == 200
-    reset_audit_log()
+    audit_app.state.audit_store.clear()
     denied = resume_http(browser, bound_case, None)
     assert denied["event"] == "error"
     assert "No matching release" in denied["message"]
-    assert all_records(TenancyScope.platform()) == []
+    assert audit_app.state.audit_store.all_records(TenancyScope.platform()) == []
     assert version_count_and_revision(bound_case) == (1, 1)
 
 
@@ -159,11 +159,11 @@ def test_replay_rechecks_revoked_panel_grant(review_client, browser, bound_case)
     with connection_for(bound_case[0]) as conn:
         conn.execute("""DELETE FROM clearauth_panel_members
             WHERE tenant_id='tenant-x' AND group_id='group-x' AND actor_id='staff-x'""")
-    reset_audit_log()
+    audit_app.state.audit_store.clear()
     [park_retry] = generate()
     release_retry = resume_http(browser, bound_case, None)
     for terminal in (park_retry["data"], release_retry):
         assert terminal["event"] == "error"
         assert terminal["message"] == "case_not_found"
-    assert all_records(TenancyScope.platform()) == []
+    assert audit_app.state.audit_store.all_records(TenancyScope.platform()) == []
     assert version_count_and_revision(bound_case) == (1, 1)

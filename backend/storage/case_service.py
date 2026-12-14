@@ -3,6 +3,7 @@
 from collections.abc import Iterator
 from contextlib import contextmanager
 
+from audit.store import AuditStore
 from cases.store_rules import DEFAULT_CASE_LIST_LIMIT, CaseListCursor
 from models.schemas import (
     CaseAccess,
@@ -13,6 +14,7 @@ from models.schemas import (
     CaseRecord,
 )
 from storage.case_authorization import CaseAccessDenied, resolve_case_access
+from storage.case_erasure import erase_case
 from storage.case_repository import CaseRepository
 from storage.config import DatabaseConfig
 from storage.connection import checked_connection
@@ -20,9 +22,10 @@ from storage.discovery import DiscoveryStore
 
 
 class CaseService:
-    def __init__(self, config: DatabaseConfig, identity: CaseIdentity):
+    def __init__(self, config: DatabaseConfig, identity: CaseIdentity, audit_store: AuditStore):
         self.config = config
         self.identity = identity
+        self.audit_store = audit_store
 
     @contextmanager
     def _authorized(self, patient_ref: str) -> Iterator[tuple[CaseRepository, CaseAccess]]:
@@ -35,6 +38,12 @@ class CaseService:
             result = repo.create_case(grant, command)
         # The connection context has committed successfully before this return.
         return result
+
+    def erase(self, patient_ref, case_id, request_id):
+        with checked_connection(self.config) as conn:
+            receipt = erase_case(conn, self.identity, patient_ref, case_id, request_id)
+        self.audit_store.purge_case_records(self.identity.tenant_id, case_id)
+        return receipt
 
     def read(self, patient_ref: str, case_id: str) -> CaseRecord:
         with self._authorized(patient_ref) as (repo, grant):

@@ -94,7 +94,7 @@ def test_foreign_patient_result_and_unbound_case(anchor):
     with connection_for(target) as conn:
         conn.execute("INSERT INTO clearauth_panel_patients VALUES ('tenant-x','group-x','PAT-Y')")
     root = ROOT.replace("PAT-X", "PAT-Y")
-    other = client.post(root, json={"idempotency_key": "other"}).json()
+    other = client.post(root, json={"data_origin": "synthetic", "idempotency_key": "other"}).json()
     other_path = root + "/" + other["case_id"]
     assert discover(client, other_path) == []
     assert (

@@ -29,10 +29,10 @@ from models.schemas import (
 )
 from storage.case_authorization import GRANT_JOIN_AND_FILTER
 
-_CASE_COLUMNS = "tenant_id, case_id::text AS case_id, patient_ref, revision"
+_CASE_COLUMNS = "tenant_id, case_id::text AS case_id, patient_ref, revision, data_origin"
 _CASE_ID = TypeAdapter(PersistentCaseId)
 _REPLAY = """
-SELECT e.tenant_id, e.case_id::text AS case_id, c.patient_ref, e.case_revision AS revision
+SELECT e.tenant_id, e.case_id::text AS case_id, c.patient_ref, c.data_origin, e.case_revision AS revision
 FROM clearauth_case_events e
 JOIN clearauth_cases c ON c.tenant_id = e.tenant_id AND c.case_id = e.case_id
 WHERE e.tenant_id = %s AND e.actor_id = %s
@@ -48,7 +48,7 @@ ORDER BY e.event_sequence
 """
 _LIST_CASES = (
     """
-SELECT c.case_id::text AS case_id, c.patient_ref, c.revision, c.created_at
+SELECT c.case_id::text AS case_id, c.patient_ref, c.revision, c.data_origin, c.created_at
 FROM clearauth_cases c
 WHERE c.tenant_id = %s
   AND EXISTS (
@@ -89,7 +89,7 @@ class CaseRepository:
                 if replay is not None:
                     return validate_create_replay(CaseRecord.model_validate(replay), scope)
                 case_id = self._new_case_id()
-                record = self._insert_case(cur, scope, case_id)
+                record = self._insert_case(cur, scope, case_id, command.data_origin)
                 self._insert_event(cur, scope, command, case_id)
                 return record
         except psycopg.Error:
@@ -98,11 +98,11 @@ class CaseRepository:
             raise CaseStoreError("stored_case_invalid") from None
 
     @staticmethod
-    def _insert_case(cur, scope: CaseAccess, case_id) -> CaseRecord:
+    def _insert_case(cur, scope: CaseAccess, case_id, data_origin: str) -> CaseRecord:
         cur.execute(
-            "INSERT INTO clearauth_cases (tenant_id, case_id, patient_ref) VALUES (%s, %s, %s) "
+            "INSERT INTO clearauth_cases (tenant_id, case_id, patient_ref, data_origin) VALUES (%s, %s, %s, %s) "
             "ON CONFLICT (tenant_id, case_id) DO NOTHING RETURNING " + _CASE_COLUMNS,
-            (scope.tenant_id, case_id, scope.patient_ref),
+            (scope.tenant_id, case_id, scope.patient_ref, data_origin),
         )
         row = cur.fetchone()
         if row is None:

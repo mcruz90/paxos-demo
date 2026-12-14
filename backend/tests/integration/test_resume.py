@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 
 from agents.generate import run_pipeline
 from agents.resume import run_resume
-from audit.store import all_records, reset_audit_log
+from main import app as audit_app
 from models.schemas import (
     AppealRequest,
     AuditProvenance,
@@ -30,9 +30,9 @@ from tests.integration.review_fixture import store_target as store_target
 
 @pytest.fixture(autouse=True)
 def _clean_audit_log():
-    reset_audit_log()
+    audit_app.state.audit_store.clear()
     yield
-    reset_audit_log()
+    audit_app.state.audit_store.clear()
 
 
 def _criterion(confidence: float | None) -> CriterionResult:
@@ -66,6 +66,7 @@ async def _park(scenario_id: str, bound_service) -> tuple[str, DoneEvent]:
             _exception_request(scenario_id).model_copy(update=bound_service[1]),
             llm_backend=MockLLMBackend(),
             review_service=bound_service[0],
+            audit_store=audit_app.state.audit_store,
         )
     ]
     done = next(e for e in events if isinstance(e, DoneEvent))
@@ -77,11 +78,15 @@ async def _park(scenario_id: str, bound_service) -> tuple[str, DoneEvent]:
 # ---------------------------------------------------------------------------
 
 
+def _resume(correlation_id, **kwargs):
+    return run_resume(correlation_id, audit_store=audit_app.state.audit_store, **kwargs)
+
+
 @pytest.mark.postgres
 @pytest.mark.asyncio
 async def test_resume_emits_done_and_reaches_clean_end(bound_service) -> None:
     corr, _ = await _park("resume-emits-done", bound_service)
-    events = [e async for e in run_resume(corr, review_context=bound_service[0], edited_text=None)]
+    events = [e async for e in _resume(corr, review_context=bound_service[0], edited_text=None)]
 
     assert [e.event for e in events].count("error") == 0
     done = next(e for e in events if isinstance(e, DoneEvent))
@@ -95,14 +100,15 @@ async def test_resume_emits_done_and_reaches_clean_end(bound_service) -> None:
 @pytest.mark.asyncio
 async def test_resume_as_is_writes_distinct_human_approved_record(bound_service) -> None:
     corr, _ = await _park("resume-audit", bound_service)
-    assert len(all_records(TenancyScope.platform())) == 1
+    assert len(audit_app.state.audit_store.all_records(TenancyScope.platform())) == 1
     assert (
-        all_records(TenancyScope.platform())[0].provenance is AuditProvenance.as_is
+        audit_app.state.audit_store.all_records(TenancyScope.platform())[0].provenance
+        is AuditProvenance.as_is
     )  # the machine draft
 
-    [e async for e in run_resume(corr, review_context=bound_service[0], edited_text=None)]
+    [e async for e in _resume(corr, review_context=bound_service[0], edited_text=None)]
 
-    records = all_records(TenancyScope.platform())
+    records = audit_app.state.audit_store.all_records(TenancyScope.platform())
     assert len(records) == 2, "resume must append its own record, not dedup against the draft"
     resume_rec = records[1]
     # Approved unchanged: a human decision, not an edit (May's ruling 2026-07-18).
@@ -118,27 +124,25 @@ async def test_resume_with_changed_text_writes_human_edited_record(bound_service
     corr, draft = await _park("resume-audit-edited", bound_service)
     [
         e
-        async for e in run_resume(
+        async for e in _resume(
             corr, review_context=bound_service[0], edited_text="Materially revised letter body."
         )
     ]
 
-    records = all_records(TenancyScope.platform())
+    records = audit_app.state.audit_store.all_records(TenancyScope.platform())
     assert len(records) == 2
     assert records[1].provenance is AuditProvenance.human_edited
 
     assert bound_service[0].pending()[0][0] == corr
     [
         e
-        async for e in run_resume(
+        async for e in _resume(
             corr, review_context=bound_service[0], edited_text="Materially revised letter body."
         )
     ]
-    assert len(all_records(TenancyScope.platform())) == 2
+    assert len(audit_app.state.audit_store.all_records(TenancyScope.platform())) == 2
 
-    [approved] = [
-        e async for e in run_resume(corr, review_context=bound_service[0], edited_text=None)
-    ]
+    [approved] = [e async for e in _resume(corr, review_context=bound_service[0], edited_text=None)]
     assert isinstance(approved, DoneEvent)
     assert approved.ref == draft.ref
     assert approved.resume_gate == "draft_reused"
@@ -152,18 +156,16 @@ async def test_resume_applies_human_edited_text(bound_service) -> None:
         "Dear Medical Director, the Ozempic appeal for Type 2 Diabetes Mellitus was revised to "
         "materially different, clinically accurate language before submission. "
     ) * 4
-    events = [
-        e async for e in run_resume(corr, review_context=bound_service[0], edited_text=edited)
-    ]
+    events = [e async for e in _resume(corr, review_context=bound_service[0], edited_text=edited)]
     done = next(e for e in events if isinstance(e, DoneEvent))
     assert done.ref != draft.ref, "the outbound artifact hash must reflect the human edit"
 
 
 @pytest.mark.asyncio
 async def test_resume_unknown_run_errors_without_audit() -> None:
-    events = [e async for e in run_resume("never-parked:a1", edited_text=None)]
+    events = [e async for e in _resume("never-parked:a1", edited_text=None)]
     assert events[-1].event == "error"
-    assert len(all_records(TenancyScope.platform())) == 0, (
+    assert len(audit_app.state.audit_store.all_records(TenancyScope.platform())) == 0, (
         "a resume of a non-existent run is not an auditable pipeline run"
     )
 
@@ -172,11 +174,11 @@ async def test_resume_unknown_run_errors_without_audit() -> None:
 @pytest.mark.asyncio
 async def test_resume_twice_is_idempotent(bound_service) -> None:
     corr, _ = await _park("resume-twice", bound_service)
-    first = [e async for e in run_resume(corr, review_context=bound_service[0], edited_text=None)]
-    second = [e async for e in run_resume(corr, review_context=bound_service[0], edited_text=None)]
+    first = [e async for e in _resume(corr, review_context=bound_service[0], edited_text=None)]
+    second = [e async for e in _resume(corr, review_context=bound_service[0], edited_text=None)]
 
     assert second == first and second[-1].event == "done"
-    assert len(all_records(TenancyScope.platform())) == 2, (
+    assert len(audit_app.state.audit_store.all_records(TenancyScope.platform())) == 2, (
         "draft + one resume record; no double-write"
     )
 

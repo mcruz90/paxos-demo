@@ -17,6 +17,7 @@ from audit.ids import (
     derive_idempotency_key,
 )
 from audit.records import build_audit_record
+from audit.store import AuditStore
 from models.schemas import (
     AppealEvent,
     AppealRequest,
@@ -35,6 +36,7 @@ async def run_pipeline(
     llm_backend=None,
     review_service=None,
     *,
+    audit_store: AuditStore,
     build_backend=None,
 ) -> AsyncIterator[AppealEvent]:
     """Authorize a bound case before generating or auditing its appeal."""
@@ -76,6 +78,7 @@ async def run_pipeline(
     async for event in with_audit(
         _generate_events(request, llm_backend, binding=binding),
         correlation_id=correlation_id,
+        audit_store=audit_store,
         build_record=build_record,
     ):
         yield event

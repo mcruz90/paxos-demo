@@ -7,7 +7,7 @@ from collections.abc import Iterator
 import pytest
 from fastapi.testclient import TestClient
 
-from audit.store import reset_audit_log, write_audit_record
+from main import app as audit_app
 from models.schemas import AuditRecord, CaseLifecycle
 from security import sessions
 from tests.integration.review_fixture import binding
@@ -25,12 +25,12 @@ def client(monkeypatch) -> Iterator[TestClient]:
     monkeypatch.setenv("DEMO_PASSWORD", "demo-pass")
     monkeypatch.setenv("LLM_BACKEND", "mock")
     sessions.reset_sessions()
-    reset_audit_log()
+    audit_app.state.audit_store.clear()
     from main import app
 
     yield TestClient(app, base_url="https://testserver", raise_server_exceptions=False)
     sessions.reset_sessions()
-    reset_audit_log()
+    audit_app.state.audit_store.clear()
 
 
 def _bearer() -> dict:
@@ -44,7 +44,7 @@ def _login(client: TestClient) -> str:
 
 
 def _seed_record(correlation_id: str, tenant_id: str) -> None:
-    write_audit_record(
+    audit_app.state.audit_store.write(
         AuditRecord(
             correlation_id=correlation_id,
             idempotency_key=correlation_id,

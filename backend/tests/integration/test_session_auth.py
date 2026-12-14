@@ -23,7 +23,7 @@ from collections.abc import Iterator
 import pytest
 from fastapi.testclient import TestClient
 
-from audit.store import all_records, reset_audit_log
+from main import app as audit_app
 from security import sessions
 from security.tenancy import TenancyScope
 from tests.integration.review_fixture import binding
@@ -40,12 +40,12 @@ def client(monkeypatch) -> Iterator[TestClient]:
     monkeypatch.setenv("DEMO_PASSWORD", "demo-pass")
     monkeypatch.setenv("LLM_BACKEND", "mock")
     sessions.reset_sessions()
-    reset_audit_log()
+    audit_app.state.audit_store.clear()
     from main import app
 
     yield TestClient(app, base_url="https://testserver", raise_server_exceptions=False)
     sessions.reset_sessions()
-    reset_audit_log()
+    audit_app.state.audit_store.clear()
 
 
 def _login(client: TestClient) -> str:
@@ -231,7 +231,9 @@ def _park_via_stream(client: TestClient, scenario_id: str, headers: dict) -> str
 
 def _resume_record(corr):
     return next(
-        r for r in all_records(TenancyScope.platform()) if r.idempotency_key == f"{corr}:resume"
+        r
+        for r in audit_app.state.audit_store.all_records(TenancyScope.platform())
+        if r.idempotency_key == f"{corr}:resume"
     )
 
 
@@ -254,6 +256,7 @@ def test_bearer_without_case_grant_cannot_release(review_client, monkeypatch):
     )
     assert _parse_sse(response.text)[-1]["event"] == "error"
     assert not any(
-        r.idempotency_key == f"{corr}:resume" for r in all_records(TenancyScope.platform())
+        r.idempotency_key == f"{corr}:resume"
+        for r in audit_app.state.audit_store.all_records(TenancyScope.platform())
     )
     assert review_client.get("/api/reviews/pending").json()["reviews"][0]["correlation_id"] == corr

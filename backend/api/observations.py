@@ -4,7 +4,6 @@ from fastapi import APIRouter, Request, Response
 
 from agents.review_queue import pending_reviews
 from api.appeal_review_dependencies import review_queue_service
-from audit.store import all_records
 from models.schemas import AuditRecordsResponse, PendingReviewsResponse
 
 router = APIRouter()
@@ -21,7 +20,7 @@ async def list_audit_records(request: Request) -> AuditRecordsResponse:
     fail-closed store boundary; a session sees only its tenant's records
     (ADR-0017), a service caller sees all.
     """
-    return AuditRecordsResponse(records=all_records(request.state.tenancy_scope))
+    return AuditRecordsResponse(records=request.app.state.audit_store.all_records(request.state.tenancy_scope))
 
 
 @router.get(

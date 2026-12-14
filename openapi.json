@@ -733,6 +733,11 @@
       "CaseCreateRequest": {
         "additionalProperties": false,
         "properties": {
+          "data_origin": {
+            "const": "synthetic",
+            "title": "Data Origin",
+            "type": "string"
+          },
           "idempotency_key": {
             "maxLength": 128,
             "minLength": 1,
@@ -742,6 +747,7 @@
           }
         },
         "required": [
+          "data_origin",
           "idempotency_key"
         ],
         "title": "CaseCreateRequest",
@@ -843,6 +849,11 @@
             "title": "Created At",
             "type": "string"
           },
+          "data_origin": {
+            "const": "synthetic",
+            "title": "Data Origin",
+            "type": "string"
+          },
           "patient_ref": {
             "maxLength": 64,
             "pattern": "^[A-Za-z0-9\\-]+$",
@@ -856,6 +867,7 @@
           }
         },
         "required": [
+          "data_origin",
           "case_id",
           "patient_ref",
           "revision",
@@ -903,6 +915,12 @@
             "minLength": 1,
             "pattern": "^[A-Za-z0-9._:-]+$",
             "title": "Case Id",
+            "type": "string"
+          },
+          "data_origin": {
+            "const": "synthetic",
+            "default": "synthetic",
+            "title": "Data Origin",
             "type": "string"
           },
           "patient_ref": {
@@ -1621,6 +1639,80 @@
           "supply_end_date"
         ],
         "title": "DurationApproval",
+        "type": "object"
+      },
+      "ErasureConflict": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "const": "case_conflict",
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "ErasureConflict",
+        "type": "object"
+      },
+      "ErasureNotFound": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "const": "case_not_found",
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "ErasureNotFound",
+        "type": "object"
+      },
+      "ErasureReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "case_id": {
+            "maxLength": 36,
+            "minLength": 36,
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+            "title": "Case Id",
+            "type": "string"
+          },
+          "erased_at": {
+            "format": "date-time",
+            "title": "Erased At",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "case_id",
+          "request_id",
+          "erased_at"
+        ],
+        "title": "ErasureReceipt",
+        "type": "object"
+      },
+      "ErasureRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "request_id"
+        ],
+        "title": "ErasureRequest",
         "type": "object"
       },
       "ErrorEvent": {
@@ -3358,6 +3450,92 @@
         "summary": "Read Results",
         "tags": [
           "discovery"
+        ]
+      }
+    },
+    "/api/patients/{patient_ref}/cases/{case_id}/erasure": {
+      "post": {
+        "operationId": "erase_case_api_patients__patient_ref__cases__case_id__erasure_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "patient_ref",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9\\-]+$",
+              "title": "Patient Ref",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "minLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "title": "Case Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ErasureRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErasureReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErasureNotFound"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErasureConflict"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Erase Case",
+        "tags": [
+          "cases"
         ]
       }
     },

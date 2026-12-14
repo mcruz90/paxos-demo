@@ -13,6 +13,7 @@ from typing import Any
 import pytest
 
 from agents.initial_pa_graph import run_initial_pa_pipeline
+from audit.store import AuditStore
 from models.schemas import (
     CriterionResult,
     CriterionStatus,
@@ -53,7 +54,7 @@ def _no_pa_request() -> InitialPaRequest:
 
 
 async def _collect(request: InitialPaRequest) -> list:
-    return [event async for event in run_initial_pa_pipeline(request)]
+    return [event async for event in run_initial_pa_pipeline(request, audit_store=AuditStore())]
 
 
 @pytest.mark.asyncio
@@ -105,7 +106,7 @@ async def test_security_hold_blocks_before_any_node() -> None:
             "security_reason": "injection pattern detected: ignore\\s+previous",
         }
     )
-    events = [event async for event in run_initial_pa_pipeline(held)]
+    events = [event async for event in run_initial_pa_pipeline(held, audit_store=AuditStore())]
 
     assert [e.event for e in events] == ["error"]
     error = events[0]
@@ -127,7 +128,7 @@ async def test_node_exception_terminates_stream_with_error_event(monkeypatch, ca
 
     events = []
     with caplog.at_level("ERROR"):
-        async for event in run_initial_pa_pipeline(_ozempic_request()):
+        async for event in run_initial_pa_pipeline(_ozempic_request(), audit_store=AuditStore()):
             events.append(event)
 
     assert events, "Stream must emit events, not die silently"

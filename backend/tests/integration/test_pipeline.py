@@ -1,23 +1,24 @@
-"""Integration tests — full 4-node LangGraph DAG with MockLLMBackend.
-
-No real LLM is called. Verifies the full pipeline produces the expected
-SSE event sequence and that the gatekeeper accepts MOCK_APPEAL_TEXT.
-"""
+"""Full four-node appeal pipeline tests using the mock LLM backend."""
 
 from __future__ import annotations
 
 import pytest
 
 from agents.generate import run_pipeline
+from audit.store import AuditStore
 from models.schemas import AppealRequest, CaseTier, DoneEvent, ErrorEvent, StepEvent
 from tests.conftest import MockLLMBackend
+
+
+def _run(request, llm_backend):
+    return run_pipeline(request, llm_backend=llm_backend, audit_store=AuditStore())
 
 
 @pytest.mark.asyncio
 async def test_full_pipeline_emits_done_event(base_appeal_request: AppealRequest) -> None:
     """A valid request through the full DAG should emit a DoneEvent (not ErrorEvent)."""
     events = []
-    async for event in run_pipeline(base_appeal_request, llm_backend=MockLLMBackend()):
+    async for event in _run(base_appeal_request, llm_backend=MockLLMBackend()):
         events.append(event)
 
     event_types = [e.event for e in events]
@@ -29,7 +30,7 @@ async def test_full_pipeline_emits_done_event(base_appeal_request: AppealRequest
 async def test_pipeline_step_sequence(base_appeal_request: AppealRequest) -> None:
     """Steps must appear in order: ingestion → retrieval → synthesis before done."""
     events = []
-    async for event in run_pipeline(base_appeal_request, llm_backend=MockLLMBackend()):
+    async for event in _run(base_appeal_request, llm_backend=MockLLMBackend()):
         events.append(event)
 
     step_events = [e for e in events if isinstance(e, StepEvent)]
@@ -47,8 +48,9 @@ async def test_pipeline_step_sequence(base_appeal_request: AppealRequest) -> Non
 async def test_pipeline_emits_at_least_one_chunk(base_appeal_request: AppealRequest) -> None:
     """At least one ChunkEvent with non-empty text must be emitted during synthesis."""
     from models.schemas import ChunkEvent
+
     chunks = []
-    async for event in run_pipeline(base_appeal_request, llm_backend=MockLLMBackend()):
+    async for event in _run(base_appeal_request, llm_backend=MockLLMBackend()):
         if isinstance(event, ChunkEvent):
             chunks.append(event)
 
@@ -60,7 +62,7 @@ async def test_pipeline_emits_at_least_one_chunk(base_appeal_request: AppealRequ
 async def test_done_event_contains_model_name(base_appeal_request: AppealRequest) -> None:
     """DoneEvent must carry the model_name set by the synthesis node."""
     done = None
-    async for event in run_pipeline(base_appeal_request, llm_backend=MockLLMBackend()):
+    async for event in _run(base_appeal_request, llm_backend=MockLLMBackend()):
         if isinstance(event, DoneEvent):
             done = event
     assert done is not None
@@ -71,7 +73,7 @@ async def test_done_event_contains_model_name(base_appeal_request: AppealRequest
 async def test_done_event_contains_structural_scores(base_appeal_request: AppealRequest) -> None:
     """DoneEvent.structural_scores must contain the expected eval dimensions."""
     done = None
-    async for event in run_pipeline(base_appeal_request, llm_backend=MockLLMBackend()):
+    async for event in _run(base_appeal_request, llm_backend=MockLLMBackend()):
         if isinstance(event, DoneEvent):
             done = event
     assert done is not None
@@ -85,7 +87,7 @@ async def test_done_event_reports_pa_resolution(base_appeal_request: AppealReque
     audit trail can distinguish a payer-specific letter from a generic-fallback
     letter (project-review-hardening item 5)."""
     done = None
-    async for event in run_pipeline(base_appeal_request, llm_backend=MockLLMBackend()):
+    async for event in _run(base_appeal_request, llm_backend=MockLLMBackend()):
         if isinstance(event, DoneEvent):
             done = event
     assert done is not None
@@ -99,7 +101,7 @@ async def test_done_event_carries_tier(base_appeal_request: AppealRequest) -> No
     request has two mid-band criteria (0.92, 0.74), so it routes to complex —
     a non-trivial tier that proves the node is actually wired, not defaulted."""
     done = None
-    async for event in run_pipeline(base_appeal_request, llm_backend=MockLLMBackend()):
+    async for event in _run(base_appeal_request, llm_backend=MockLLMBackend()):
         if isinstance(event, DoneEvent):
             done = event
     assert done is not None
@@ -124,7 +126,7 @@ async def test_exhausted_error_run_has_no_tier(
             return "I cannot assist with this request."
 
     events = []
-    async for event in run_pipeline(base_appeal_request, llm_backend=AlwaysFailBackend()):
+    async for event in _run(base_appeal_request, llm_backend=AlwaysFailBackend()):
         events.append(event)
 
     error = next(e for e in events if isinstance(e, ErrorEvent))
@@ -148,7 +150,7 @@ async def test_gatekeeper_retry_emits_error_after_max_retries(
             return "I cannot assist with this request."
 
     events = []
-    async for event in run_pipeline(base_appeal_request, llm_backend=AlwaysFailBackend()):
+    async for event in _run(base_appeal_request, llm_backend=AlwaysFailBackend()):
         events.append(event)
 
     event_types = [e.event for e in events]
@@ -191,7 +193,7 @@ async def test_security_hold_request_never_reaches_llm(
     spy = SpyBackend()
 
     events = []
-    async for event in run_pipeline(held, llm_backend=spy):
+    async for event in _run(held, llm_backend=spy):
         events.append(event)
 
     event_types = [e.event for e in events]
@@ -217,13 +219,12 @@ async def test_production_mock_backend_passes_gatekeeper_for_any_scenario() -> N
 
     fixture = load_scenarios_fixture()
     livdelzi = next(
-        s for s in fixture.scenarios
-        if s.scenario_id == "livdelzi_cigna_hepatology_clinical_pa"
+        s for s in fixture.scenarios if s.scenario_id == "livdelzi_cigna_hepatology_clinical_pa"
     )
     request = eval_scenario_to_appeal_request(livdelzi)
 
     events = []
-    async for event in run_pipeline(request, llm_backend=ProductionMock()):
+    async for event in _run(request, llm_backend=ProductionMock()):
         events.append(event)
 
     event_types = [e.event for e in events]
@@ -251,11 +252,13 @@ async def test_node_exception_terminates_stream_with_error_event(
 
     events = []
     with caplog.at_level("ERROR"):
-        async for event in run_pipeline(base_appeal_request, llm_backend=MockLLMBackend()):
+        async for event in _run(base_appeal_request, llm_backend=MockLLMBackend()):
             events.append(event)
 
     assert events, "Stream must emit events, not die silently"
-    assert events[-1].event == "error", f"Stream must terminate with 'error', got {events[-1].event}"
+    assert events[-1].event == "error", (
+        f"Stream must terminate with 'error', got {events[-1].event}"
+    )
     assert "done" not in [e.event for e in events]
 
     error_event = next(e for e in events if isinstance(e, ErrorEvent))
@@ -283,7 +286,7 @@ async def test_eval_structural_failure_is_logged_not_silently_swallowed(
 
     done = None
     with caplog.at_level("WARNING"):
-        async for event in run_pipeline(base_appeal_request, llm_backend=MockLLMBackend()):
+        async for event in _run(base_appeal_request, llm_backend=MockLLMBackend()):
             if isinstance(event, DoneEvent):
                 done = event
 

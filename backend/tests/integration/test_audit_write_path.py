@@ -14,7 +14,7 @@ import pytest
 
 from agents.generate import run_pipeline
 from agents.initial_pa_graph import run_initial_pa_pipeline
-from audit.store import all_records, reset_audit_log
+from main import app as audit_app
 from models.schemas import (
     AppealRequest,
     AuditProvenance,
@@ -35,9 +35,9 @@ from tests.conftest import MockLLMBackend
 
 @pytest.fixture(autouse=True)
 def _clean_audit_log():
-    reset_audit_log()
+    audit_app.state.audit_store.clear()
     yield
-    reset_audit_log()
+    audit_app.state.audit_store.clear()
 
 
 def _initial_pa_request(**overrides: Any) -> InitialPaRequest:
@@ -62,11 +62,18 @@ def _initial_pa_request(**overrides: Any) -> InitialPaRequest:
 
 
 async def _run_appeal(request: AppealRequest) -> list:
-    return [e async for e in run_pipeline(request, llm_backend=MockLLMBackend())]
+    return [
+        e
+        async for e in run_pipeline(
+            request, llm_backend=MockLLMBackend(), audit_store=audit_app.state.audit_store
+        )
+    ]
 
 
 async def _run_initial_pa(request: InitialPaRequest) -> list:
-    return [e async for e in run_initial_pa_pipeline(request)]
+    return [
+        e async for e in run_initial_pa_pipeline(request, audit_store=audit_app.state.audit_store)
+    ]
 
 
 # ---------------------------------------------------------------------------
@@ -77,7 +84,7 @@ async def _run_initial_pa(request: InitialPaRequest) -> list:
 @pytest.mark.asyncio
 async def test_appeal_done_run_writes_exactly_one_record(base_appeal_request) -> None:
     events = await _run_appeal(base_appeal_request)
-    records = all_records(TenancyScope.platform())
+    records = audit_app.state.audit_store.all_records(TenancyScope.platform())
     assert len(records) == 1
 
     record = records[0]
@@ -103,7 +110,7 @@ async def test_appeal_transport_retry_does_not_double_write(base_appeal_request)
     second record."""
     await _run_appeal(base_appeal_request)
     await _run_appeal(base_appeal_request)
-    assert len(all_records(TenancyScope.platform())) == 1
+    assert len(audit_app.state.audit_store.all_records(TenancyScope.platform())) == 1
 
 
 @pytest.mark.asyncio
@@ -112,7 +119,7 @@ async def test_appeal_deliberate_resubmission_writes_new_record(base_appeal_requ
     resubmission = base_appeal_request.model_copy(update={"attempt": 2})
     await _run_appeal(resubmission)
 
-    records = all_records(TenancyScope.platform())
+    records = audit_app.state.audit_store.all_records(TenancyScope.platform())
     assert len(records) == 2
     assert records[0].idempotency_key != records[1].idempotency_key
 
@@ -129,9 +136,14 @@ async def test_appeal_error_run_writes_record(base_appeal_request) -> None:
             return "I cannot assist with this request."
 
     events = [
-        e async for e in run_pipeline(base_appeal_request, llm_backend=AlwaysFailBackend())
+        e
+        async for e in run_pipeline(
+            base_appeal_request,
+            llm_backend=AlwaysFailBackend(),
+            audit_store=audit_app.state.audit_store,
+        )
     ]
-    records = all_records(TenancyScope.platform())
+    records = audit_app.state.audit_store.all_records(TenancyScope.platform())
     assert len(records) == 1
     assert records[0].outcome == "error"
     assert records[0].retry_count == 3
@@ -150,7 +162,7 @@ async def test_security_hold_run_is_audited(base_appeal_request) -> None:
         update={"security_hold": True, "security_reason": "injection pattern detected"}
     )
     await _run_appeal(held)
-    records = all_records(TenancyScope.platform())
+    records = audit_app.state.audit_store.all_records(TenancyScope.platform())
     assert len(records) == 1
     assert records[0].outcome == "error"
 
@@ -159,9 +171,11 @@ async def test_security_hold_run_is_audited(base_appeal_request) -> None:
 async def test_record_written_before_terminal_event_is_yielded(base_appeal_request) -> None:
     """ACID §Durability: the record must be persisted before the terminal
     event reaches the client."""
-    async for event in run_pipeline(base_appeal_request, llm_backend=MockLLMBackend()):
+    async for event in run_pipeline(
+        base_appeal_request, llm_backend=MockLLMBackend(), audit_store=audit_app.state.audit_store
+    ):
         if isinstance(event, DoneEvent):
-            assert len(all_records(TenancyScope.platform())) == 1
+            assert len(audit_app.state.audit_store.all_records(TenancyScope.platform())) == 1
 
 
 # ---------------------------------------------------------------------------
@@ -172,7 +186,7 @@ async def test_record_written_before_terminal_event_is_yielded(base_appeal_reque
 @pytest.mark.asyncio
 async def test_initial_pa_done_run_writes_record_with_submission_ref() -> None:
     events = await _run_initial_pa(_initial_pa_request())
-    records = all_records(TenancyScope.platform())
+    records = audit_app.state.audit_store.all_records(TenancyScope.platform())
     assert len(records) == 1
 
     record = records[0]
@@ -191,7 +205,7 @@ async def test_initial_pa_done_run_writes_record_with_submission_ref() -> None:
 async def test_initial_pa_transport_retry_does_not_double_write() -> None:
     await _run_initial_pa(_initial_pa_request())
     await _run_initial_pa(_initial_pa_request())
-    assert len(all_records(TenancyScope.platform())) == 1
+    assert len(audit_app.state.audit_store.all_records(TenancyScope.platform())) == 1
 
 
 @pytest.mark.asyncio
@@ -200,7 +214,7 @@ async def test_initial_pa_and_appeal_records_are_distinct(base_appeal_request) -
     distinct idempotency keys (different lifecycles, different runs)."""
     await _run_initial_pa(_initial_pa_request())
     await _run_appeal(base_appeal_request)
-    assert len(all_records(TenancyScope.platform())) == 2
+    assert len(audit_app.state.audit_store.all_records(TenancyScope.platform())) == 2
 
 
 @pytest.mark.asyncio

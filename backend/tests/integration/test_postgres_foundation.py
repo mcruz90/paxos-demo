@@ -50,7 +50,7 @@ def test_migrate_repeat_and_reconnect_persists_case(isolated_database):
     with connection_for(isolated_database) as conn:
         assert apply_migrations(conn, MIGRATIONS) == EXPECTED_VERSIONS
         conn.execute(
-            "INSERT INTO clearauth_cases (tenant_id, case_id, patient_ref) VALUES (%s, %s, %s)",
+            "INSERT INTO clearauth_cases (tenant_id, case_id, patient_ref, data_origin) VALUES (%s, %s, %s, 'synthetic')",
             ("tenant-x", "00000000-0000-4000-8000-000000000001", "PAT-X"),
         )
     with connection_for(isolated_database) as conn:
@@ -130,7 +130,7 @@ def test_case_constraints_reject_invalid_rows(isolated_database, values):
         with pytest.raises(psycopg.errors.CheckViolation), conn.transaction():
             conn.execute(
                 "INSERT INTO clearauth_cases "
-                "(tenant_id, case_id, patient_ref, revision) VALUES (%s, %s, %s, %s)",
+                "(tenant_id, case_id, patient_ref, revision, data_origin) VALUES (%s, %s, %s, %s, 'synthetic')",
                 values,
             )
         assert conn.execute("SELECT count(*) FROM clearauth_cases").fetchone() == (0,)

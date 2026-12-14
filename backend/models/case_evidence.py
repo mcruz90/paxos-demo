@@ -16,6 +16,7 @@ class FrozenRecord(BaseModel):
 
 
 class CaseRecord(FrozenRecord):
+    data_origin: Literal["synthetic"] = "synthetic"
     case_id: RecordId
     tenant_id: TenantId
     patient_ref: PatientRef

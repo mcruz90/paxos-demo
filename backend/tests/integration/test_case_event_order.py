@@ -24,7 +24,9 @@ def test_sequence_is_durable_and_replay_does_not_allocate_an_event(store_target)
         repo = CaseRepository(conn)
         assert repo.create_case(GRANT, COMMAND) == first
         assert repo.events_for_case(GRANT, first.case_id) == (original,)
-        second = repo.create_case(GRANT, CaseCreateRequest(idempotency_key="second"))
+        second = repo.create_case(
+            GRANT, CaseCreateRequest(data_origin="synthetic", idempotency_key="second")
+        )
         assert (
             repo.events_for_case(GRANT, second.case_id)[0].event_sequence > original.event_sequence
         )
@@ -60,11 +62,21 @@ def test_upgrade_preserves_existing_case_event(isolated_database):
     before_sequence = tuple(m for m in MIGRATIONS if m.version < "0003")
     with connection_for(isolated_database) as conn:
         apply_migrations(conn, before_sequence)
-        case = CaseRepository(conn).create_case(GRANT, COMMAND)
+        case_id = "11111111-2222-4333-8444-555555555555"
+        conn.execute(
+            "INSERT INTO clearauth_cases(tenant_id,case_id,patient_ref) VALUES (%s,%s,%s)",
+            (GRANT.tenant_id, case_id, GRANT.patient_ref),
+        )
+        conn.execute(
+            "INSERT INTO clearauth_case_events "
+            "(event_id,tenant_id,case_id,actor_id,action,case_revision,idempotency_key) "
+            "VALUES ('old-event',%s,%s,%s,'case_created',1,%s)",
+            (GRANT.tenant_id, case_id, GRANT.actor_id, COMMAND.idempotency_key),
+        )
     with connection_for(isolated_database) as conn:
         apply_migrations(conn, MIGRATIONS)
         repo = CaseRepository(conn)
-        assert repo.create_case(GRANT, COMMAND) == case
-        event = repo.events_for_case(GRANT, case.case_id)[0]
+        assert repo.create_case(GRANT, COMMAND).case_id == case_id
+        event = repo.events_for_case(GRANT, case_id)[0]
         assert event.event_sequence > 0
         assert event.case_revision == 1

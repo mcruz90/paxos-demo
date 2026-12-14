@@ -68,7 +68,7 @@ def seed_member(conn: psycopg.Connection, subject: str, actor: str, group: str, 
 
 def create_case(conn: psycopg.Connection, actor: str, patient: str, key: str) -> str:
     grant = CaseAccess(tenant_id=TENANT, actor_id=actor, patient_ref=patient)
-    command = CaseCreateRequest(idempotency_key=key)
+    command = CaseCreateRequest(data_origin="synthetic", idempotency_key=key)
     return CaseRepository(conn).create_case(grant, command).case_id
 
 

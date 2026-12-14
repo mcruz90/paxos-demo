@@ -26,6 +26,7 @@ class CaseAccess(FrozenRecord):
 
 
 class CaseCreateRequest(FrozenRecord):
+    data_origin: Literal["synthetic"]
     idempotency_key: RecordId
 
 
@@ -47,6 +48,7 @@ CaseListCursorToken = Annotated[
 
 
 class CaseListItem(FrozenRecord):
+    data_origin: Literal["synthetic"]
     case_id: PersistentCaseId
     patient_ref: PatientRef
     revision: Revision

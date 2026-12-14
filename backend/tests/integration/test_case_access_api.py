@@ -12,7 +12,7 @@ from tests.integration.test_postgres_foundation import isolated_database as isol
 
 pytestmark = pytest.mark.postgres
 ROOT = "/api/patients/PAT-X/cases"
-KEY = {"idempotency_key": "request-x"}
+KEY = {"data_origin": "synthetic", "idempotency_key": "request-x"}
 
 
 def seed_access(conn):
@@ -114,7 +114,12 @@ def test_missing_or_revoked_grants_hide_case_and_events(browser, change):
     assert client.get(path + "/assessment").json() == client.get(path).json()
     assert client.get(path + "/events").status_code == 404
     create_path = ROOT.replace("PAT-X", "PAT-Y") if change == "patient" else ROOT
-    assert client.post(create_path, json={"idempotency_key": "denied"}).status_code == 404
+    assert (
+        client.post(
+            create_path, json={"data_origin": "synthetic", "idempotency_key": "denied"}
+        ).status_code
+        == 404
+    )
 
 
 def test_csrf_session_and_service_boundaries(browser, monkeypatch):

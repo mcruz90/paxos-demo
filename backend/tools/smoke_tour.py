@@ -42,7 +42,7 @@ from agents.generate import run_pipeline  # noqa: E402
 from agents.initial_pa_graph import run_initial_pa_pipeline  # noqa: E402
 from agents.resume import run_resume  # noqa: E402
 from agents.review_queue import pending_reviews  # noqa: E402
-from audit.store import all_records, reset_audit_log  # noqa: E402
+from audit.store import AuditStore  # noqa: E402
 from ml.mock_backend import MockLLMBackend  # noqa: E402
 from models.schemas import (  # noqa: E402
     AppealRequest,
@@ -120,13 +120,14 @@ def _print_timeline(events: list) -> DoneEvent | None:
 
 
 async def _run_appeal(
-    scenario_id: str, criteria: list[CriterionResult], service=None, binding=None
+    store: AuditStore, scenario_id: str, criteria: list[CriterionResult], service=None, binding=None
 ) -> DoneEvent | None:
     events = [
         e
         async for e in run_pipeline(
             _request(scenario_id, criteria).model_copy(update=binding or {}),
             llm_backend=MockLLMBackend(),
+            audit_store=store,
             review_service=service,
         )
     ]
@@ -144,9 +145,9 @@ def _print_pending(service) -> list:
     return reviews
 
 
-def _print_audit_trail() -> None:
+def _print_audit_trail(store: AuditStore) -> None:
     _banner("AUDIT TRAIL (every run — as_is drafts + human_edited sign-offs)")
-    records = all_records(TenancyScope.platform())
+    records = store.all_records(TenancyScope.platform())
     if not records:
         print("    (no records)")
     for rec in records:
@@ -157,7 +158,7 @@ def _print_audit_trail() -> None:
         )
 
 
-async def _exception_tour():
+async def _exception_tour(store: AuditStore):
     from functools import partial
     from uuid import UUID
 
@@ -167,7 +168,7 @@ async def _exception_tour():
     from storage.connection import checked_connection
 
     if not os.environ.get("SMOKE_CASE_ID"):
-        await _run_appeal("smoke-exception", [])
+        await _run_appeal(store, "smoke-exception", [])
         print(
             "    For durable review, set SMOKE_CASE_ID, SMOKE_PATIENT_REF, SMOKE_TENANT_ID, "
             "SMOKE_SUBJECT_ID and DATABASE_URL for an authorized demo case."
@@ -183,7 +184,7 @@ async def _exception_tour():
         "tenant_id": identity.tenant_id,
         "attempt": int(os.environ.get("SMOKE_ATTEMPT", "1")),
     }
-    done = await _run_appeal("smoke-exception", [], service, fields)
+    done = await _run_appeal(store, "smoke-exception", [], service, fields)
     if done:
         _print_pending(service)
         _print_timeline(
@@ -194,6 +195,7 @@ async def _exception_tour():
                     None,
                     reviewed_by=identity.subject_id,
                     review_context=service,
+                    audit_store=store,
                 )
             ]
         )
@@ -201,16 +203,16 @@ async def _exception_tour():
 
 
 async def main() -> None:
-    reset_audit_log()
+    store = AuditStore()
 
     _banner("PATH 1 — ROUTINE (all criteria confidence ≥ 0.95, first-pass pass)")
-    await _run_appeal("smoke-routine", [_criterion(0.98), _criterion(0.97)])
+    await _run_appeal(store, "smoke-routine", [_criterion(0.98), _criterion(0.97)])
 
     _banner("PATH 2 — COMPLEX (a criterion in [0.70, 0.95) → full-letter review)")
-    await _run_appeal("smoke-complex", [_criterion(0.98), _criterion(0.85)])
+    await _run_appeal(store, "smoke-complex", [_criterion(0.98), _criterion(0.85)])
 
     _banner("PATH 3 — EXCEPTION (no criteria → park → list-pending → resume)")
-    await _exception_tour()
+    await _exception_tour(store)
 
     _banner("PATH 4 — INITIAL PA (/api/pa/submit lifecycle — no LLM in this path)")
     pa_request = InitialPaRequest(
@@ -223,10 +225,10 @@ async def main() -> None:
         requested_therapy=_DRUG,
         criteria_results=[_criterion(0.98)],
     )
-    pa_events = [e async for e in run_initial_pa_pipeline(pa_request)]
+    pa_events = [e async for e in run_initial_pa_pipeline(pa_request, audit_store=store)]
     _print_timeline(pa_events)
 
-    _print_audit_trail()
+    _print_audit_trail(store)
     print("\nSmoke tour complete.\n")
 
 

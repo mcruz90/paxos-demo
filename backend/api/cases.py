@@ -15,6 +15,7 @@ from cases.store_rules import (
     InvalidCaseCursor,
     decode_case_cursor,
 )
+from models.case_erasure import ErasureConflict, ErasureNotFound, ErasureReceipt, ErasureRequest
 from models.schemas import (
     CaseCreateRequest,
     CaseEventRecord,
@@ -85,3 +86,14 @@ def list_cases(
         ) from None
     with case_errors():
         return service.list_cases(limit=limit, cursor=decoded_cursor)
+
+
+@router.post(
+    "/{case_id}/erasure",
+    responses={404: {"model": ErasureNotFound}, 409: {"model": ErasureConflict}},
+)
+def erase_case(
+    patient_ref: PatientRef, case_id: PersistentCaseId, body: ErasureRequest, service: Service
+) -> ErasureReceipt:
+    with case_errors():
+        return service.erase(patient_ref, case_id, body.request_id)

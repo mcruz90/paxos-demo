@@ -17,7 +17,7 @@ from tests.integration.test_postgres_foundation import isolated_database as isol
 
 pytestmark = pytest.mark.postgres
 GRANT = CaseAccess(tenant_id="tenant-x", patient_ref="PAT-X", actor_id="staff-x")
-COMMAND = CaseCreateRequest(idempotency_key="request-x")
+COMMAND = CaseCreateRequest(data_origin="synthetic", idempotency_key="request-x")
 
 
 @pytest.fixture
@@ -75,7 +75,9 @@ def test_new_key_creates_a_distinct_uuid_and_preserves_original_case(store_targe
     with connection_for(store_target) as conn:
         repo = CaseRepository(conn)
         first = repo.create_case(GRANT, COMMAND)
-        second = repo.create_case(GRANT, CaseCreateRequest(idempotency_key="request-y"))
+        second = repo.create_case(
+            GRANT, CaseCreateRequest(data_origin="synthetic", idempotency_key="request-y")
+        )
         assert UUID(first.case_id).version == UUID(second.case_id).version == 4
         assert first.case_id != second.case_id
         assert repo.read_case(GRANT, first.case_id) == first
@@ -189,7 +191,9 @@ def test_concurrent_different_keys_create_two_distinct_uuids(store_target):
     def run(key):
         with connection_for(store_target) as conn:
             barrier.wait(timeout=5)
-            return CaseRepository(conn).create_case(GRANT, CaseCreateRequest(idempotency_key=key))
+            return CaseRepository(conn).create_case(
+                GRANT, CaseCreateRequest(data_origin="synthetic", idempotency_key=key)
+            )
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         records = list(pool.map(run, ["request-x", "request-y"]))
