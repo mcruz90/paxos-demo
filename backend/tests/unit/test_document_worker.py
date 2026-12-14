@@ -41,8 +41,13 @@ def test_worker_failure(monkeypatch, returncode, stdout):
 
 
 def test_worker_reads_last_line(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "synthetic-secret")
+    monkeypatch.setenv("PYTHONPATH", "untrusted-path")
+
     def run(*args, **kwargs):
         assert kwargs["env"]["PYMUPDF_MESSAGE"] == "fd:2"
+        assert "DATABASE_URL" not in kwargs["env"]
+        assert "PYTHONPATH" not in kwargs["env"]
         return subprocess.CompletedProcess(args, 0, b"MuPDF noise\n200 application/pdf\n")
 
     monkeypatch.setattr(subprocess, "run", run)

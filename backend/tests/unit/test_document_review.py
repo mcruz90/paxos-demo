@@ -60,3 +60,4 @@ def test_inspection_timeout(monkeypatch):
     with pytest.raises(DocumentError) as caught:
         case_documents.inspect_bounded("x", b"%PDF-invalid")
     assert caught.value.code == "document_parse_timeout"
+    assert caught.value.status == 503

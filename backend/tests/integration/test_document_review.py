@@ -1,3 +1,4 @@
+from threading import BoundedSemaphore
 from uuid import uuid4
 
 import psycopg
@@ -102,7 +103,7 @@ def test_pdf_parse_without_case_lock(browser, monkeypatch):
     assert upload(client, path, raw).is_success
 
 
-def test_upload_returns_503_for_failed_inspection_worker(browser, monkeypatch):
+def test_upload_returns_503_for_failed_inspection_worker(browser, monkeypatch, caplog):
     from storage import case_documents
 
     client, _, _, path = setup_case(browser)
@@ -111,4 +112,26 @@ def test_upload_returns_503_for_failed_inspection_worker(browser, monkeypatch):
         return case_documents.subprocess.CompletedProcess(args, 1, b"")
 
     monkeypatch.setattr(case_documents.subprocess, "run", fail)
-    assert upload(client, path, b"%PDF-test").status_code == 503
+    response = upload(client, path, b"%PDF-test")
+    assert response.status_code == 503
+    assert "Retry-After" not in response.headers
+    assert [record.getMessage() for record in caplog.records] == ["document_inspection_unavailable"]
+
+
+def test_upload_uses_app_limiter_and_only_busy_response_advises_retry(browser, monkeypatch):
+    from storage import case_documents
+
+    client, _, _, path = setup_case(browser)
+    limiter = BoundedSemaphore(1)
+    monkeypatch.setattr(client.app.state, "document_inspection_slots", limiter, raising=False)
+
+    def run(*args, **kwargs):
+        return case_documents.subprocess.CompletedProcess(args, 0, b"200 application/pdf")
+
+    monkeypatch.setattr(case_documents.subprocess, "run", run)
+    with limiter:
+        response = upload(client, path, b"%PDF-test")
+    assert response.status_code == 503
+    assert response.json() == {"detail": {"code": "document_inspection_busy"}}
+    assert int(response.headers["Retry-After"]) > 0
+    assert upload(client, path, b"%PDF-test").is_success
