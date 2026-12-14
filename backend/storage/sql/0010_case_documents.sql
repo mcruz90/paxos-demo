@@ -11,7 +11,7 @@ CREATE TABLE case_documents (
     document_id uuid NOT NULL,
     data_origin text NOT NULL CHECK (data_origin = 'synthetic'),
     filename text NOT NULL CHECK (octet_length(filename) BETWEEN 1 AND 255),
-    actor_id text NOT NULL,
+    actor_id text NOT NULL CHECK (actor_id ~ '^[A-Za-z0-9._:-]{1,128}$'),
     created_at timestamptz NOT NULL DEFAULT now(),
     media_type text NOT NULL CHECK (media_type IN
         ('text/plain', 'application/pdf', 'image/png', 'image/jpeg', 'image/tiff')),

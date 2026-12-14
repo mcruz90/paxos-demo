@@ -1360,6 +1360,27 @@
         "title": "DocumentReceipt",
         "type": "object"
       },
+      "DocumentUnavailableResponse": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentErrorCode"
+              },
+              {
+                "const": "case_service_unavailable",
+                "type": "string"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "DocumentUnavailableResponse",
+        "type": "object"
+      },
       "DocumentValidationIssue": {
         "properties": {
           "loc": {
@@ -3729,6 +3750,16 @@
               }
             },
             "description": "Invalid metadata, provenance, multipart body or PDF"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentUnavailableResponse"
+                }
+              }
+            },
+            "description": "Document inspection or case service unavailable"
           }
         },
         "summary": "Upload Document",

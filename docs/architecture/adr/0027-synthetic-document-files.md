@@ -19,7 +19,8 @@ filename or payload under an existing ID returns 409.
 The route checks patient access and case existence before reading the body.
 It buffers one bounded multipart envelope and copies the file once from a
 memory view. A separate process inspects PDF and image structure with an
-eight-second timeout including startup. A timeout returns 422. The writer
+eight-second timeout including startup. Each server process allows two concurrent
+native inspections. A busy worker pool, timeout, or worker failure returns 503. The writer
 rechecks the panel grant and locks the case after inspection, so erasure or
 revocation during inspection prevents persistence.
 

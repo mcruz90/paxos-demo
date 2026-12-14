@@ -1,9 +1,14 @@
 """Inspect before the write transaction, then serialize against case erasure."""
 
+import os
 import subprocess
 import sys
 from hashlib import sha256
+from pathlib import Path
+from threading import BoundedSemaphore
 from uuid import UUID, uuid4
+
+import psycopg
 
 from etl.denial_letter.file_detector import FileType, detect
 from etl.document_file import CASE_LIMIT, DocumentError, inspect_file, validate_limits
@@ -12,6 +17,14 @@ from storage.case_authorization import CaseAccessDenied
 from storage.case_service import CaseService
 
 PARSE_SECONDS = 8
+_INSPECTION_SLOTS = BoundedSemaphore(2)
+_WORKER_MEDIA_TYPES = frozenset({b"application/pdf", b"image/jpeg", b"image/png", b"image/tiff"})
+_WORKER_ERRORS = {
+    (b"415", b"unsupported_document_type"): (415, "unsupported_document_type"),
+    (b"422", b"encrypted_pdf"): (422, "encrypted_pdf"),
+    (b"422", b"invalid_pdf_or_page_count"): (422, "invalid_pdf_or_page_count"),
+    (b"422", b"invalid_pdf"): (422, "invalid_pdf"),
+}
 
 
 def inspect_bounded(filename: str, raw: bytes) -> str:
@@ -22,31 +35,58 @@ def inspect_bounded(filename: str, raw: bytes) -> str:
         raise DocumentError(415, "unsupported_document_type") from None
     if kind == FileType.text:
         return inspect_file(filename, raw)
+    return inspect_in_worker(raw)
+
+
+def inspect_in_worker(raw: bytes) -> str:
+    if not _INSPECTION_SLOTS.acquire(blocking=False):
+        raise DocumentError(503, "document_inspection_busy")
     try:
         result = subprocess.run(
             [sys.executable, "-m", "etl.inspect_document"],
+            cwd=Path(__file__).resolve().parents[1],
+            env={**os.environ, "PYMUPDF_MESSAGE": "fd:2"},
             input=raw,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             timeout=PARSE_SECONDS,
         )
     except subprocess.TimeoutExpired:
-        raise DocumentError(422, "document_parse_timeout") from None
-    if result.returncode or not result.stdout:
-        raise DocumentError(422, "invalid_document")
-    status, value = result.stdout.decode("ascii").strip().split(" ", 1)
-    if status != "200":
-        raise DocumentError(int(status), value)
-    return value
+        raise DocumentError(503, "document_parse_timeout") from None
+    except OSError:
+        raise DocumentError(503, "document_inspection_unavailable") from None
+    finally:
+        _INSPECTION_SLOTS.release()
+    return worker_media_type(result)
 
 
-def insert_document(conn, key, actor, receipt, raw):
+def worker_media_type(result: subprocess.CompletedProcess[bytes]) -> str:
+    if result.returncode:
+        raise DocumentError(503, "document_inspection_unavailable")
+    line = result.stdout.rstrip(b"\r\n").rsplit(b"\n", 1)[-1].rstrip(b"\r")
+    status, _, value = line.partition(b" ")
+    if status == b"200" and value in _WORKER_MEDIA_TYPES:
+        return value.decode("ascii")
+    error = _WORKER_ERRORS.get((status, value))
+    if error is None:
+        raise DocumentError(503, "document_inspection_unavailable")
+    raise DocumentError(*error)
+
+
+def insert_document(
+    conn: psycopg.Connection,
+    key: tuple[str, str, UUID],
+    actor: str,
+    receipt: DocumentReceipt,
+    raw: bytes,
+) -> None:
     tenant, case_id, document_id = key
-    used = conn.execute(
+    total = conn.execute(
         "SELECT coalesce(sum(byte_count),0) FROM case_documents WHERE tenant_id=%s AND case_id=%s",
         (tenant, case_id),
-    ).fetchone()[0]
-    if used + len(raw) > CASE_LIMIT:
+    ).fetchone()
+    assert total is not None
+    if total[0] + len(raw) > CASE_LIMIT:
         raise DocumentError(413, "case_documents_too_large")
     conn.execute(
         "INSERT INTO case_documents (tenant_id,case_id,document_id,data_origin,filename,"

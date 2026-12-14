@@ -14,6 +14,7 @@ from models.document_file import (
     DocumentConflictResponse,
     DocumentErrorResponse,
     DocumentReceipt,
+    DocumentUnavailableResponse,
     DocumentValidationResponse,
 )
 from models.schemas import PatientRef, PersistentCaseId
@@ -55,6 +56,10 @@ _BODY = {
         422: {
             "model": DocumentValidationResponse,
             "description": "Invalid metadata, provenance, multipart body or PDF",
+        },
+        503: {
+            "model": DocumentUnavailableResponse,
+            "description": "Document inspection or case service unavailable",
         },
     },
 )

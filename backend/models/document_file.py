@@ -23,6 +23,10 @@ class DocumentErrorResponse(BaseModel):
     detail: DocumentErrorCode
 
 
+class DocumentUnavailableResponse(BaseModel):
+    detail: DocumentErrorCode | Literal["case_service_unavailable"]
+
+
 class DocumentConflictCode(BaseModel):
     code: Literal["document_content_conflict"]
 

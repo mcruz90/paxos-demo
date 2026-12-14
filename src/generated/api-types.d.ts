@@ -939,6 +939,11 @@ export interface components {
             /** Sha256 */
             sha256: string;
         };
+        /** DocumentUnavailableResponse */
+        DocumentUnavailableResponse: {
+            /** Detail */
+            detail: components["schemas"]["DocumentErrorCode"] | "case_service_unavailable";
+        };
         /** DocumentValidationIssue */
         DocumentValidationIssue: {
             /** Loc */
@@ -2306,6 +2311,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DocumentValidationResponse"];
+                };
+            };
+            /** @description Document inspection or case service unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentUnavailableResponse"];
                 };
             };
         };
