@@ -135,3 +135,14 @@ def test_upload_uses_app_limiter_and_only_busy_response_advises_retry(browser, m
     assert response.json() == {"detail": {"code": "document_inspection_busy"}}
     assert int(response.headers["Retry-After"]) > 0
     assert upload(client, path, b"%PDF-test").is_success
+
+
+def test_upload_returns_503_without_app_limiter(browser, monkeypatch):
+    client, _, _, path = setup_case(browser)
+    monkeypatch.delattr(client.app.state, "document_inspection_slots")
+
+    response = upload(client, path)
+
+    assert response.status_code == 503
+    assert response.json() == {"detail": {"code": "document_inspection_unavailable"}}
+    assert "Retry-After" not in response.headers

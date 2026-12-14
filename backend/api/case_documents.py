@@ -81,6 +81,9 @@ async def upload_document(
     try:
         with case_errors():
             await run_in_threadpool(service.read, patient_ref, case_id)
+        slots = getattr(request.app.state, "document_inspection_slots", None)
+        if slots is None:
+            raise DocumentError(503, "document_inspection_unavailable")
         filename, raw, origin = await read_parts(request)
         with case_errors():
             return await run_in_threadpool(
@@ -92,7 +95,7 @@ async def upload_document(
                 filename,
                 raw,
                 origin,
-                request.app.state.document_inspection_slots,
+                slots,
             )
     except DocumentError as exc:
         if exc.status == 503:
