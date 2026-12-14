@@ -20,8 +20,11 @@ The route checks patient access and case existence before reading the body.
 It buffers one bounded multipart envelope and copies the file once from a
 memory view. A separate process inspects PDF and image structure with an
 eight-second timeout including startup. Each server process allows two concurrent
-native inspections. A busy worker pool, timeout, or worker failure returns 503. The writer
-rechecks the panel grant and locks the case after inspection, so erasure or
+native inspections. A busy worker pool, timeout, or worker failure returns 503.
+Only a busy pool includes Retry-After. Retrying the same bytes will not resolve
+a persistent timeout or crash. The child receives only the required runtime
+environment variables, and the service logs only the fixed inspection failure
+code. The writer rechecks the panel grant and locks the case after inspection, so erasure or
 revocation during inspection prevents persistence.
 
 HTML and SVG can be accepted as UTF-8 text/plain. Any future download route

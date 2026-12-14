@@ -1,6 +1,7 @@
 """Real PostgreSQL plus actual cookie/CSRF middleware; neutral synthetic users."""
 
 from contextlib import contextmanager
+from threading import BoundedSemaphore
 
 import pytest
 from fastapi.testclient import TestClient
@@ -42,6 +43,7 @@ def browser(store_target, monkeypatch):
 
     monkeypatch.setattr(case_service, "checked_connection", connect)
     monkeypatch.setattr(app.state, "database_config", store_target[0], raising=False)
+    monkeypatch.setattr(app.state, "document_inspection_slots", BoundedSemaphore(2))
     client = TestClient(app, base_url="https://testserver", raise_server_exceptions=False)
     sid, csrf = create_session("staff@example.test", "tenant-x")
     client.cookies.set(COOKIE_NAME, sid)

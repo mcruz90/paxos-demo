@@ -17,7 +17,6 @@ from storage.case_authorization import CaseAccessDenied
 from storage.case_service import CaseService
 
 PARSE_SECONDS = 8
-_INSPECTION_SLOTS = BoundedSemaphore(2)
 _WORKER_MEDIA_TYPES = frozenset({b"application/pdf", b"image/jpeg", b"image/png", b"image/tiff"})
 _WORKER_ERRORS = {
     (b"415", b"unsupported_document_type"): (415, "unsupported_document_type"),
@@ -27,7 +26,7 @@ _WORKER_ERRORS = {
 }
 
 
-def inspect_bounded(filename: str, raw: bytes) -> str:
+def inspect_bounded(filename: str, raw: bytes, slots: BoundedSemaphore) -> str:
     validate_limits(filename, raw)
     try:
         kind = detect(raw)
@@ -35,17 +34,19 @@ def inspect_bounded(filename: str, raw: bytes) -> str:
         raise DocumentError(415, "unsupported_document_type") from None
     if kind == FileType.text:
         return inspect_file(filename, raw)
-    return inspect_in_worker(raw)
+    return inspect_in_worker(raw, slots)
 
 
-def inspect_in_worker(raw: bytes) -> str:
-    if not _INSPECTION_SLOTS.acquire(blocking=False):
+def inspect_in_worker(raw: bytes, slots: BoundedSemaphore) -> str:
+    if not slots.acquire(blocking=False):
         raise DocumentError(503, "document_inspection_busy")
     try:
+        env = {key: os.environ[key] for key in ("PATH", "SYSTEMROOT") if key in os.environ}
+        env["PYMUPDF_MESSAGE"] = "fd:2"
         result = subprocess.run(
             [sys.executable, "-m", "etl.inspect_document"],
             cwd=Path(__file__).resolve().parents[1],
-            env={**os.environ, "PYMUPDF_MESSAGE": "fd:2"},
+            env=env,
             input=raw,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
@@ -56,7 +57,7 @@ def inspect_in_worker(raw: bytes) -> str:
     except OSError:
         raise DocumentError(503, "document_inspection_unavailable") from None
     finally:
-        _INSPECTION_SLOTS.release()
+        slots.release()
     return worker_media_type(result)
 
 
@@ -118,10 +119,11 @@ def save_document(
     filename: str,
     raw: bytes,
     origin: str,
+    slots: BoundedSemaphore,
 ) -> DocumentReceipt:
     if origin != "synthetic":
         raise DocumentError(422, "synthetic_origin_required")
-    media = inspect_bounded(filename, raw)
+    media = inspect_bounded(filename, raw, slots)
     receipt = DocumentReceipt(
         document_id=document_id,
         filename=filename,

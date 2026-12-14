@@ -1,3 +1,5 @@
+from threading import BoundedSemaphore
+
 import pymupdf
 import pytest
 
@@ -58,6 +60,6 @@ def test_inspection_timeout(monkeypatch):
 
     monkeypatch.setattr(case_documents, "PARSE_SECONDS", 0, raising=False)
     with pytest.raises(DocumentError) as caught:
-        case_documents.inspect_bounded("x", b"%PDF-invalid")
+        case_documents.inspect_bounded("x", b"%PDF-invalid", BoundedSemaphore(2))
     assert caught.value.code == "document_parse_timeout"
     assert caught.value.status == 503

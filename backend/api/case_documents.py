@@ -1,5 +1,6 @@
 """Patient-scoped synthetic file intake."""
 
+import logging
 from typing import Annotated
 from uuid import UUID
 
@@ -18,10 +19,11 @@ from models.document_file import (
     DocumentValidationResponse,
 )
 from models.schemas import PatientRef, PersistentCaseId
-from storage.case_documents import save_document
+from storage.case_documents import PARSE_SECONDS, save_document
 from storage.case_service import CaseService
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 _BODY = {
     "required": True,
     "content": {
@@ -60,6 +62,12 @@ _BODY = {
         503: {
             "model": DocumentUnavailableResponse,
             "description": "Document inspection or case service unavailable",
+            "headers": {
+                "Retry-After": {
+                    "description": "Seconds to wait when all document inspection slots are busy",
+                    "schema": {"type": "integer", "minimum": 1},
+                }
+            },
         },
     },
 )
@@ -76,7 +84,20 @@ async def upload_document(
         filename, raw, origin = await read_parts(request)
         with case_errors():
             return await run_in_threadpool(
-                save_document, service, patient_ref, case_id, document_id, filename, raw, origin
+                save_document,
+                service,
+                patient_ref,
+                case_id,
+                document_id,
+                filename,
+                raw,
+                origin,
+                request.app.state.document_inspection_slots,
             )
     except DocumentError as exc:
-        raise HTTPException(exc.status, detail={"code": exc.code}) from None
+        if exc.status == 503:
+            logger.warning("%s", exc.code)
+        headers = (
+            {"Retry-After": str(PARSE_SECONDS)} if exc.code == "document_inspection_busy" else None
+        )
+        raise HTTPException(exc.status, detail={"code": exc.code}, headers=headers) from None

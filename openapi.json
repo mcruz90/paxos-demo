@@ -3759,7 +3759,16 @@
                 }
               }
             },
-            "description": "Document inspection or case service unavailable"
+            "description": "Document inspection or case service unavailable",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when all document inspection slots are busy",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
           }
         },
         "summary": "Upload Document",

@@ -2316,6 +2316,8 @@ export interface operations {
             /** @description Document inspection or case service unavailable */
             503: {
                 headers: {
+                    /** @description Seconds to wait when all document inspection slots are busy */
+                    "Retry-After"?: number;
                     [name: string]: unknown;
                 };
                 content: {
