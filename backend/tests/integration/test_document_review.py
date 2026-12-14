@@ -33,15 +33,16 @@ def test_attribution_and_event_once(browser):
         ).fetchone() == (2,)
 
 
-def test_bad_media(browser):
+@pytest.mark.parametrize(("actor", "media"), [("staff-x", "bad"), ("bad actor", "text/plain")])
+def test_reject_invalid_document_row(browser, actor, media):
     _, target, case, _ = setup_case(browser)
     with connection_for(target) as conn:
         with pytest.raises(psycopg.errors.CheckViolation), conn.transaction():
             conn.execute(
                 "INSERT INTO case_documents(tenant_id,case_id,document_id,data_origin,"
                 "actor_id,filename,media_type,payload,byte_count,sha256) VALUES ('tenant-x',%s,%s,"
-                "'synthetic','staff-x','x','bad','x',1,repeat('a',64))",
-                (case, uuid4()),
+                "'synthetic',%s,'x',%s,'x',1,repeat('a',64))",
+                (case, uuid4(), actor, media),
             )
 
 
@@ -81,3 +82,33 @@ def test_parse_without_case_lock(browser, monkeypatch):
 
     monkeypatch.setattr(case_documents, "inspect_file", check)
     assert upload(client, path).is_success
+
+
+def test_pdf_parse_without_case_lock(browser, monkeypatch):
+    from storage import case_documents
+
+    client, target, _, path = setup_case(browser)
+    original = case_documents.subprocess.run
+
+    def check(*args, **kwargs):
+        with connection_for(target) as conn:
+            conn.execute("SELECT case_id FROM clearauth_cases FOR UPDATE NOWAIT")
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(case_documents.subprocess, "run", check)
+    with pymupdf.open() as doc:
+        doc.new_page()
+        raw = doc.tobytes()
+    assert upload(client, path, raw).is_success
+
+
+def test_upload_returns_503_for_failed_inspection_worker(browser, monkeypatch):
+    from storage import case_documents
+
+    client, _, _, path = setup_case(browser)
+
+    def fail(*args, **kwargs):
+        return case_documents.subprocess.CompletedProcess(args, 1, b"")
+
+    monkeypatch.setattr(case_documents.subprocess, "run", fail)
+    assert upload(client, path, b"%PDF-test").status_code == 503
