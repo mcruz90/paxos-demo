@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import hmac
 import os
+from threading import BoundedSemaphore
 from typing import TYPE_CHECKING
 
 from dotenv import load_dotenv
@@ -68,10 +69,7 @@ load_dotenv()
 os.environ["LANGSMITH_TRACING"] = "false"
 os.environ["LANGCHAIN_TRACING_V2"] = "false"
 
-# ---------------------------------------------------------------------------
-# App
-# ---------------------------------------------------------------------------
-
+# Application state
 app = FastAPI(
     lifespan=database_lifespan,
     title="PaxOS Appeal Generation API",
@@ -80,6 +78,7 @@ app = FastAPI(
 )
 
 app.state.audit_store = AuditStore()
+app.state.document_inspection_slots = BoundedSemaphore(2)
 app.state.assessment_reader = PediatricFixtureReader(
     os.getenv("PEDIATRIC_FIXTURE_CASE_ID"), dose_case_id=os.getenv("DOSE_FIXTURE_CASE_ID")
 )

@@ -36,7 +36,7 @@ class CaseEventRecord(FrozenRecord):
     tenant_id: TenantId
     case_id: RecordId
     actor_id: RecordId
-    action: Literal["case_created"]
+    action: Literal["case_created", "document_uploaded"]
     case_revision: Literal[1]
     idempotency_key: RecordId
     occurred_at: AwareDatetime

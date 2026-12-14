@@ -311,6 +311,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/patients/{patient_ref}/cases/{case_id}/documents/{document_id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Upload Document
+         * @description Accepts a synthetic PDF (up to 100 pages), JPEG, PNG, TIFF or UTF-8 text file. Limits are 10485760 bytes per file, 52428800 bytes per case and 255 UTF-8 bytes per filename. Identical retries return the original receipt.
+         */
+        put: operations["upload_document_api_patients__patient_ref__cases__case_id__documents__document_id__file_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/patients/{patient_ref}/cases/{case_id}/erasure": {
         parameters: {
             query?: never;
@@ -684,9 +704,9 @@ export interface components {
         CaseEventRecord: {
             /**
              * Action
-             * @constant
+             * @enum {string}
              */
-            action: "case_created";
+            action: "case_created" | "document_uploaded";
             /** Actor Id */
             actor_id: string;
             /** Case Id */
@@ -875,6 +895,68 @@ export interface components {
              * @constant
              */
             detail: "case_service_unavailable";
+        };
+        /** DocumentConflictCode */
+        DocumentConflictCode: {
+            /**
+             * Code
+             * @constant
+             */
+            code: "document_content_conflict";
+        };
+        /** DocumentConflictResponse */
+        DocumentConflictResponse: {
+            detail: components["schemas"]["DocumentConflictCode"];
+        };
+        /** DocumentErrorCode */
+        DocumentErrorCode: {
+            /** Code */
+            code: string;
+        };
+        /** DocumentErrorResponse */
+        DocumentErrorResponse: {
+            detail: components["schemas"]["DocumentErrorCode"];
+        };
+        /** DocumentReceipt */
+        DocumentReceipt: {
+            /** Byte Count */
+            byte_count: number;
+            /**
+             * Data Origin
+             * @default synthetic
+             * @constant
+             */
+            data_origin: "synthetic";
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+            /** Filename */
+            filename: string;
+            /** Media Type */
+            media_type: string;
+            /** Sha256 */
+            sha256: string;
+        };
+        /** DocumentUnavailableResponse */
+        DocumentUnavailableResponse: {
+            /** Detail */
+            detail: components["schemas"]["DocumentErrorCode"] | "case_service_unavailable";
+        };
+        /** DocumentValidationIssue */
+        DocumentValidationIssue: {
+            /** Loc */
+            loc: (string | number)[];
+            /** Msg */
+            msg: string;
+            /** Type */
+            type: string;
+        };
+        /** DocumentValidationResponse */
+        DocumentValidationResponse: {
+            /** Detail */
+            detail: components["schemas"]["DocumentErrorCode"] | components["schemas"]["DocumentValidationIssue"][];
         };
         /** DoneEvent */
         DoneEvent: {
@@ -2151,6 +2233,95 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DiscoveryUnavailable"];
+                };
+            };
+        };
+    };
+    upload_document_api_patients__patient_ref__cases__case_id__documents__document_id__file_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patient_ref: string;
+                case_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** @enum {string} */
+                    data_origin: "synthetic";
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentReceipt"];
+                };
+            };
+            /** @description Case unavailable or erased */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErasureNotFound"];
+                };
+            };
+            /** @description document_content_conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentConflictResponse"];
+                };
+            };
+            /** @description File or case byte cap exceeded */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentErrorResponse"];
+                };
+            };
+            /** @description Unsupported file or form type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentErrorResponse"];
+                };
+            };
+            /** @description Invalid metadata, provenance, multipart body or PDF */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentValidationResponse"];
+                };
+            };
+            /** @description Document inspection or case service unavailable */
+            503: {
+                headers: {
+                    /** @description Seconds to wait when all document inspection slots are busy */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentUnavailableResponse"];
                 };
             };
         };

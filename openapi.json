@@ -757,7 +757,10 @@
         "additionalProperties": false,
         "properties": {
           "action": {
-            "const": "case_created",
+            "enum": [
+              "case_created",
+              "document_uploaded"
+            ],
             "title": "Action",
             "type": "string"
           },
@@ -1264,6 +1267,174 @@
           "detail"
         ],
         "title": "DiscoveryUnavailable",
+        "type": "object"
+      },
+      "DocumentConflictCode": {
+        "properties": {
+          "code": {
+            "const": "document_content_conflict",
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "DocumentConflictCode",
+        "type": "object"
+      },
+      "DocumentConflictResponse": {
+        "properties": {
+          "detail": {
+            "$ref": "#/components/schemas/DocumentConflictCode"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "DocumentConflictResponse",
+        "type": "object"
+      },
+      "DocumentErrorCode": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "DocumentErrorCode",
+        "type": "object"
+      },
+      "DocumentErrorResponse": {
+        "properties": {
+          "detail": {
+            "$ref": "#/components/schemas/DocumentErrorCode"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "DocumentErrorResponse",
+        "type": "object"
+      },
+      "DocumentReceipt": {
+        "properties": {
+          "byte_count": {
+            "title": "Byte Count",
+            "type": "integer"
+          },
+          "data_origin": {
+            "const": "synthetic",
+            "default": "synthetic",
+            "title": "Data Origin",
+            "type": "string"
+          },
+          "document_id": {
+            "format": "uuid",
+            "title": "Document Id",
+            "type": "string"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "media_type": {
+            "title": "Media Type",
+            "type": "string"
+          },
+          "sha256": {
+            "title": "Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "document_id",
+          "filename",
+          "media_type",
+          "byte_count",
+          "sha256"
+        ],
+        "title": "DocumentReceipt",
+        "type": "object"
+      },
+      "DocumentUnavailableResponse": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentErrorCode"
+              },
+              {
+                "const": "case_service_unavailable",
+                "type": "string"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "DocumentUnavailableResponse",
+        "type": "object"
+      },
+      "DocumentValidationIssue": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Loc",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Msg",
+            "type": "string"
+          },
+          "type": {
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "DocumentValidationIssue",
+        "type": "object"
+      },
+      "DocumentValidationResponse": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DocumentErrorCode"
+              },
+              {
+                "items": {
+                  "$ref": "#/components/schemas/DocumentValidationIssue"
+                },
+                "type": "array"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "DocumentValidationResponse",
         "type": "object"
       },
       "DoneEvent": {
@@ -3450,6 +3621,159 @@
         "summary": "Read Results",
         "tags": [
           "discovery"
+        ]
+      }
+    },
+    "/api/patients/{patient_ref}/cases/{case_id}/documents/{document_id}/file": {
+      "put": {
+        "description": "Accepts a synthetic PDF (up to 100 pages), JPEG, PNG, TIFF or UTF-8 text file. Limits are 10485760 bytes per file, 52428800 bytes per case and 255 UTF-8 bytes per filename. Identical retries return the original receipt.",
+        "operationId": "upload_document_api_patients__patient_ref__cases__case_id__documents__document_id__file_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "patient_ref",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9\\-]+$",
+              "title": "Patient Ref",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "minLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "additionalProperties": false,
+                "properties": {
+                  "data_origin": {
+                    "enum": [
+                      "synthetic"
+                    ],
+                    "type": "string"
+                  },
+                  "file": {
+                    "format": "binary",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "file",
+                  "data_origin"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErasureNotFound"
+                }
+              }
+            },
+            "description": "Case unavailable or erased"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentConflictResponse"
+                }
+              }
+            },
+            "description": "document_content_conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentErrorResponse"
+                }
+              }
+            },
+            "description": "File or case byte cap exceeded"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentErrorResponse"
+                }
+              }
+            },
+            "description": "Unsupported file or form type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentValidationResponse"
+                }
+              }
+            },
+            "description": "Invalid metadata, provenance, multipart body or PDF"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentUnavailableResponse"
+                }
+              }
+            },
+            "description": "Document inspection or case service unavailable",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when all document inspection slots are busy",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Upload Document",
+        "tags": [
+          "cases"
         ]
       }
     },

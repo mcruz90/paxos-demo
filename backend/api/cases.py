@@ -7,6 +7,7 @@ from fastapi.exceptions import RequestValidationError
 
 from api.assessment import CaseAssessment, assessment_reader, public_assessment
 from api.case_dependencies import case_errors, case_service
+from api.case_documents import router as documents_router
 from cases.assessment_sources import SourceReader
 from cases.store_rules import (
     DEFAULT_CASE_LIST_LIMIT,
@@ -28,6 +29,7 @@ from storage.case_service import CaseService
 
 router = APIRouter(prefix="/api/patients/{patient_ref}/cases", tags=["cases"])
 list_router = APIRouter(prefix="/api/cases", tags=["cases"])
+router.include_router(documents_router)
 Service = Annotated[CaseService, Depends(case_service)]
 
 

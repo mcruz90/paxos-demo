@@ -54,3 +54,16 @@ entries only. The deterministic combiner checks the tokenized output once
 and holds on residual identifiers. The proposed output screening and repair
 from decision 0046 remain outside this path. The implementation has no
 runtime harness dependency. Product tests use synthetic records and identities.
+
+
+## Synthetic document files
+
+A caller with write access to the patient case can upload a file with
+`PUT /api/patients/{patient_ref}/cases/{case_id}/documents/{document_id}/file`.
+Send a multipart `file` part and a `data_origin` part containing `synthetic`.
+Choose the document UUID before the first attempt and reuse it on retry.
+The response contains the original filename, detected media type, size and
+SHA-256. A changed filename or payload returns 409. A retry after case erasure
+returns 404. The stored file becomes eligible for deletion with its case.
+File intake performs structural validation. Text extraction is deferred.
+[ADR 0027](adr/0027-synthetic-document-files.md) records the limits and lifecycle.
