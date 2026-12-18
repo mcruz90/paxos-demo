@@ -30,7 +30,6 @@ flowchart TB
     end
     subgraph l4 ["Provider layer"]
         proto["ml/llm_backend.py — LLMBackend Protocol + CircuitBreaker"]
-        groqb["ml/groq_backend.py"]
         mockb["ml/mock_backend.py"]
     end
     subgraph l5 ["Cross-cutting"]
@@ -52,7 +51,6 @@ flowchart TB
     graph --> ing --> ret --> syn --> gate
     syn --> prompts
     graph --> proto
-    proto --- groqb
     proto --- mockb
     ret --> pareq
     graph --> evals
@@ -212,8 +210,9 @@ runs it per request. Design points:
   format.
 - **Circuit breaker — external calls.** `CircuitBreaker` (3 consecutive
   failures → open, 30s cooldown → probe) is the shared primitive every remote
-  provider must use; Groq wires it around both `generate` and
-  `generate_stream`, with a 30s request timeout and 2 SDK retries.
+  provider must use, around both `generate` and `generate_stream`, with an
+  explicit request timeout and bounded retries. No remote provider is wired
+  today (Groq was removed in T-52).
 
 ## Typed exceptions
 
