@@ -1,4 +1,4 @@
-import { LayoutDashboard, Library, FileText, AlertTriangle, Pencil, BarChart2, LineChart, Rocket, Boxes, Workflow, Sliders } from 'lucide-react'
+import { LayoutDashboard, Library, FileText, AlertTriangle, Pencil, BarChart2, LineChart, Rocket, Boxes, Workflow, Sliders, Gauge, Terminal } from 'lucide-react'
 import { type View, type Role } from '../types'
 
 // ---------------------------------------------------------------------------
@@ -29,11 +29,13 @@ export const SECTIONS: readonly NavSection[] = [
   {
     name: 'Build', subtitle: 'What the Applied AI Lead authors', owner: 'Platform', persona: 'Applied AI Lead',
     items: [
+      ['build_home',   Gauge,         'Control Plane'],
       ['library',      Library,       'Ontology Library'],
       ['specs',        FileText,      'Workflow Spec'],
       ['instructions', Pencil,        'Agent Instructions'],
       ['rubric',       Workflow,      'Eval Rubric'],
       ['failures',     AlertTriangle, 'Failure Review'],
+      ['inspector',    Terminal,      'Live Trace & Evals'],
     ],
   },
   {
@@ -50,6 +52,34 @@ export const SECTIONS: readonly NavSection[] = [
     ],
   },
 ]
+
+// Maps each view to the role that owns it — used to keep the sidebar in sync
+// when tours or internal navigation jump across role boundaries.
+export const VIEW_ROLE: Record<View, Role> = {
+  landing:      'Operate',
+  portfolio:    'Operate',
+  poc:          'Operate',
+  evals:        'Operate',
+  automation:   'Operate',
+  build_home:   'Build',
+  library:      'Build',
+  specs:        'Build',
+  instructions: 'Build',
+  rubric:       'Build',
+  failures:     'Build',
+  inspector:    'Build',
+  onboarding:   'Scale',
+  platform:     'Scale',
+  sponsor:      'Sponsor',
+}
+
+// Default first view for each role (used when switching roles via the role switcher)
+export const ROLE_DEFAULT_VIEW: Record<Role, View> = {
+  Operate: 'portfolio',
+  Build:   'build_home',
+  Scale:   'onboarding',
+  Sponsor: 'sponsor',
+}
 
 // Active-persona chip color per role (Topbar segmented control).
 export const ROLE_ACTIVE: Record<Role, string> = {

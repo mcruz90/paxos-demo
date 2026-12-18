@@ -1,250 +1,249 @@
 import { useEffect, useState } from 'react'
-import { Building2, ChevronLeft, ChevronRight } from 'lucide-react'
-import { type CaseStatus, type Client } from '../../types'
-import { TENANT, scenarios } from '../../data/scenarios'
-import { InfoHint } from '../ui'
+import { type UnitCapability } from '../../capabilities'
+import { resolvePatientContext } from '../../data/patientContext'
+import { scenarios } from '../../data/scenarios'
+import { type CaseAssessment } from '../../lib/wire'
+import { type CaseStatus, type Client, type CriterionResult } from '../../types'
+import { type LiveShellSession } from '../live/SessionGate'
+import { CaseQueueColumn } from './CaseQueueColumn'
 import {
-  EMPTY_LOCAL_CASE_STATE,
-  type LocalCaseState,
-  type StageFilter,
-  type UrgencyFilter,
-  allExceptionsResolved,
-  countActionable,
-  filterClients,
-  groupByAction,
-  statusAfterResolution,
-  tourIdFor,
+  type AttachedExcerpt, EMPTY_LOCAL_CASE_STATE, type LocalCaseState, type StageFilter, type UrgencyFilter,
+  allExceptionsResolved, buildDispatchArtifact, filterClients, groupByAction, logActivity,
 } from './caseQueue'
-import { CaseCard } from './CaseCard'
-import { CitationPane } from './CitationPane'
 import { type CriterionActions } from './CriterionRow'
+import { EvidencePane, type EvidenceRailView } from './EvidencePane'
+import { buildCriterionResolverContext, buildDisputeResolverContext } from './exceptionResolver'
+import { ExceptionResolverModal, type ResolutionPath } from './ExceptionResolverModal'
+import { resolveExplicitCaseTransition } from './exceptionStatusTransition'
+import { patientForClient } from './patient'
+import { PatientProfile } from './PatientProfile'
 import { PreviewPane, type PreviewTab } from './PreviewPane'
-import { QueueFilterBar } from './QueueFilterBar'
+import { QueueHeader } from './QueueHeader'
+import { attachExcerptsOnly, reassessCriterionWithDelta } from './reassessment'
+import { phiFromContext } from './redaction'
+import { useCaseAssessment } from './useCaseAssessment'
+import { useCaseDiscovery } from './useCaseDiscovery'
 
 // Three-column case queue: case list · selected-case workspace · citation
 // ground truth. Owns per-case local coordinator state (dispatches/overrides);
 // durable case status changes go up through the on* callbacks.
 export function SplitPortfolioView({
-  clients,
-  onOpenCase,
-  onQuickApprove,
-  onPayerDecision,
-  onUpdateClientStatus,
+  clients, onOpenCase, onQuickApprove, onPayerDecision, onUpdateClientStatus,
+  generateCap, live, onCaseOpenChange, onInspectInBuild, activeScenarioOverride, queueResetNonce,
+  assessmentsByScenario, sourceBodiesByScenario,
 }: {
   clients: Client[]
   onOpenCase: (scenarioId: string, status: CaseStatus) => void
   onQuickApprove: (scenarioId: string) => void
   onPayerDecision: (scenarioId: string, decision: 'accepted' | 'disputed') => void
   onUpdateClientStatus: (scenarioId: string, status: CaseStatus) => void
+  generateCap: UnitCapability; live?: LiveShellSession; onCaseOpenChange?: (open: boolean) => void
+  onInspectInBuild?: (scenarioId: string) => void; activeScenarioOverride?: string | null; queueResetNonce?: number
+  assessmentsByScenario?: Record<string, CaseAssessment>
+  sourceBodiesByScenario?: Record<string, Record<string, string>>
 }) {
-  const [search,        setSearch]        = useState('')
-  const [filterStage,   setFilterStage]   = useState<StageFilter>('all')
+  const [search, setSearch] = useState('')
+  const [filterStage, setFilterStage] = useState<StageFilter>('all')
   const [filterUrgency, setFilterUrgency] = useState<UrgencyFilter>('all')
-  const [selectedId,    setSelectedId]    = useState<number | null>(null)
 
-  const [caseStates,      setCaseStates]      = useState<Record<string, LocalCaseState>>({})
-  const [showCitations,   setShowCitations]   = useState(true)
+  // No auto-select on load — the queue opens blank unless deep-linked to a case.
+  const [selectedId, setSelectedId] = useState<number | null>(() =>
+    typeof activeScenarioOverride === 'string'
+      ? clients.find(c => c.scenarioId === activeScenarioOverride)?.id ?? null
+      : null,
+  )
+  useEffect(() => {
+    if (activeScenarioOverride === undefined) return
+    if (activeScenarioOverride === null) { setSelectedId(null); return }
+    const hit = clients.find(c => c.scenarioId === activeScenarioOverride)
+    if (hit) setSelectedId(hit.id)
+  }, [activeScenarioOverride]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (queueResetNonce) setSelectedId(null)
+  }, [queueResetNonce])
+
+  const [caseStates, setCaseStates] = useState<Record<string, LocalCaseState>>({})
+  const [showCitations, setShowCitations] = useState(true)
   const [activeCiteIndex, setActiveCiteIndex] = useState<number | null>(null)
-  // Tab state lives here so status transitions (e.g. dispute → letter) can drive it
+  const [citeView, setCiteView] = useState<EvidenceRailView>('source')
+  const [activeDocId, setActiveDocId] = useState<string | null>(null)
+  const [resolver, setResolver] = useState<
+    { mode: 'criterion'; criterion: CriterionResult; initialPath?: ResolutionPath } | { mode: 'dispute' } | null
+  >(null)
   const [activeTab, setActiveTab] = useState<PreviewTab>('checklist')
 
-  const hasActiveFilters = filterStage !== 'all' || filterUrgency !== 'all'
-  const actionableCount  = countActionable(clients)
-  const submittedCount   = clients.filter(c => c.status === 'submitted').length
-
   const matches = filterClients(clients, search, filterStage, filterUrgency)
-  const groups  = groupByAction(matches)
+  const groups = groupByAction(matches)
 
-  // No auto-select on load — the queue opens blank so the first thing a user
-  // sees isn't an arbitrary case. Once a case is selected, re-select the next
-  // best match if the current one filters out from under them.
   useEffect(() => {
     if (selectedId !== null && !matches.find(c => c.id === selectedId)) {
       setSelectedId(groups[0]?.rows[0]?.id ?? null)
     }
   }, [search, filterStage, filterUrgency, clients]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Switching cases resets the per-case view: clear the citation highlight and
-  // return to the default Checklist tab, so a case never opens on the tab left
-  // over from the previous one. A dispute drives checklist→letter within the
-  // same selected case (selectedId unchanged), so this reset doesn't fight it.
+  // Switching cases resets per-case tabs & highlights cleanly.
   useEffect(() => {
-    setActiveCiteIndex(null)
-    setActiveTab('checklist')
-  }, [selectedId])
+    setActiveCiteIndex(null); setActiveTab('checklist'); setCiteView('source')
+    setActiveDocId(null); setResolver(null); onCaseOpenChange?.(selectedId !== null)
+  }, [selectedId]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  const getLocalCaseState = (scenarioId: string): LocalCaseState =>
-    caseStates[scenarioId] ?? EMPTY_LOCAL_CASE_STATE
-
-  const selectedClient     = matches.find(c => c.id === selectedId) ?? null
-  const selectedScenario   = selectedClient ? (scenarios[selectedClient.scenarioId] ?? null) : null
+  const viewDoc = (docId: string) => { setActiveDocId(docId); setCiteView('source'); setShowCitations(true) }
+  const getLocalCaseState = (scenarioId: string): LocalCaseState => caseStates[scenarioId] ?? EMPTY_LOCAL_CASE_STATE
+  const selectedClient = matches.find(c => c.id === selectedId) ?? null
+  const selectedScenario = selectedClient ? (scenarios[selectedClient.scenarioId] ?? null) : null
   const selectedLocalState = selectedClient ? getLocalCaseState(selectedClient.scenarioId) : EMPTY_LOCAL_CASE_STATE
+  const assessmentTarget = selectedClient ?? clients.find(c => c.scenarioId === 'pediatric-esomeprazole') ?? null
+  const { assessment: liveAssessment, error: assessmentError } = useCaseAssessment(assessmentTarget, live)
+  const effectiveAssessments: Record<string, CaseAssessment> = {
+    ...(assessmentsByScenario ?? {}),
+    ...(assessmentTarget && liveAssessment ? { [assessmentTarget.scenarioId]: liveAssessment } : {}),
+  }
+  const selectedAssessment = selectedClient ? effectiveAssessments[selectedClient.scenarioId] ?? null : null
+  const selectedSourceBodies = selectedClient ? sourceBodiesByScenario?.[selectedClient.scenarioId] : undefined
+  const selectedDiscovery = useCaseDiscovery(selectedClient, live, selectedAssessment?.revision ?? null)
 
-  // Applies a local-state update for the selected case; once every exception is
-  // resolved, moves the case to its next durable status after a short beat.
+  // Applies local criterion/activity state updates only — case status changes
+  // happen exclusively through explicit named user actions (never timers).
   const updateSelectedCaseState = (updater: (prev: LocalCaseState) => LocalCaseState) => {
     if (!selectedClient || !selectedScenario) return
     const next = updater(getLocalCaseState(selectedClient.scenarioId))
     setCaseStates(prev => ({ ...prev, [selectedClient.scenarioId]: next }))
-    if (allExceptionsResolved(selectedScenario, next)) {
-      setTimeout(() => {
-        onUpdateClientStatus(selectedClient.scenarioId, statusAfterResolution(next))
-      }, 400)
-    }
+  }
+
+  const now = () => new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+
+  // Dispatch + a logged snapshot of the outbound request for auditability.
+  const dispatchWithLog = (prev: LocalCaseState, rule: string): LocalCaseState => {
+    const criterion = selectedScenario?.criteriaResults.find(c => c.rule.label === rule)
+    const next: LocalCaseState = { ...prev, pendingDispatch: prev.pendingDispatch.filter(r => r !== rule), dispatched: [...prev.dispatched, rule] }
+    if (!criterion || !selectedScenario) return next
+    return logActivity(next, {
+      at: now(), action: 'Workflow dispatched',
+      detail: `${criterion.workflowPlan?.channel ?? 'outbound'} → ${criterion.workflowPlan?.recipient ?? 'provider'} · ${rule}`,
+      artifact: buildDispatchArtifact(selectedScenario, criterion),
+    })
   }
 
   const criterionActions: CriterionActions = {
-    stageDispatch:  rule => updateSelectedCaseState(prev => ({ ...prev, pendingDispatch: [...prev.pendingDispatch, rule] })),
+    stageDispatch: rule => updateSelectedCaseState(prev => ({ ...prev, pendingDispatch: [...prev.pendingDispatch, rule] })),
     cancelDispatch: rule => updateSelectedCaseState(prev => ({ ...prev, pendingDispatch: prev.pendingDispatch.filter(r => r !== rule) })),
-    confirmDispatch: rule => updateSelectedCaseState(prev => ({
-      ...prev,
-      pendingDispatch: prev.pendingDispatch.filter(r => r !== rule),
-      dispatched: [...prev.dispatched, rule],
-    })),
-    startOverride:  (rule, text) => updateSelectedCaseState(prev => ({ ...prev, pendingOverride: rule, overrideInput: text })),
+    confirmDispatch: rule => updateSelectedCaseState(prev => dispatchWithLog(prev, rule)),
+    startOverride: (rule, text) => updateSelectedCaseState(prev => ({ ...prev, pendingOverride: rule, overrideInput: text })),
     cancelOverride: () => updateSelectedCaseState(prev => ({ ...prev, pendingOverride: null, overrideInput: '' })),
-    applyOverride:  rule => updateSelectedCaseState(prev => ({
-      ...prev,
-      pendingOverride: null,
-      overrideInput: '',
-      overrides: { ...prev.overrides, [rule]: prev.overrideInput },
-    })),
+    applyOverride: rule => updateSelectedCaseState(prev => logActivity(
+      { ...prev, pendingOverride: null, overrideInput: '', overrides: { ...prev.overrides, [rule]: prev.overrideInput } },
+      { at: now(), action: 'Finding overridden', detail: `${rule} — "${prev.overrideInput}"` },
+    )),
     setOverrideInput: txt => updateSelectedCaseState(prev => ({ ...prev, overrideInput: txt })),
+    openResolver: (criterion, initialPath) => setResolver({ mode: 'criterion', criterion, initialPath }),
   }
 
-  const isClientExceptionsResolved = (client: Client): boolean => {
-    const scenario = scenarios[client.scenarioId]
-    if (!scenario || client.status !== 'exception') return false
-    return allExceptionsResolved(scenario, getLocalCaseState(client.scenarioId))
+  const handleSaveNarrative = (text: string) => {
+    updateSelectedCaseState(prev => logActivity(
+      { ...prev, editedNarrative: text },
+      { at: now(), action: 'Packet edited inline', detail: 'Unsaved local draft — not validated' },
+    ))
   }
+
+  const resolverCtx = resolver && selectedScenario
+    ? resolver.mode === 'criterion'
+      ? buildCriterionResolverContext(selectedScenario, resolver.criterion, selectedAssessment)
+      : buildDisputeResolverContext(selectedScenario)
+    : null
+
+  const handleAttachOnly = (excerpts: AttachedExcerpt[]) => {
+    if (resolver?.mode !== 'criterion') return
+    updateSelectedCaseState(prev => attachExcerptsOnly(prev, resolver.criterion.rule.label, excerpts, now()))
+    setResolver(null)
+  }
+
+  const applyResolver = (justification: string, path: ResolutionPath, excerpts: AttachedExcerpt[]) => {
+    if (!resolver || !selectedClient) return
+    if (resolver.mode === 'criterion') {
+      const crit = resolver.criterion
+      if (path === 'workflow') updateSelectedCaseState(prev => dispatchWithLog(prev, crit.rule.label))
+      else updateSelectedCaseState(prev => reassessCriterionWithDelta(prev, crit, excerpts, justification, now()))
+    } else {
+      updateSelectedCaseState(prev => logActivity(prev, {
+        at: now(), action: 'Partial approval disputed', detail: 'Round-2 evidence packet assembled',
+        artifact: { title: 'Dispute evidence packet', body: justification },
+      }))
+      onPayerDecision(selectedClient.scenarioId, 'disputed'); setActiveTab('letter')
+    }
+    setResolver(null)
+  }
+
+  const pendingTransition =
+    !selectedAssessment && selectedClient && selectedScenario
+      ? resolveExplicitCaseTransition(selectedClient.status, selectedScenario, selectedLocalState)
+      : null
+
+  const handleConfirmStatusTransition = () => {
+    if (!selectedClient || !pendingTransition) return
+    onUpdateClientStatus(selectedClient.scenarioId, pendingTransition.nextStatus)
+  }
+
+  const isClientExceptionsResolved = (client: Client) => {
+    const sc = scenarios[client.scenarioId]
+    return !!sc && client.status === 'exception' && allExceptionsResolved(sc, getLocalCaseState(client.scenarioId))
+  }
+
+  const workspace = (
+    <>
+      <div className="flex-1 flex overflow-hidden min-w-0">
+        <PreviewPane
+          client={selectedClient} scenario={selectedScenario} localState={selectedLocalState} actions={criterionActions}
+          onOpenCase={onOpenCase} onQuickApprove={onQuickApprove} onPayerDecision={onPayerDecision} onSaveNarrative={handleSaveNarrative}
+          pendingTransition={pendingTransition} onConfirmStatusTransition={handleConfirmStatusTransition}
+          selectedCiteIndex={activeCiteIndex} onSelectCiteIndex={setActiveCiteIndex} activeTab={activeTab} setActiveTab={setActiveTab}
+          activeDocId={activeDocId} onViewDoc={viewDoc}
+          onOpenDisputeResolver={selectedScenario?.round2Appeal ? () => setResolver({ mode: 'dispute' }) : undefined}
+          generateCap={generateCap} live={live} assessment={selectedAssessment} assessmentError={assessmentError}
+        />
+      </div>
+      {selectedScenario && (
+        <EvidencePane
+          scenario={selectedScenario} phi={selectedClient ? phiFromContext(resolvePatientContext(selectedScenario, selectedClient)) : null}
+          showCitations={showCitations} onToggleCitations={() => setShowCitations(v => !v)} citeView={citeView} setCiteView={setCiteView}
+          activeCiteIndex={activeCiteIndex} onSelectCiteIndex={setActiveCiteIndex} activeDocId={activeDocId} onSelectDoc={setActiveDocId}
+          assessment={selectedAssessment} sourceBodies={selectedSourceBodies} discovery={selectedDiscovery}
+        />
+      )}
+    </>
+  )
 
   return (
     <div className="flex-1 flex flex-col overflow-hidden">
-
-      {/* ── Header ─────────────────────────────────────────── */}
-      <div className="px-6 py-4 border-b border-slate-800 flex items-center justify-between shrink-0">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-bold font-display text-white">Case Queue</h1>
-            <span
-              className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs bg-slate-800 border border-slate-700"
-              title={`Operating as ${TENANT.name} — ${TENANT.type}. Cases sourced from ${TENANT.source}.`}
-            >
-              <Building2 className="w-3 h-3 text-slate-400" />
-              <span className="text-slate-200 font-medium">{TENANT.name}</span>
-              <span className="text-slate-600">·</span>
-              <span className="text-slate-400">{TENANT.source}</span>
-            </span>
-          </div>
-          <p className="text-sm mt-0.5 flex items-center gap-2">
-            {actionableCount > 0
-              ? <span className="text-white font-medium">{actionableCount} case{actionableCount !== 1 ? 's' : ''} need your action</span>
-              : <span className="text-slate-400">All cases up to date</span>}
-            {submittedCount > 0 && (
-              <><span className="text-slate-700">·</span>
-              <span className="text-slate-500 text-xs">{submittedCount} awaiting payer</span></>
-            )}
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          <div
-            className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800/60 border border-slate-700/40"
-            title="Cases import automatically from Epic via FHIR Subscriptions the moment the record updates."
-          >
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75 animate-ping" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-            </span>
-            <span className="text-xs text-slate-300">Auto-synced from Epic · live</span>
-          </div>
-        </div>
-      </div>
-
-      <QueueFilterBar
-        search={search} setSearch={setSearch}
-        filterStage={filterStage} setFilterStage={setFilterStage}
-        filterUrgency={filterUrgency} setFilterUrgency={setFilterUrgency}
-      />
-
-      {/* ── Split body (3 columns) ─────────────────────────── */}
+      {!selectedClient && <QueueHeader clients={clients} />}
       <div className="flex-1 flex overflow-hidden min-h-0">
-
-        {/* Col 1: Case list */}
-        <div
-          id="tour-portfolio-list"
-          className="w-[320px] shrink-0 border-r border-slate-800 overflow-y-auto px-3 py-3 bg-slate-950/40"
-        >
-          {groups.length === 0 ? (
-            <p className="text-center py-12 text-slate-500 text-sm">
-              {search || hasActiveFilters ? 'No cases match the current filters' : 'No cases in the queue'}
-            </p>
-          ) : (
-            groups.map(group => (
-              <div key={group.status} className="mb-5">
-                <div className="flex items-center gap-2 px-2 py-1 mb-1">
-                  <span className="text-xs font-semibold text-slate-300">{group.label}</span>
-                  <span className="text-xs text-slate-600 font-mono">{group.rows.length}</span>
-                  <InfoHint text={group.hint} wide />
-                </div>
-                <div className="space-y-1.5">
-                  {group.rows.map(client => (
-                    <CaseCard
-                      key={client.id}
-                      client={client}
-                      selected={selectedId === client.id}
-                      onClick={() => setSelectedId(client.id)}
-                      tourId={tourIdFor(client)}
-                      isResolved={isClientExceptionsResolved(client)}
-                    />
-                  ))}
-                </div>
-              </div>
-            ))
-          )}
-        </div>
-
-        {/* Col 2: Workspace details & actions */}
-        <div className="flex-1 flex overflow-hidden min-w-0">
-          <PreviewPane
-            client={selectedClient}
-            scenario={selectedScenario}
-            localState={selectedLocalState}
-            actions={criterionActions}
-            onOpenCase={onOpenCase}
-            onQuickApprove={onQuickApprove}
-            onPayerDecision={onPayerDecision}
-            onBackToQueue={() => setSelectedId(null)}
-            selectedCiteIndex={activeCiteIndex}
-            onSelectCiteIndex={setActiveCiteIndex}
-            activeTab={activeTab}
-            setActiveTab={setActiveTab}
+        {selectedClient && selectedScenario ? (
+          <PatientProfile
+            patient={patientForClient(clients, selectedClient)} scenario={selectedScenario} activeScenarioId={selectedClient.scenarioId}
+            clients={clients} onSelectClient={setSelectedId}
+            onSelectCase={sid => { const c = clients.find(x => x.scenarioId === sid); if (c) setSelectedId(c.id) }}
+            onBackToQueue={() => setSelectedId(null)} onInspectInBuild={onInspectInBuild} assessment={selectedAssessment} workspace={workspace}
           />
-        </div>
-
-        {/* Col 3: Citations ground truth — a persistent vertical handle slides
-            the pane in and out (width-animated) so it never crowds the header. */}
-        {selectedScenario && (
-          <div className="flex shrink-0 overflow-hidden">
-            <button
-              onClick={() => setShowCitations(!showCitations)}
-              title={showCitations ? 'Hide citations' : 'Show citations'}
-              className="w-6 shrink-0 border-l border-slate-800 bg-slate-900/40 hover:bg-slate-800 flex flex-col items-center gap-2 py-3 text-slate-400 hover:text-emerald-300 transition-colors"
-            >
-              {showCitations ? <ChevronRight className="w-3.5 h-3.5" /> : <ChevronLeft className="w-3.5 h-3.5" />}
-              <span className="[writing-mode:vertical-rl] rotate-180 text-[10px] font-semibold uppercase tracking-wider">
-                Citations
-              </span>
-            </button>
-            <div className={`transition-all duration-300 ease-in-out overflow-hidden ${showCitations ? 'w-[340px]' : 'w-0'}`}>
-              <CitationPane
-                scenario={selectedScenario}
-                highlightedIndex={activeCiteIndex}
-                onSelectIndex={setActiveCiteIndex}
-              />
-            </div>
-          </div>
+        ) : (
+          <CaseQueueColumn
+            clients={clients} groups={groups} search={search} setSearch={setSearch} filterStage={filterStage}
+            setFilterStage={setFilterStage} filterUrgency={filterUrgency} setFilterUrgency={setFilterUrgency}
+            selectedId={selectedId} onSelect={setSelectedId} isClientExceptionsResolved={isClientExceptionsResolved}
+            assessmentsByScenario={effectiveAssessments}
+          />
         )}
       </div>
+      {resolverCtx && (
+        <ExceptionResolverModal
+          ctx={resolverCtx}
+          applyLabel={resolver?.mode === 'dispute' ? 'Attach Evidence & Dispute' : 'Apply Resolution'}
+          initialAttached={resolver?.mode === 'criterion' ? (selectedLocalState.attachedExcerpts?.[resolver.criterion.rule.label] ?? []) : []}
+          initialPath={resolver?.mode === 'criterion' ? resolver.initialPath : undefined}
+          onAttachOnly={resolver?.mode === 'criterion' ? handleAttachOnly : undefined}
+          onApply={applyResolver}
+          onClose={() => setResolver(null)}
+        />
+      )}
     </div>
   )
 }

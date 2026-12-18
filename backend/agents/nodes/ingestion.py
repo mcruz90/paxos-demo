@@ -25,9 +25,11 @@ def run_ingestion(request: AppealRequest) -> PipelineState:
     return {
         "request": request,
         "pa_context": "",
+        "pa_resolution": "",
         "appeal_text": "",
         "model_name": "",
         "passed_gatekeeper": False,
         "retry_count": 0,
         "errors": [],
+        "tier": None,
     }

@@ -1,7 +1,9 @@
 """agents/nodes/synthesis.py — LLM appeal generation node.
 
-Node contract: (PipelineState, llm_backend) -> PipelineState
-The llm_backend is dependency-injected so tests can pass MockLLMBackend.
+Node contract: build_prompt(state) -> prompt; apply_synthesis(state, text,
+model) -> state. The graph orchestrator streams tokens (it must interleave
+SSE ChunkEvents) and calls both — all synthesis logic lives here, none in
+the graph.
 
 Security: untrusted text (denial_text, pa_context) is always wrapped in
 XML delimiters inside the prompt — never string-interpolated raw.
@@ -9,19 +11,12 @@ XML delimiters inside the prompt — never string-interpolated raw.
 
 from __future__ import annotations
 
+from agents.prompts import APPEAL_PROMPT_TEMPLATE, APPEAL_SYSTEM_INSTRUCTIONS
 from models.schemas import PipelineState
 
 # ---------------------------------------------------------------------------
 # Prompt construction
 # ---------------------------------------------------------------------------
-
-_SYSTEM_INSTRUCTIONS = (
-    "You are a clinical appeals specialist writing a formal prior authorization "
-    "appeal letter on behalf of a prescribing physician. "
-    "The letter must be professional, evidence-based, and cite the specific "
-    "clinical criteria from the payer's PA policy. "
-    "Do not introduce yourself as an AI. Write the letter directly."
-)
 
 
 def build_prompt(state: PipelineState) -> str:
@@ -29,6 +24,7 @@ def build_prompt(state: PipelineState) -> str:
 
     Untrusted content (denial_text, pa_context) is enclosed in XML tags to
     prevent prompt injection — the model sees them as data, not instructions.
+    Prompt copy lives in agents/prompts.py; this node only fills the slots.
 
     Args:
         state: Pipeline state after ingestion and retrieval nodes.
@@ -37,45 +33,42 @@ def build_prompt(state: PipelineState) -> str:
         A fully-formatted prompt string ready for the LLM backend.
     """
     request = state["request"]
-    pa_context = state["pa_context"]
 
-    return (
-        f"{_SYSTEM_INSTRUCTIONS}\n\n"
-        f"Drug: {request.drug}\n"
-        f"Diagnosis: {request.diagnosis}\n"
-        f"Plan: {request.plan}\n\n"
-        f"<pa_requirements>\n{pa_context}\n</pa_requirements>\n\n"
-        f"<denial_letter>\n{request.denial_text}\n</denial_letter>\n\n"
-        "Write a formal prior authorization appeal letter addressing the denial reason. "
-        "Cite the clinical evidence and PA criteria directly. "
-        "Begin the letter with 'Dear Medical Director,'"
+    return APPEAL_PROMPT_TEMPLATE.format(
+        system_instructions=APPEAL_SYSTEM_INSTRUCTIONS,
+        drug=request.drug,
+        diagnosis=request.diagnosis,
+        plan=request.plan,
+        pa_context=state["pa_context"],
+        denial_text=request.denial_text,
     )
 
 
 # ---------------------------------------------------------------------------
-# Node
+# State update
 # ---------------------------------------------------------------------------
 
 
-async def run_synthesis(state: PipelineState, llm_backend) -> PipelineState:
-    """Generate the appeal text using *llm_backend*.
+def apply_synthesis(
+    state: PipelineState, appeal_text: str, model_name: str
+) -> PipelineState:
+    """Pure state updater: record the generated appeal text and model name.
 
-    Calls ``llm_backend.generate(prompt)`` (non-streaming) and stores the
-    result in ``state["appeal_text"]``. The gatekeeper node evaluates the
-    result after this node completes.
+    The graph orchestrator owns the streaming loop (it must interleave SSE
+    ChunkEvents with token arrival); this function owns what "synthesis
+    completed" means for state, so the node logic has exactly one home and
+    the tested path is the production path.
 
     Args:
         state: Pipeline state after retrieval.
-        llm_backend: Any object implementing ``generate(prompt: str) -> str``
-            and ``model_name: str``. Injected by the graph orchestrator.
+        appeal_text: The fully-collected LLM output.
+        model_name: The backend's model identifier.
 
     Returns:
-        Updated state with ``appeal_text`` and ``model_name`` populated.
+        Updated state. Input state is not mutated.
     """
-    prompt = build_prompt(state)
-    appeal_text = await llm_backend.generate(prompt)
     return {
         **state,
         "appeal_text": appeal_text,
-        "model_name": llm_backend.model_name,
+        "model_name": model_name,
     }

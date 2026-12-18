@@ -38,6 +38,7 @@ htmlcov/
 # Environment — never commit secrets
 .env
 backend/.env
+.integration-db/
 
 # Local utility scripts (not part of the project)
 extract.py
@@ -47,3 +48,4 @@ brainstorm_transcript.md
 test-results/
 playwright-report/
 e2e/__screens__/
+CLAUDE.md

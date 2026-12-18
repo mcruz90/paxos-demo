@@ -5,6 +5,8 @@ import { openPaRequestPdf } from './letter'
 
 export function DonePanel() {
   const { scenario, onReset, onSaveToPortfolio, reviewMode, setPhase, traceOpen, setTraceOpen, stepIdx, pipelineSteps, handleDownload } = usePoc()
+  const notRequired = scenario.criteriaResults.filter(c => c.status === 'not_required').length
+  const applicable = scenario.criteriaResults.length - notRequired
   const isInitialPa = scenario.lifecycle === 'initial_pa'
   return (
               <div className="space-y-5">
@@ -19,7 +21,7 @@ export function DonePanel() {
                         : (isInitialPa ? 'PA Request Assembled' : 'Case Approved')}
                     </h2>
                     <p className="text-sm text-emerald-300/70">
-                      All {scenario.criteriaResults.length} criteria satisfied · {isInitialPa ? 'Prior authorization request ready to file' : 'Prior authorization appeal recommended'}
+                      {applicable} criteria satisfied{notRequired > 0 && `, ${notRequired} not required`} · {isInitialPa ? 'Prior authorization request ready to file' : 'Prior authorization appeal recommended'}
                     </p>
                   </div>
                 </div>
@@ -79,7 +81,7 @@ export function DonePanel() {
                     {scenario.criteriaResults.map((cr, i) => (
                       <div key={i} className="bg-slate-800/40 border border-slate-700/60 rounded-xl overflow-hidden">
                         <div className="flex items-center gap-3 px-4 py-3 border-b border-slate-700/60">
-                          {cr.status === 'found'
+                          {cr.status === 'not_required' ? <span className="text-xs text-slate-400">Not required</span> : cr.status === 'found'
                             ? <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
                             : <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />}
                           <div className="flex items-center gap-2 flex-wrap">

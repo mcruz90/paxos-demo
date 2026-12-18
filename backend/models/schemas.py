@@ -1,193 +1,157 @@
 """Pydantic schemas — single source of truth for all data contracts.
 
-These types mirror the TypeScript types in src/App.tsx. Any change here
-must be reflected there and vice versa.
+This module is a re-export facade over the ``models/`` package. The contracts
+were split by domain (enums / domain / requests / events / pipeline / audit)
+to stay under the ~300-line file cap, but ``models.schemas`` remains the one
+public import point — every ``from models.schemas import X`` keeps working
+unchanged. Import types from here, not from the split submodules.
+
+These types mirror the TypeScript types in src/types.ts. Any change here
+must be reflected there and vice versa — tests/unit/test_schema_parity.py
+pins the enum shapes to the frontend unions.
 """
 
 from __future__ import annotations
 
-from enum import StrEnum
-from typing import Annotated, Literal, TypedDict
+from models.audit import (
+    AuditRecord,
+    AuditRecordsResponse,
+    PendingReviewItem,
+    PendingReviewsResponse,
+)
+from models.auth import (
+    LoginRequest,
+    LoginResponse,
+    MeResponse,
+)
+from models.case_authorization import CaseIdentity
+from models.case_evidence import (
+    CaseRecord,
+    EvidenceAttachment,
+    EvidenceAttachRequest,
+    SourceVersion,
+)
+from models.case_store import (
+    CaseAccess,
+    CaseCreateRequest,
+    CaseEventRecord,
+    CaseListCursorToken,
+    CaseListItem,
+    CaseListResponse,
+    PersistentCaseId,
+)
+from models.domain import (
+    AppealHandoff,
+    Citation,
+    ConflictSource,
+    CriterionResult,
+    OverriddenField,
+    PaOutcome,
+    PaRequired,
+    PatientContext,
+    PayerCounterOffer,
+    PayerResponseAnalysis,
+    Round2Appeal,
+    Rule,
+    ScenarioConfig,
+    TimelineEvent,
+    WorkflowPlan,
+)
+from models.enums import (
+    AuditProvenance,
+    CaseLifecycle,
+    CaseStatus,
+    CaseTier,
+    ClientType,
+    CriterionStatus,
+    PaDecision,
+    RuleType,
+)
+from models.events import (
+    AppealEvent,
+    ChunkEvent,
+    DoneEvent,
+    ErrorEvent,
+    InitialPaDoneEvent,
+    InitialPaEvent,
+    PaResolution,
+    StepEvent,
+)
+from models.pipeline import InitialPaState, PipelineState
+from models.requests import (
+    AppealRequest,
+    InitialPaRequest,
+    PaSubmission,
+    PatientRef,
+    ResumeAppealRequest,
+)
+from models.tenancy import SEEDED_TENANT_ID
 
-from pydantic import BaseModel, ConfigDict, Field
-
-# ---------------------------------------------------------------------------
-# Enums
-# ---------------------------------------------------------------------------
-
-
-class RuleType(StrEnum):
-    diagnostic = "diagnostic"
-    temporal = "temporal"
-    math = "math"
-    safety = "safety"
-
-
-class CriterionStatus(StrEnum):
-    found = "found"
-    needs_review = "needs_review"
-
-
-class CaseStatus(StrEnum):
-    processing = "processing"
-    ready_for_review = "ready_for_review"
-    exception = "exception"
-    submitted = "submitted"
-
-
-# ---------------------------------------------------------------------------
-# Domain models
-# ---------------------------------------------------------------------------
-
-
-class Rule(BaseModel):
-    type: RuleType
-    label: str
-
-
-class WorkflowPlan(BaseModel):
-    action: str
-    recipient: str
-    channel: str
-    turnaround: str
-
-
-class Citation(BaseModel):
-    source: str
-    page: str
-    text: str
-
-
-class CriterionResult(BaseModel):
-    rule: Rule
-    status: CriterionStatus
-    note: str
-    doc_source: str = Field(alias="docSource", default="")
-    suggested_action: str | None = Field(alias="suggestedAction", default=None)
-    workflow_plan: WorkflowPlan | None = Field(alias="workflowPlan", default=None)
-
-    model_config = ConfigDict(populate_by_name=True)
-
-
-class OverriddenField(BaseModel):
-    label: str
-    base: str
-    override: str
-
-
-class ScenarioConfig(BaseModel):
-    id: str
-    config_file: str = Field(alias="configFile")
-    drug: str
-    manufacturer: str
-    plan: str
-    plan_id: str = Field(alias="planId")
-    category_key: str = Field(alias="categoryKey")
-    category_label: str = Field(alias="categoryLabel")
-    diagnosis: str
-    denial_reason: str = Field(alias="denialReason")
-    client_type: str = Field(alias="clientType")
-    criteria_results: list[CriterionResult] = Field(alias="criteriaResults")
-    citations: dict[str, Citation] = Field(default_factory=dict)
-    drug_key: str = Field(alias="drugKey")
-    parent_config_id: str | None = Field(alias="parentConfigId", default=None)
-    overridden_fields: list[OverriddenField] | None = Field(
-        alias="overriddenFields", default=None
-    )
-    # Injected by synthesis node — not from frontend
-    company_names: list[str] = Field(default_factory=list)
-
-    model_config = ConfigDict(populate_by_name=True)
-
-
-# ---------------------------------------------------------------------------
-# API request / response types
-# ---------------------------------------------------------------------------
-
-
-class AppealRequest(BaseModel):
-    """Strict-validated HTTP request body for POST /api/appeal/generate."""
-
-    model_config = ConfigDict(strict=True)
-
-    scenario_id: Annotated[str, Field(max_length=64, pattern=r"^[a-z0-9\-]+$")]
-    drug: Annotated[str, Field(max_length=200)]
-    diagnosis: Annotated[str, Field(max_length=200)]
-    denial_text: Annotated[str, Field(max_length=5000)]
-    denial_reason: Annotated[str, Field(max_length=500)]
-    plan: Annotated[str, Field(max_length=200)]
-    plan_id: Annotated[str, Field(max_length=100)]
-    criteria_results: list[CriterionResult]
-    company_names: list[str] = Field(default_factory=list)
-    # Set by ETL pipeline when hidden/suspicious content is detected in source document.
-    # Not expected from HTTP clients — defaults to False on inbound requests.
-    security_hold: bool = False
-    security_reason: str = ""
-
-
-# ---------------------------------------------------------------------------
-# SSE event types (discriminated union)
-# ---------------------------------------------------------------------------
-
-
-class StepEvent(BaseModel):
-    event: Literal["step"] = "step"
-    step: str
-    label: str
-
-
-class ChunkEvent(BaseModel):
-    event: Literal["chunk"] = "chunk"
-    text: str
-
-
-class DoneEvent(BaseModel):
-    event: Literal["done"] = "done"
-    model: str
-    ref: str
-    structural_scores: dict[str, float] = Field(default_factory=dict)
-
-
-class ErrorEvent(BaseModel):
-    event: Literal["error"] = "error"
-    message: str
-    retry_count: int = 0
-
-
-AppealEvent = StepEvent | ChunkEvent | DoneEvent | ErrorEvent
-
-
-# ---------------------------------------------------------------------------
-# Pipeline state (LangGraph TypedDict)
-# ---------------------------------------------------------------------------
-
-
-class PipelineState(TypedDict):
-    request: AppealRequest
-    pa_context: str
-    appeal_text: str
-    model_name: str
-    passed_gatekeeper: bool
-    retry_count: int
-    errors: list[str]
-
-
-# ---------------------------------------------------------------------------
-# Audit record (in-memory pre-DB)
-# ---------------------------------------------------------------------------
-
-
-class AuditRecord(BaseModel):
-    scenario_id: str
-    drug: str
-    plan: str
-    denial_reason: str
-    timestamp: str
-    duration_ms: int
-    model_name: str
-    prompt_tokens: int = 0
-    completion_tokens: int = 0
-    appeal_text_hash: str
-    gatekeeper_passed: bool
-    retry_count: int
-    structural_eval_scores: dict[str, float] = Field(default_factory=dict)
+__all__ = [
+    "PatientRef",
+    "CaseIdentity",
+    "CaseAccess",
+    "CaseCreateRequest",
+    "CaseEventRecord",
+    "CaseListCursorToken",
+    "CaseListItem",
+    "CaseListResponse",
+    "PersistentCaseId",
+    "CaseRecord",
+    "SourceVersion",
+    "EvidenceAttachRequest",
+    "EvidenceAttachment",
+    # enums
+    "RuleType",
+    "CriterionStatus",
+    "CaseStatus",
+    "CaseTier",
+    "ClientType",
+    "CaseLifecycle",
+    "AuditProvenance",
+    "PaDecision",
+    # domain
+    "Rule",
+    "WorkflowPlan",
+    "Citation",
+    "ConflictSource",
+    "CriterionResult",
+    "TimelineEvent",
+    "OverriddenField",
+    "PaRequired",
+    "PaOutcome",
+    "AppealHandoff",
+    "PayerResponseAnalysis",
+    "PayerCounterOffer",
+    "Round2Appeal",
+    "PatientContext",
+    "ScenarioConfig",
+    # requests
+    "AppealRequest",
+    "ResumeAppealRequest",
+    "InitialPaRequest",
+    "PaSubmission",
+    # auth
+    "LoginRequest",
+    "LoginResponse",
+    "MeResponse",
+    # events
+    "PaResolution",
+    "StepEvent",
+    "ChunkEvent",
+    "DoneEvent",
+    "ErrorEvent",
+    "AppealEvent",
+    "InitialPaDoneEvent",
+    "InitialPaEvent",
+    # pipeline
+    "PipelineState",
+    "InitialPaState",
+    # audit
+    "AuditRecord",
+    "PendingReviewItem",
+    "PendingReviewsResponse",
+    "AuditRecordsResponse",
+    # tenancy
+    "SEEDED_TENANT_ID",
+]

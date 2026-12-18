@@ -1,0 +1,45 @@
+{
+  "meta": {
+    "disclaimer": "Do not rely on openFDA to make decisions regarding medical care.",
+    "terms": "https://open.fda.gov/terms/",
+    "license": "https://open.fda.gov/license/",
+    "last_updated": "2026-11-20",
+    "results": {
+      "skip": 0,
+      "limit": 5,
+      "total": 2
+    }
+  },
+  "results": [
+    {
+      "id": "openfda-sample-01",
+      "set_id": "1111aaaa-2222-bbbb-3333-4444cccc5555",
+      "effective_time": "20260115",
+      "openfda": {
+        "generic_name": ["ESOMEPRAZOLE MAGNESIUM"],
+        "brand_name": ["NEXIUM"]
+      },
+      "indications_and_usage": [
+        "NEXIUM is indicated in pediatric patients 1 year and older for short-term treatment of erosive esophagitis (K21.0)."
+      ],
+      "pediatric_use": [
+        "Use of NEXIUM for delayed-release oral suspension in pediatric patients is supported for documented swallowing difficulty."
+      ],
+      "dosage_and_administration": [
+        "Pediatric dosing 10 mg or 20 mg once daily based on body weight."
+      ],
+      "boxed_warning": [
+        "Limit duration of therapy to the shortest clinically indicated course."
+      ]
+    },
+    {
+      "id": "openfda-sample-02",
+      "set_id": "6666eeee-7777-ffff-8888-9999dddd0000",
+      "effective_time": "20251201",
+      "openfda": {
+        "generic_name": ["ESOMEPRAZOLE SODIUM"],
+        "brand_name": []
+      }
+    }
+  ]
+}

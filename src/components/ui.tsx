@@ -1,6 +1,6 @@
 import { type ReactNode } from 'react'
 import { Activity, Settings, Clock, ShieldAlert, User, Pill, Code, Info, Boxes } from 'lucide-react'
-import { type CaseStatus, type CaseTier, type RuleType, type Urgency } from '../types'
+import { type CaseStatus, type CaseTier, type PaTargetType, type RuleType, type Urgency } from '../types'
 
 export function DueBadge({ deadline, urgency }: { deadline: string; urgency: Urgency }) {
   const cls: Record<Urgency, string> = {
@@ -9,7 +9,7 @@ export function DueBadge({ deadline, urgency }: { deadline: string; urgency: Urg
     later: 'text-slate-400 bg-slate-700/30 border-slate-600/40',
   }
   return (
-    <span className={`px-2 py-0.5 rounded-full text-xs font-medium border whitespace-nowrap ${cls[urgency]}`}>
+    <span className={`px-2 py-0.5 rounded-md text-xs font-medium border whitespace-nowrap ${cls[urgency]}`}>
       {deadline}
     </span>
   )
@@ -24,17 +24,17 @@ export function TierBadge({ tier }: { tier: CaseTier }) {
   // 'Exception' is deliberately avoided here — it collides with the amber
   // CaseStatus='exception' workflow chip (a different axis).
   if (tier === 'exception') return (
-    <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-red-500/10 text-red-400 border border-red-500/20 whitespace-nowrap">
+    <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-red-500/10 text-red-400 border border-red-500/20 whitespace-nowrap">
       Escalation
     </span>
   )
   if (tier === 'complex') return (
-    <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20 whitespace-nowrap">
+    <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/20 whitespace-nowrap">
       Full Review
     </span>
   )
   return (
-    <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
+    <span className="text-xs font-medium px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 whitespace-nowrap">
       Routine
     </span>
   )
@@ -71,14 +71,8 @@ export function RuleTag({ type }: { type: RuleType }) {
 }
 
 export function StageBadge({ stage }: { stage: 'Initial PA' | 'Appeal' }) {
-  // Initial PA is highlighted (the front-of-lifecycle work we lead with); Appeal
-  // is neutral. Kept off the status palette (emerald/amber/violet) so the two
-  // columns don't read as the same axis.
-  const className = stage === 'Initial PA'
-    ? 'bg-blue-500/10 text-blue-300 border-blue-500/20'
-    : 'bg-slate-700/40 text-slate-300 border-slate-600/40'
   return (
-    <span className={`px-2 py-0.5 rounded-full text-xs font-medium border whitespace-nowrap ${className}`}>
+    <span className="px-2 py-0.5 rounded-md text-xs font-medium border whitespace-nowrap bg-slate-800/40 text-slate-400 border-slate-700/50">
       {stage}
     </span>
   )
@@ -95,7 +89,24 @@ export function StatusBadge({ status }: { status: CaseStatus }) {
   }
   const { label, className } = config[status]
   return (
-    <span className={`px-2 py-0.5 rounded-full text-xs font-medium border ${className}`}>
+    <span className={`px-2 py-0.5 rounded-md text-xs font-medium border ${className}`}>
+      {label}
+    </span>
+  )
+}
+
+// Gemini-roster idiom: a tiny uppercase tag for what the PA targets. All cases
+// today are medications; the badge future-proofs device/procedure lifecycles.
+const TARGET_BADGE: Record<PaTargetType, { label: string; cls: string }> = {
+  medication: { label: 'MEDS',   cls: 'bg-slate-800 border-slate-700 text-slate-400' },
+  device:     { label: 'DEVICE', cls: 'bg-violet-500/10 border-violet-500/20 text-violet-300' },
+  procedure:  { label: 'PROC',   cls: 'bg-blue-500/10 border-blue-500/20 text-blue-300' },
+}
+
+export function TargetBadge({ target }: { target: PaTargetType | undefined }) {
+  const { label, cls } = TARGET_BADGE[target ?? 'medication']
+  return (
+    <span className={`px-1.5 py-0.5 rounded border text-[9px] font-semibold tracking-wide ${cls}`}>
       {label}
     </span>
   )
