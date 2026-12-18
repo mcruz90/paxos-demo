@@ -174,3 +174,15 @@ def test_factory_requires_explicit_backend_selection(monkeypatch) -> None:
 
     with pytest.raises(ValueError, match="LLM_BACKEND"):
         _build_llm_backend()
+
+
+def test_factory_no_longer_offers_groq(monkeypatch) -> None:
+    """Groq was removed (flow board T-52): it was unused, and a provider nobody
+    runs is supply-chain surface with no benefit. LLM_BACKEND=groq must now fail
+    like any unknown provider, and the error must not advertise it."""
+    monkeypatch.setenv("LLM_BACKEND", "groq")
+    from main import _AVAILABLE_BACKENDS, _build_llm_backend
+
+    assert "groq" not in _AVAILABLE_BACKENDS
+    with pytest.raises(ValueError, match="Unknown LLM_BACKEND"):
+        _build_llm_backend()
