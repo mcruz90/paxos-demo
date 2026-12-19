@@ -35,7 +35,9 @@ HAND_LABELS = frozenset({
     "payer_outcome_if_submitted",
     "evidence_status",
 })
-STATUS_TEXT_RE = re.compile(r"not[_ ]documented|not[_ ]met|records[_ ]needed|exception[_ ]possible", re.I)
+STATUS_TEXT_RE = re.compile(
+    r"\b(not[_ ]documented|records[_ ]needed|exception[_ ]possible|not[_ ]met|insufficient|conflict)\b", re.I
+)
 # NC-164: sha256 of clearauth-eval data/pa_packets/manifest.json (34692f9); the two copies must match byte for byte.
 CLEARAUTH_MANIFEST_SHA256 = "8df5b2984983de868d8a3ab7470bd41f8276b26619585855a658794a0ed8638e"
 
