@@ -47,14 +47,15 @@ backend breaking the deployed demo).
 
 ## Amendment 2026-12-19
 
-**Status: Proposed** (until May accepts it). Decision source: May, 2026-12-13 (T-51: `main` should have stayed current;
-`demo` becomes the presentation branch). This amendment would replace the branch roles above and settle the
-2026-12-03 fact check. PR #44 (T-51, open 2026-12-19) brings `main` up to date with `demo`; it is not merged.
+**Status: Proposed** (until May accepts it). Decision source: May's note on the 2026-12-19 decision card
+(revise): `demo` is what is presentation-ready; `main` should have the latest state of the project, because it runs
+the live code; `demo` works off fixtures, so it runs up no LLM API costs.
 
-- **`demo` is the presentation branch and holds the live code.** All current work lands on `demo`: the one product
-  shell (ADR-0016), the backend pipeline, tests and CI gates. It deploys as before.
-- **`main` is not "the real build" any more.** It is synced from `demo` (`demo` -> `main` only). `main` can lag `demo`
-  between syncs. Feature branches do not merge into `main` first.
-- The "mock UI vs real build" split in the Decision section no longer describes the repo.
-- The rules for parity, honest per-unit capability (ADR-0016) and deliberate syncs stay. A sync goes from `demo`
-  to `main`, never the other way.
+- **The Decision section above stands.** `main` is the real build and holds the latest live code: backend
+  pipeline, model calls, CI gates. `demo` is the presentation branch and runs on fixture data (simulated mode,
+  ADR-0016), with no live model calls.
+- **The drift is the error, not the rule.** Since 2026-07-10 all work landed on `demo` and `main` did not move
+  (see the 2026-12-03 fact check). PR #44 (T-51) brings `main` up to date with `demo`; it is not merged.
+- **After PR #44 merges, feature branches target `main`.** `demo` takes changes from `main` only when the
+  presentation needs them, in a deliberate sync, and keeps running on fixtures.
+- Parity (ADR-0004) and honest per-unit capability (ADR-0016) stay as they are.
