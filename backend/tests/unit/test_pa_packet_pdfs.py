@@ -62,14 +62,6 @@ def _all_keys(obj: object) -> set[str]:
     return {k for v in obj for k in _all_keys(v)} if isinstance(obj, list) else set()
 
 
-def _all_strings(obj: object) -> list[str]:
-    if isinstance(obj, str):
-        return [obj]
-    if isinstance(obj, dict):
-        return [s for v in obj.values() for s in _all_strings(v)]
-    return [s for v in obj for s in _all_strings(v)] if isinstance(obj, list) else []
-
-
 def _load_manifest() -> dict:
     return json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
 
