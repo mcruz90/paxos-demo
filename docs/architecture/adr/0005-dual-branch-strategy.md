@@ -48,14 +48,17 @@ backend breaking the deployed demo).
 ## Amendment 2026-12-19
 
 **Status: Proposed** (until May accepts it). Decision source: May's note on the 2026-12-19 decision card
-(revise): `demo` is what is presentation-ready; `main` should have the latest state of the project, because it runs
-the live code; `demo` works off fixtures, so it runs up no LLM API costs.
+(revise of an earlier draft that made `demo` the live branch): `demo` is what is presentation-ready; `main` should
+ideally have the latest state of the project, because it runs the live code; `demo` would likely work off fixtures,
+so LLM API costs do not run up.
 
-- **The Decision section above stands.** `main` is the real build and holds the latest live code: backend
-  pipeline, model calls, CI gates. `demo` is the presentation branch and runs on fixture data (simulated mode,
-  ADR-0016), with no live model calls.
-- **The drift is the error, not the rule.** Since 2026-07-10 all work landed on `demo` and `main` did not move
-  (see the 2026-12-03 fact check). PR #44 (T-51) brings `main` up to date with `demo`; it is not merged.
-- **After PR #44 merges, feature branches target `main`.** `demo` takes changes from `main` only when the
-  presentation needs them, in a deliberate sync, and keeps running on fixtures.
-- Parity (ADR-0004) and honest per-unit capability (ADR-0016) stay as they are.
+- **The Decision section above stands.** `main` is the real build with the latest live code. `demo` is the
+  presentation branch, on fixture data (simulated mode, ADR-0016).
+- **Fact:** since 2026-07-10 all work landed on `demo`, and `main` did not move (see the 2026-12-03 fact check).
+  PR #44 (T-51) brings `main` up to date with `demo`; it is not merged.
+
+Open questions for May (not decided):
+
+1. After PR #44 merges, do feature branches target `main`?
+2. How does `demo` get changes from `main`: a sync when the presentation needs it, or on every merge?
+3. Must `demo` never make a live model call, or only by default?
