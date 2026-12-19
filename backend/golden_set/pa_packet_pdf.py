@@ -30,7 +30,12 @@ _MAX_LINES_PER_PAGE = (_PAGE_HEIGHT - 2 * _MARGIN_Y) // _LINE_HEIGHT
 
 
 def _validate_safe_name(value: str, label: str) -> None:
-    if not value or value in {".", ".."} or any(ch in value for ch in ("/", "\\", ":")) or Path(value).name != value:
+    if (
+        not value
+        or value in {".", ".."}
+        or any(ch in value for ch in ("/", "\\", ":"))
+        or Path(value).name != value
+    ):
         raise ValueError(f"unsafe {label}: {value!r}")
 
 
@@ -118,14 +123,16 @@ def render_manifest(manifest_path: Path, out_dir: Path) -> list[Path]:
             pdf_path = pkt_dir / doc_spec["filename"]
             pdf_path.write_bytes(pdf_bytes)
             written.append(pdf_path)
-            doc_records.append({
-                "doc_id": doc_spec["doc_id"],
-                "kind": doc_spec["kind"],
-                "filename": doc_spec["filename"],
-                "render_mode": doc_spec["render_mode"],
-                "data_origin": doc_spec["data_origin"],
-                "sha256": hashlib.sha256(pdf_bytes).hexdigest(),
-            })
+            doc_records.append(
+                {
+                    "doc_id": doc_spec["doc_id"],
+                    "kind": doc_spec["kind"],
+                    "filename": doc_spec["filename"],
+                    "render_mode": doc_spec["render_mode"],
+                    "data_origin": doc_spec["data_origin"],
+                    "sha256": hashlib.sha256(pdf_bytes).hexdigest(),
+                }
+            )
         pkt_meta = {
             "packet_id": pkt["packet_id"],
             "data_origin": pkt["data_origin"],
