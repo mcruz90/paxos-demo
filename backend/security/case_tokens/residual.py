@@ -221,6 +221,6 @@ def check(
     t0 = time.perf_counter()
     try:
         verdict = _verdict(source, output, mapping, known, keep, dropped)
-    except Exception:  # noqa: BLE001  fail closed: an error holds the case, it never lets one through
+    except Exception:  # Fail closed: an error holds the case, it never lets one through
         verdict = Residual(True, ("CHECK_ERROR",), (), 1)
     return Residual(**{**asdict(verdict), "ms": round((time.perf_counter() - t0) * 1000, 3)})

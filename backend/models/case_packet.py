@@ -12,7 +12,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
-from models.schemas import ClientType, PatientContext, TimelineEvent  # noqa: F401 (re-exported)
+from models.schemas import ClientType, PatientContext, TimelineEvent
 
 # ---------------------------------------------------------------------------
 # Sub-models
