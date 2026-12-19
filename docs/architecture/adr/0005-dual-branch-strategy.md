@@ -1,6 +1,6 @@
 # ADR-0005: Dual-branch strategy — `demo` (mock UI) vs `main` (real build)
 
-- **Status:** Accepted (amended 2026-07-17 by [ADR-0016](0016-single-shell-capability-manifest.md) — see §Amendment)
+- **Status:** Accepted (amended 2026-07-17 by [ADR-0016](0016-single-shell-capability-manifest.md); amended 2026-12-19, see §Amendment 2026-12-19)
 - **Date:** 2026-07-02 (backfilled; strategy set at project inception)
 - **Decided by:** May
 
@@ -44,3 +44,15 @@ backend breaking the deployed demo).
   it — the demo branch is *supposed* to be a mock. This ADR is the pointer.
 
 **Amendment (2026-12-03, fact check, no decision):** all current work lands on `demo` (the one product shell, ADR-0016); `main` has not moved since 2026-07-10 (`e699763`) — 410 commits ahead of `main` on 2026-12-02. The two-branch table above no longer describes the repo. Retiring `main`, or syncing it, is for the owner to decide.
+
+## Amendment 2026-12-19
+
+This amendment replaces the branch roles above and settles the 2026-12-03 fact check. It records PR #44 (T-51).
+
+- **`demo` is the presentation branch and holds the live code.** All current work lands on `demo`: the one product
+  shell (ADR-0016), the backend pipeline, tests and CI gates. It deploys as before.
+- **`main` is not "the real build" any more.** It is brought up to date from `demo`, so it is a copy of `demo` and
+  not a separate line of work. Feature branches do not merge into `main` first.
+- The "mock UI vs real build" split in the Decision section no longer describes the repo.
+- The rules for parity, honest per-unit capability (ADR-0016) and deliberate syncs stay. A sync now goes from `demo`
+  to `main`, never the other way.
