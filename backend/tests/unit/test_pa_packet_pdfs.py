@@ -41,8 +41,19 @@ STATUS_TEXT_RE = re.compile(
     r"\b(not[_ ]documented|records[_ ]needed|exception[_ ]possible|not[_ ]met|insufficient|conflict)\b",
     re.I,
 )
-# NC-164: sha256 of clearauth-eval data/pa_packets/manifest.json (34692f9); the two copies must match byte for byte.
-CLEARAUTH_MANIFEST_SHA256 = "8df5b2984983de868d8a3ab7470bd41f8276b26619585855a658794a0ed8638e"
+# NC-164: sha256 of clearauth-eval data/pa_packets/manifest.json (aa54eb9); the two copies must match byte for byte.
+CLEARAUTH_MANIFEST_SHA256 = "fc26c9dc31b5ea8203656bb2cf9293496cc9f613865530f1f14acafbd3da6f3c"
+
+
+def _status_scan_texts(obj: object) -> list[str]:
+    """Every string, plus each list of plain strings (a page's lines) joined, so wrapped phrases are found."""
+    if isinstance(obj, str):
+        return [obj]
+    children = list(obj.values()) if isinstance(obj, dict) else obj if isinstance(obj, list) else []
+    texts = [t for c in children for t in _status_scan_texts(c)]
+    if children and all(isinstance(c, str) for c in children):
+        texts.append(" ".join(children))
+    return texts
 
 
 def _all_keys(obj: object) -> set[str]:
@@ -138,7 +149,7 @@ def test_etl_file_detector_and_ocr_consistency(rendered_dir: Path) -> None:
 def test_provenance_metadata_and_no_hand_labels(rendered_dir: Path) -> None:
     manifest = _load_manifest()
     assert _all_keys(manifest) & (HAND_LABELS | {"notes", "phi"}) == set()
-    assert [s for s in _all_strings(manifest) if STATUS_TEXT_RE.search(s)] == []
+    assert [s for s in _status_scan_texts(manifest) if STATUS_TEXT_RE.search(s)] == []
     assert manifest["data_origin"] == "synthetic"
     manifest_sha = hashlib.sha256(MANIFEST_PATH.read_bytes()).hexdigest()
     assert manifest_sha == CLEARAUTH_MANIFEST_SHA256
