@@ -20,23 +20,26 @@ from security.sanitize import ocr_consistency_check
 
 BACKEND_ROOT = Path(__file__).resolve().parents[2]
 MANIFEST_PATH = BACKEND_ROOT / "golden" / "synthetic" / "pa_packets" / "manifest.json"
-HAND_LABELS = frozenset({
-    "approved",
-    "denial_reasons",
-    "primary_reason",
-    "verdict",
-    "ground_truth",
-    "ground_truth_status",
-    "expected_outcome",
-    "confidence",
-    "resolution_path",
-    "appealable",
-    "ready",
-    "payer_outcome_if_submitted",
-    "evidence_status",
-})
+HAND_LABELS = frozenset(
+    {
+        "approved",
+        "denial_reasons",
+        "primary_reason",
+        "verdict",
+        "ground_truth",
+        "ground_truth_status",
+        "expected_outcome",
+        "confidence",
+        "resolution_path",
+        "appealable",
+        "ready",
+        "payer_outcome_if_submitted",
+        "evidence_status",
+    }
+)
 STATUS_TEXT_RE = re.compile(
-    r"\b(not[_ ]documented|records[_ ]needed|exception[_ ]possible|not[_ ]met|insufficient|conflict)\b", re.I
+    r"\b(not[_ ]documented|records[_ ]needed|exception[_ ]possible|not[_ ]met|insufficient|conflict)\b",
+    re.I,
 )
 # NC-164: sha256 of clearauth-eval data/pa_packets/manifest.json (34692f9); the two copies must match byte for byte.
 CLEARAUTH_MANIFEST_SHA256 = "8df5b2984983de868d8a3ab7470bd41f8276b26619585855a658794a0ed8638e"
@@ -91,7 +94,9 @@ def test_text_layer_round_trip_and_banner(rendered_dir: Path) -> None:
             assert len(pdf) == len(doc_spec["pages"])
             for page_idx, expected_lines in enumerate(doc_spec["pages"]):
                 extracted = pdf[page_idx].get_text().splitlines()
-                assert extracted == expected_lines, f"{pkt['packet_id']} {doc_spec['filename']} p{page_idx}"
+                assert extracted == expected_lines, (
+                    f"{pkt['packet_id']} {doc_spec['filename']} p{page_idx}"
+                )
             full_text = "\n".join(pdf[i].get_text() for i in range(len(pdf)))
             assert SYNTHETIC_MARKER in full_text, doc_spec["filename"]
             pdf.close()
@@ -140,7 +145,9 @@ def test_provenance_metadata_and_no_hand_labels(rendered_dir: Path) -> None:
 
     for pkt in manifest["packets"]:
         assert pkt["data_origin"] == "synthetic"
-        pkt_json = json.loads((rendered_dir / pkt["packet_id"] / "packet.json").read_text(encoding="utf-8"))
+        pkt_json = json.loads(
+            (rendered_dir / pkt["packet_id"] / "packet.json").read_text(encoding="utf-8")
+        )
         assert pkt_json["data_origin"] == "synthetic"
         assert pkt_json["manifest_sha256"] == manifest_sha
         for doc_spec in pkt["docs"]:
@@ -167,23 +174,34 @@ def test_renderer_rejects_unsafe_paths_and_page_overflow(tmp_path: Path) -> None
     with pytest.raises(ValueError):
         PP.render_text_pdf([["line"] * 60])
 
-    for bad_pkt, bad_file in [("../escape", "a.pdf"), ("a/b", "a.pdf"), ("PA-01", "../evil.pdf"), ("PA-01", "sub/a.pdf")]:
+    for bad_pkt, bad_file in [
+        ("../escape", "a.pdf"),
+        ("a/b", "a.pdf"),
+        ("PA-01", "../evil.pdf"),
+        ("PA-01", "sub/a.pdf"),
+    ]:
         bad_manifest = tmp_path / "bad_manifest.json"
         bad_manifest.write_text(
-            json.dumps({
-                "packets": [{
-                    "packet_id": bad_pkt,
-                    "data_origin": "synthetic",
-                    "docs": [{
-                        "doc_id": "d1",
-                        "kind": "labs",
-                        "filename": bad_file,
-                        "render_mode": "text",
-                        "data_origin": "synthetic",
-                        "pages": [["SYNTHETIC — NO PHI"]],
-                    }],
-                }]
-            }),
+            json.dumps(
+                {
+                    "packets": [
+                        {
+                            "packet_id": bad_pkt,
+                            "data_origin": "synthetic",
+                            "docs": [
+                                {
+                                    "doc_id": "d1",
+                                    "kind": "labs",
+                                    "filename": bad_file,
+                                    "render_mode": "text",
+                                    "data_origin": "synthetic",
+                                    "pages": [["SYNTHETIC — NO PHI"]],
+                                }
+                            ],
+                        }
+                    ]
+                }
+            ),
             encoding="utf-8",
         )
         with pytest.raises(ValueError):
