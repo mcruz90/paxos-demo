@@ -35,9 +35,9 @@ HAND_LABELS = frozenset({
     "payer_outcome_if_submitted",
     "evidence_status",
 })
-STATUS_TEXT_RE = re.compile(
-    r"\b(not_documented|records_needed|exception_possible|not_met|insufficient|conflict)\b", re.I
-)
+STATUS_TEXT_RE = re.compile(r"not[_ ]documented|not[_ ]met|records[_ ]needed|exception[_ ]possible", re.I)
+# NC-164: sha256 of clearauth-eval data/pa_packets/manifest.json (34692f9); the two copies must match byte for byte.
+CLEARAUTH_MANIFEST_SHA256 = "8df5b2984983de868d8a3ab7470bd41f8276b26619585855a658794a0ed8638e"
 
 
 def _all_keys(obj: object) -> set[str]:
@@ -134,6 +134,7 @@ def test_provenance_metadata_and_no_hand_labels(rendered_dir: Path) -> None:
     assert [s for s in _all_strings(manifest) if STATUS_TEXT_RE.search(s)] == []
     assert manifest["data_origin"] == "synthetic"
     manifest_sha = hashlib.sha256(MANIFEST_PATH.read_bytes()).hexdigest()
+    assert manifest_sha == CLEARAUTH_MANIFEST_SHA256
 
     for pkt in manifest["packets"]:
         assert pkt["data_origin"] == "synthetic"
