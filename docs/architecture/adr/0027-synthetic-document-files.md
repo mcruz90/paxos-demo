@@ -1,5 +1,7 @@
 # ADR 0027 — Synthetic document files at case intake
 
+Status: Accepted (May, 2026-12-19; merged in PR #43).
+
 T-40 extends the patient-scoped case API described by ADRs 0022 and 0025 and adopts the case lifecycle from ADR 0026. A client chooses a document UUID and sends one multipart file with an explicit synthetic data_origin declaration. The declaration records the source's assertion. It is required independently of the case mark.
 
 Migration 0010 stores the file, its SHA-256 digest and display metadata together in case_documents. The approved synthetic limits are 10 MiB per file, 50 MiB per case, 100 pages per PDF and 255 UTF-8 bytes per filename. Content inspection admits unencrypted PDFs, JPEG, PNG, TIFF and UTF-8 text. Filenames are display values. T-41 owns text extraction and OCR.

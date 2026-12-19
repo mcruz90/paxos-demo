@@ -1,6 +1,6 @@
 # ADR 0022 — Persist discovery snapshots and attachment receipts
 
-Status | Proposed for T-20 review
+Status | Accepted (May, 2026-12-19; code merged 2026-11-24, dd6acc1)
 --- | ---
 Scope | Synthetic pediatric discovery and attachment in the PostgreSQL case store
 

@@ -1,6 +1,6 @@
 # ADR 0026 — Synthetic data origin, tenant retention and case erasure
 
-Status: Proposed. Amends ADR 0025 consequence (a) and ADR 0011.
+Status: Accepted (May, 2026-12-19; merged in PR #42). Amends ADR 0025 consequence (a) and ADR 0011.
 
 ## Decision
 

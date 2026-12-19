@@ -1,6 +1,6 @@
 # ADR-0025: Human holds live in the case store; the graph is stateless per request
 
-**Status:** Proposed. May approved the implementation plan and migration 0008 on 2026-12-04 and confirmed the case-local sequence amendment on 2026-12-05. Supersedes ADR-0010 and amends ADR-0011.
+**Status:** Accepted (May, 2026-12-19; code merged 2026-12-08, T-36). May approved the implementation plan and migration 0008 on 2026-12-04 and confirmed the case-local sequence amendment on 2026-12-05. Supersedes ADR-0010 and amends ADR-0011.
 
 ## Context
 
