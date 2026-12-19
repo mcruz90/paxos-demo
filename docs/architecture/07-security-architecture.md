@@ -27,7 +27,7 @@ flowchart LR
         golden["Golden set / fixtures"]
     end
 
-    provider["LLM provider (Groq)"]
+    provider["LLM provider (none wired today)"]
 
     req --> prompt --> provider
     provider --> letter

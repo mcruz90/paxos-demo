@@ -101,7 +101,7 @@ present wherever the backend runs.
 | --- | --- | --- | --- | --- |
 | Local dev | `mock` | `API_SECRET_KEY` only | none | Full pipeline behavior, deterministic letters |
 | CI | `mock` (integration tests construct it directly) | none (no secrets in CI) | none | Gates above |
-| Live demo / manual eval | `groq` | `API_SECRET_KEY`, `GROQ_API_KEY` | Groq API only | Real generation |
+| Live demo / manual eval | none yet (Groq removed in T-52) | n/a | n/a | Waits on a remote provider |
 | Deployed SPA | n/a (static) | `VITE_API_KEY` baked at build if pointing at a live backend | optional | Portfolio demo — runs offline on fixtures by default |
 
 Full env-var reference: [06-api-contract.md](06-api-contract.md#environment-variables).

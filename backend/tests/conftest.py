@@ -108,7 +108,7 @@ _LIVDELZI_SCENARIO: EvalScenario = next(
 
 
 class MockLLMBackend:
-    """Drop-in replacement for OllamaBackend / GroqBackend in tests."""
+    """Drop-in replacement for a remote LLMBackend provider in tests."""
 
     model_name: str = "mock-llm"
 

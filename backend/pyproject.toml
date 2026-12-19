@@ -16,8 +16,6 @@ dependencies = [
   # Required by third_party/fhi/generate_appeal.py (forked upstream code);
   # first-party code uses stdlib logging.
   "loguru>=0.7",
-  # LLM backends (provider decision open — groq is one option behind ml.llm_backend.LLMBackend)
-  "groq>=0.11",
   # ETL-1: denial letter ingestion
   # pytesseract wraps the Tesseract 5.x binary — no PyTorch, no ML dep chain.
   # Requires system package: tesseract-ocr (see CI and Dockerfile).
