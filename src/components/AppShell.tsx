@@ -1,14 +1,11 @@
-import { useEffect, useState } from 'react'
+import { lazy, useEffect, useState } from 'react'
 import { ACTIONS, EVENTS, Joyride, STATUS } from 'react-joyride'
 import { buildManifest, shellModeBadge } from '../capabilities'
 import { initialClients, scenarios } from '../data/scenarios'
 import { type CaseStatus, type Client, type Role, type View } from '../types'
 import { AgentInstructionsView, useInstructionStore } from './instructions'
 import { AutomationPolicyView } from './AutomationPolicyView'
-import { BuildOverview } from './BuildOverview'
-import { ConceptBInspectorView } from './ConceptBInspectorView'
 import { EvalDashboard } from './EvalDashboard'
-import { EvalRubricView } from './EvalRubricView'
 import { FailureReviewView } from './FailureReviewView'
 import { LandingHub } from './LandingHub'
 import { LibraryView } from './LibraryView'
@@ -16,7 +13,6 @@ import { CapabilityChip } from './live/CapabilityChip'
 import { LiveOpsRail } from './live/LiveOpsRail'
 import { type LiveShellSession } from './live/SessionGate'
 import { ROLE_DEFAULT_VIEW, VIEW_ROLE } from './navConfig'
-import { OnboardingView } from './OnboardingView'
 import { PlatformView } from './PlatformView'
 import { applyPayerDecision, quickApproveClient, resolveSidebarNav, setClientStatus } from './portfolio/caseQueue'
 import { LiveCaseQueueView } from './portfolio/LiveCaseQueueView'
@@ -26,6 +22,21 @@ import { SponsorView } from './SponsorView'
 import { Topbar } from './Topbar'
 import { JOYRIDE_OPTIONS, JOYRIDE_STYLES, TOURS, TOUR_ROLE, type TourId, type TourStep } from './tour'
 import { WorkflowSpecView } from './WorkflowSpecView'
+
+import { LazyRouteFrame } from './RouteErrorBoundary'
+
+const BuildOverview = lazy(() => import('./BuildOverview').then(m => ({ default: m.BuildOverview })))
+const ConceptBInspectorView = lazy(() => import('./ConceptBInspectorView').then(m => ({ default: m.ConceptBInspectorView })))
+const EvalRubricView = lazy(() => import('./EvalRubricView').then(m => ({ default: m.EvalRubricView })))
+const OnboardingView = lazy(() => import('./OnboardingView').then(m => ({ default: m.OnboardingView })))
+
+function ShellMain(props: Parameters<typeof ShellViewRouter>[0]) {
+  return (
+    <LazyRouteFrame view={props.view}>
+      <ShellViewRouter {...props} />
+    </LazyRouteFrame>
+  )
+}
 
 function ShellViewRouter({
   view, portfolioEl, handleSetView, openCase, instrStore, startTour, handleRoleChange,
@@ -228,7 +239,7 @@ export function AppShell({ live }: { live?: LiveShellSession }) {
       <div className="flex flex-1 overflow-hidden">
         <Sidebar view={view} setView={handleSetView} activeRole={activeRole} onStartTour={openTourHub}
           isCollapsed={isSidebarCollapsed} onToggleCollapse={() => setIsSidebarCollapsed(!isSidebarCollapsed)} modeBadge={modeBadge} />
-        <ShellViewRouter view={view} portfolioEl={portfolioEl} handleSetView={handleSetView} openCase={openCase}
+        <ShellMain view={view} portfolioEl={portfolioEl} handleSetView={handleSetView} openCase={openCase}
           instrStore={instrStore} startTour={startTour} handleRoleChange={handleRoleChange} inspectScenarioId={inspectScenarioId}
           setInspectScenarioId={setInspectScenarioId} handleInspectInBuild={handleInspectInBuild} live={live} manifest={manifest} />
       </div>

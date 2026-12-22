@@ -4,7 +4,7 @@ import { type IconType, type View } from '../types'
 import { scenarios } from '../data/scenarios'
 import { InfoHint, RoleChip } from './ui'
 import { ArtifactControls, EditableRecordList, JustPublishedBanner, SandboxPromotionBar, useVersioned, VersionHistoryPanel } from './versioning'
-import { CONNECTORS } from './OnboardingView'
+import { CONNECTORS } from './onboardingData'
 import { computePackDeltas, PACK_DRIFT, PACK_PROVENANCE, PACK_REGISTRY_HISTORY, type PackRegistryData } from './LibraryView'
 
 export function PlatformView({ setView }: { setView: (v: View) => void }) {
