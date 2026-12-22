@@ -1,4 +1,4 @@
-"""T-36 lock-order reproducers R1 and R2 (PLAN-T36-0008-amend.md, register row NC-90).
+"""T-36 lock-order reproducers R1 and R2 (docs/architecture/plans/PLAN-T36-0008-amend.md, register row NC-90).
 
 Owner: Claude. Codex must not edit this file; send change requests to the coordinator.
 
