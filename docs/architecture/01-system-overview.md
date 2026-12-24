@@ -22,7 +22,7 @@ flowchart TB
         api["Appeal generation API<br/>(FastAPI backend)"]
     end
 
-    groq["Groq API<br/>(LLM inference — one pluggable provider)"]
+    groq["Remote LLM provider<br/>(target: none wired today)"]
     payer["Payer rails<br/>(PAS / appeal channels)"]
     ehr["EHR systems<br/>(Epic, Athena, ModMed)"]
     langfuse["Langfuse<br/>(tracing / evals)"]
@@ -30,7 +30,7 @@ flowchart TB
     reviewer --> ui
     builder --> ui
     ui -- "POST /api/appeal/generate (SSE)" --> api
-    api -- "chat completions (30s timeout,<br/>bounded retry, circuit breaker)" --> groq
+    api -.->|"target: timeout, bounded retry,<br/>circuit breaker"| groq
     api -.->|target| payer
     api -.->|target| ehr
     api -.->|target| langfuse
@@ -41,8 +41,8 @@ flowchart TB
 ```
 
 Dashed = **target** (not yet integrated). The only live external dependency
-today is the LLM provider, and only when `LLM_BACKEND=groq`; with
-`LLM_BACKEND=mock` the system makes zero network calls
+today is none: the only implemented backend is `LLM_BACKEND=mock`, which
+makes zero network calls (Groq was removed in T-52)
 ([backend/ml/mock_backend.py](../../backend/ml/mock_backend.py)).
 
 **Trust notes:** denial letters and any payer/EHR content are untrusted input
@@ -67,7 +67,7 @@ flowchart TB
         orchestrator["agents/graph.py<br>appeal LangGraph StateGraph<br>stateless per request (ADR-0025)"]
         pa_orch["agents/initial_pa_graph.py<br>initial-PA StateGraph (no LLM)"]
         nodes["agents/nodes<br>ingestion • retrieval • synthesis • gatekeeper<br>tier_router • finalize<br>crd_check • pa_assembly • pas_submit • determination"]
-        ml["ml<br>LLMBackend Protocol • groq • mock"]
+        ml["ml<br>LLMBackend Protocol • mock"]
         audit["audit/<br>boundary • store • correlation IDs<br>writes AuditRecord before terminal event — ADR-0009"]
         etl["etl<br>denial_letter → AppealRequest • pas_rail (X12-278)"]
         sec["security<br>sanitize • redact_phi"]
@@ -81,7 +81,7 @@ flowchart TB
         pg["PostgreSQL case store and immutable letter versions"]
     end
 
-    groq2["Groq API"]
+    groq2["Remote LLM provider (target)"]
 
     poc -->|SSE| main
     views --> scenarios
@@ -96,7 +96,7 @@ flowchart TB
     orchestrator --> evals
     orchestrator --> audit
     pa_orch --> audit
-    ml --> groq2
+    ml -.-> groq2
     etl --> sec
     nodes --> pareq
     evals --> golden
@@ -118,7 +118,7 @@ flowchart TB
 | Appeal pipeline | `backend/agents/graph.py`, `generate.py`, `resume.py` | LangGraph runs synthesis and gatekeeper retries within one request. Exception drafts require an authorized case and commit to PostgreSQL before the terminal event. Resume validates edits against the stored draft. | Live ([ADR-0025](adr/0025-human-holds-in-the-case-store.md)) |
 | Initial-PA pipeline | `backend/agents/initial_pa_graph.py` | Second LangGraph `StateGraph` (over `InitialPaState`), **no LLM**: pa_ingestion → crd_check → [PA required?] → pa_assembly → pas_submit → determination⟲ → finalize; submits over the stub PAS rail (`etl/pas_rail/`, X12-278 shape) | Live |
 | Audit boundary | `backend/audit/` | Single interception point (`boundary.with_audit`): stamps `correlation_id` and writes exactly one `AuditRecord` to the in-memory store **before** the terminal SSE event | Live (in-memory list; [ADR-0009](adr/0009-idempotency-key-and-audit-writes.md)) |
-| LLM layer | `backend/ml/` | Provider-neutral `LLMBackend` Protocol; Groq + mock implementations; circuit breaker | Live |
+| LLM layer | `backend/ml/` | Provider-neutral `LLMBackend` Protocol; mock implementation; circuit breaker for remote providers | Live |
 | ETL | `backend/etl/` | Adapters: `denial_letter/` (untrusted document → validated `AppealRequest`, not yet an HTTP route) and `pas_rail/` (canonical `PaSubmission` → X12-278, deterministic `submission_ref`) | Live as library |
 | Security | `backend/security/` | Cross-cutting: text sanitization, hidden-PDF-text detection, PHI redaction | Live |
 | Evals | `backend/evals/` | Deterministic structural scoring; golden-set fixture bridge | Live |
