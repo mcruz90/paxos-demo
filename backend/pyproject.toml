@@ -72,8 +72,13 @@ exclude = [
 ]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP"]
+select = ["E", "F", "I", "UP", "TID251"]
 ignore = ["E501"]
+
+# ADR 0028: CVE-2026-137940 crashes Pillow in ImageMath integer divide/modulo.
+# The pip-audit ignore in ci.yml is safe only while nothing here uses ImageMath.
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"PIL.ImageMath".msg = "CVE-2026-137940: ImageMath is banned until Pillow ships a fix (ADR 0028)."
 
 [tool.mypy]
 python_version = "3.12"

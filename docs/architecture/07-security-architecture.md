@@ -123,7 +123,7 @@ claim→citation enforcement is golden-set `claim_citation` scorer work.
 | LLM output | Uncited/hallucinated claims reaching a payer | Gatekeeper floor + structural scores + human review before submit | Claim→span faithfulness scorer (golden-set `claim_citation`) |
 | LLM output | Refusal/identity leakage into a formal letter | `_REFUSAL_PATTERNS` gate + retry | Pattern list maintenance |
 | Side channels | PHI in logs/traces/errors | Identifiers-only logging, `redact_phi`, generic client errors, golden-set CI scan | Langfuse re-vetting required before tracing lands ([ADR-0007](adr/0007-deferred-dependencies.md)) |
-| Supply chain | Malicious/vulnerable package | CLAUDE.md pre-install protocol; `pip-audit` fails CI; `npm audit`; pinned CVE floors (`urllib3>=2.7.0`); deferred-deps rule | Human vigilance on the protocol itself |
+| Supply chain | Malicious/vulnerable package | CLAUDE.md pre-install protocol; `pip-audit` fails CI (one dated, ADR-backed ignore: [ADR-0028](adr/0028-pillow-imagemath-accepted-risk.md), Pillow ImageMath banned by ruff TID251); `npm audit`; pinned CVE floors (`urllib3>=2.7.0`); deferred-deps rule | Human vigilance on the protocol itself |
 | External provider | Degraded/hostile dependency | 30s timeout, 2 bounded retries, circuit breaker (3 failures → 30s cooldown) | — |
 
 ## Standing invariants

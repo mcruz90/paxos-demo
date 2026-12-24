@@ -67,7 +67,11 @@ def _extract_text_from_bytes(raw_bytes: bytes, file_type: FileType) -> str:
         import pytesseract  # type: ignore[import]
         from PIL import Image
 
-        img = Image.open(io.BytesIO(raw_bytes))
+        # Same allowlist as etl/document_file.py: a smaller decoder surface (ADR 0028).
+        try:
+            img = Image.open(io.BytesIO(raw_bytes), formats=["JPEG", "PNG", "TIFF"])
+        except OSError:
+            raise ValueError("unsupported image format: use JPEG, PNG or TIFF") from None
         return pytesseract.image_to_string(img)
 
     return ""  # unreachable

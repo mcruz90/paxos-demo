@@ -39,6 +39,9 @@ Gate semantics worth knowing:
 - **`pip-audit` is a supply-chain gate**, not advisory — a CVE in the
   dependency tree fails the build (CLAUDE.md §Dependency Security,
   [ADR-0007](adr/0007-deferred-dependencies.md)).
+  The only ignored finding is CVE-2026-137940 (Pillow ImageMath), accepted in
+  [ADR-0028](adr/0028-pillow-imagemath-accepted-risk.md) with a review date;
+  ruff rule TID251 bans `PIL.ImageMath` so the ignore stays safe.
 - **The golden-compliance scan runs before the main test suite** so a
   poisoned/PHI-bearing fixture fails loudly and early.
 - **Parity guards run in CI**, not just on dev machines — frontend
