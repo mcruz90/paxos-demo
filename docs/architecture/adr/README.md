@@ -35,6 +35,7 @@ pass. New decisions get new ADRs at decision time.
 | [0022](0022-discovery-attachments.md) | Persist discovery snapshots and attachment receipts | Proposed |
 | [0024](0024-programmatic-tool-calling-boundaries.md) | Programmatic Tool Calling (PTC) boundaries & Best-Practice Split | Accepted |
 | [0025](0025-human-holds-in-the-case-store.md) | Human holds live in the case store; the graph is stateless per request | Proposed |
+| [0028](0028-pillow-imagemath-accepted-risk.md) | Accept CVE-2026-137940 in Pillow while ImageMath is banned | Accepted |
 
 ## Statuses
 
