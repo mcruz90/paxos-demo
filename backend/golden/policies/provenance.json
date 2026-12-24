@@ -1,0 +1,93 @@
+{
+  "records": [
+    {
+      "anchor_id": "ozempic_cigna",
+      "source_url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_360_coveragepositioncriteria_glucagon-like_peptide-1_agonists_pa.pdf",
+      "retrieved_date": "2026-12-05",
+      "effective_date": "2026-07-06",
+      "market": "commercial",
+      "cigna_policy_tier": "nonformulary",
+      "raw_sha256": "f195e3c40466078756d22fb7a99a1878ed84d7b86236de1d39483642b2fa7cd5",
+      "markdown_sha256": "75ec3453cdd51306ed31ec4776f4648c2ff7188898f5667bcf046e37fcf951e4",
+      "terms": "factual criteria extracted with citation; not redistributed verbatim",
+      "format": "pdf",
+      "note": "Review date 2026-06-03. The demo applicability date uses the publisher timestamp, 2026-07-06; the PDF does not state a separate effective date.",
+      "archive_url": "https://web.archive.org/web/20261029113231id_/https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_360_coveragepositioncriteria_glucagon-like_peptide-1_agonists_pa.pdf"
+    },
+    {
+      "anchor_id": "esomeprazole_uhc_pediatric",
+      "source_url": "https://www.uhcprovider.com/content/dam/provider/docs/public/resources/pharmacy/step-therapy/Step-Therapy-Proton-Pump-Inhibitors.pdf",
+      "retrieved_date": "2026-06-25",
+      "effective_date": "2025-08-01",
+      "market": "commercial",
+      "note": "UHC does not appear to publish a separate individual marketplace step therapy PDF for PPIs — same document applies across commercial and individual plans.",
+      "raw_sha256": "cdbdf7602e48d379f6715c2d632254d24c1e809356a0d1f83f4428a8903c45e5",
+      "markdown_sha256": "933a2d67ee4dbf4d30b42a33ddf5bfb8784224b2304929a37c638e7817f33f12",
+      "terms": "factual criteria extracted with citation; not redistributed verbatim",
+      "format": "pdf"
+    },
+    {
+      "anchor_id": "livdelzi_cigna_hepatology",
+      "source_url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_877_coveragepositioncriteria_hepatology_livdelzi_pa.pdf",
+      "retrieved_date": "2026-12-05",
+      "effective_date": "2026-07-06",
+      "market": "commercial",
+      "cigna_policy_tier": "nonformulary",
+      "raw_sha256": "c848b5ab085b2325b2a1b93b3a57ea8b55bfe633a8178cbe82f4fb3d72dc0b7c",
+      "markdown_sha256": "babce183d5eb26c8c40ad9c56182845b584662b43c730fe0c84848bd82141469",
+      "terms": "factual criteria extracted with citation; not redistributed verbatim",
+      "format": "pdf",
+      "note": "Review date 2026-06-03. The demo applicability date uses the publisher timestamp, 2026-07-06; the PDF does not state a separate effective date.",
+      "archive_url": "https://web.archive.org/web/20261120030234id_/https://static.cigna.com/assets/chcp/pdf/coveragePolicies/cnf/cnf_877_coveragepositioncriteria_hepatology_livdelzi_pa.pdf"
+    },
+    {
+      "anchor_id": "livdelzi_cigna_employer_pdl",
+      "source_url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/pharmacy/ip_0711_coveragepositioncriteria_hepatology_livdelzi.pdf",
+      "retrieved_date": "2026-06-27",
+      "effective_date": "2026-01-15",
+      "market": "commercial",
+      "cigna_policy_tier": "employer_pdl",
+      "note": "Reference source only — criteria identical to livdelzi_cigna_hepatology (nonformulary) at this date. No _ifp suffix = not an Individual/Family Plan policy. No Livdelzi IFP policy found (404 on ip_0712, ip_0710, ip_0713, ip_0711_ifp). Retained for auditability and tier-comparison.",
+      "source_pdf_sha256": "5978970de655ad3b8495177c421b4cd5016073fb3536bc28fa7908d8d05d3f57",
+      "terms": "factual criteria extracted with citation; not redistributed verbatim",
+      "format": "pdf"
+    },
+    {
+      "anchor_id": "ozempic_cigna_ifp",
+      "source_url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/pharmacy/ip_0702_coveragepositioncriteria_diabetes_glp1_agonists_ifp.pdf",
+      "retrieved_date": "2026-06-27",
+      "effective_date": "2026-06-15",
+      "market": "individual",
+      "cigna_policy_tier": "individual_family_plan",
+      "note": "Reference source only — true Individual and Family Plan (IFP) counterpart to ozempic_cigna (cnf_360). Criteria differ from commercial: simpler T2DM-only gate, no explicit HbA1c threshold or metformin step. No authored .md — retained for market-dimension comparison and Sprint 1 retrieval.",
+      "source_pdf_sha256": "9b0a4b7f7de48ea3db78404936ca8e637d6e7722aceb1275d44e93b3ee926091",
+      "terms": "factual criteria extracted with citation; not redistributed verbatim",
+      "format": "pdf"
+    },
+    {
+      "anchor_id": "ozempic_cigna_employer_pdl",
+      "source_url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/pharmacy/ip_0701_coveragepositioncriteria_diabetes_glp1_agonists.pdf",
+      "retrieved_date": "2026-06-27",
+      "effective_date": "2026-06-15",
+      "market": "commercial",
+      "cigna_policy_tier": "employer_pdl",
+      "note": "Reference source only — employer PDL-based counterpart to ozempic_cigna (cnf_360, nonformulary). Applies when Ozempic IS on the employer plan formulary. Simpler criteria than cnf_360: T2DM diagnosis required, no HbA1c threshold, no metformin step therapy gate. No authored .md — retained for tier-comparison and Sprint 1 retrieval logic.",
+      "source_pdf_sha256": "e0e779aa2108d490132ed8da7c7e94720e8caf377137ac5f57e3a6cc37ee8189",
+      "terms": "factual criteria extracted with citation; not redistributed verbatim",
+      "format": "pdf"
+    },
+    {
+      "anchor_id": "humira_cigna",
+      "source_url": "https://static.cigna.com/assets/chcp/pdf/coveragePolicies/pharmacy/ip_0652_coveragepositioncriteria_inflammatory_conditions_adalimumab_products_pa.pdf",
+      "retrieved_date": "2026-07-15",
+      "effective_date": "2026-05-01",
+      "market": "commercial",
+      "cigna_policy_tier": "pharmacy_pa_nonpreferred",
+      "note": "Authored anchor for the adalimumab (Humira) / rheumatoid arthritis / Cigna appeal case. Source is IP0652 (pharmacy Drug Coverage Policy, effective 05/01/2026), the document that contains BOTH the RA clinical criteria (§7.A: age >=18, one conventional synthetic DMARD >=3 months, rheumatologist) AND the preferred-product step-therapy determination for brand Humira (p.5 NOTE: 'requires the use of preferred products before approval of a requested non-preferred adalimumab product' + not-covered list naming Humira NDCs starting 83457). The parallel National Formulary policy cnf_428 (review 03/18/2026) carries the same RA clinical criteria but NO preferred/non-preferred language and treats Humira and biosimilars identically; the non-preferred gate lives only in the pharmacy IP0652 doc + its cross-referenced Preferred Specialty Management policy (PSM003/PSM013/PSM014, not downloaded — exception criteria are governed there).",
+      "raw_sha256": "90567e06de0a435f2d4b5397bdbacfeb190c173879ab2b22074b7d87f88c5992",
+      "markdown_sha256": "282121e6ca6b9110ea2003bd9bfecfda8eb22891ebfe2803a51766ad77888a9d",
+      "terms": "factual criteria extracted with citation; not redistributed verbatim",
+      "format": "pdf"
+    }
+  ]
+}

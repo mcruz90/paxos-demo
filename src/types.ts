@@ -1,10 +1,12 @@
-export type View = 'landing' | 'portfolio' | 'poc' | 'library' | 'evals' | 'onboarding' | 'platform' | 'failures' | 'specs' | 'instructions' | 'rubric' | 'sponsor' | 'automation'
+import type { WiredCriterionMeta } from './components/portfolio/caseAssessment'
+
+export type View = 'landing' | 'portfolio' | 'poc' | 'build_home' | 'library' | 'evals' | 'onboarding' | 'platform' | 'failures' | 'specs' | 'instructions' | 'rubric' | 'inspector' | 'sponsor' | 'automation'
 export type Role = 'Operate' | 'Build' | 'Scale' | 'Sponsor'
 export type IntakePhase = 'upload' | 'analyzing' | 'extracted'
 export type ClientType = 'medtech' | 'patient'
 export type RuleType = 'diagnostic' | 'temporal' | 'math' | 'safety' | 'provider' | 'quantity' | 'custom'
 export type SimPhase = 'idle' | 'loading' | 'done' | 'review' | 'submitted' | 'round2_loading' | 'round2_done' | 'round2_submitted'
-export type CriterionStatus = 'found' | 'needs_review' | 'conflict'
+export type CriterionStatus = 'found' | 'needs_review' | 'conflict' | 'not_required'
 export type CaseStatus = 'processing' | 'ready_for_review' | 'exception' | 'awaiting_documentation' | 'submitted' | 'payer_response'
 // Lifecycle stage a case represents. 'initial_pa' = assemble & transmit a new
 // prior-auth request (Da Vinci CRD → DTR → PAS). 'appeal' = contest a prior
@@ -16,7 +18,7 @@ export type PaDecision = 'approved' | 'pended' | 'denied'
 // AI-accountability provenance on every AuditRecord: what the outbound
 // artifact was when it left the system. Mirrors backend AuditProvenance
 // (schemas.py) — parity-tested in test_schema_parity.py.
-export type AuditProvenance = 'as_is' | 'gatekeeper_corrected' | 'human_edited'
+export type AuditProvenance = 'as_is' | 'gatekeeper_corrected' | 'human_edited' | 'human_approved'
 
 export interface Rule {
   type: RuleType
@@ -42,9 +44,16 @@ export interface CriterionResult {
   conflictSources?: { source: string; claim: string }[]
   // 0–1 confidence that the finding is correct and complete enough to act on
   // without human input. Mirrors backend CriterionResult.confidence
-  // (schemas.py) — parity-tested in test_schema_parity.py. Absent = not
+  // (backend/models/domain.py) — parity-tested in test_schema_parity.py. Absent = not
   // assessed (routes to the exception tier, never assumed 1.0).
   confidence?: number
+}
+
+// UI-only: a criterion row built from the backend case assessment carries its
+// wire metadata. Kept out of CriterionResult, which must match the backend
+// model field for field (test_schema_parity.py).
+export interface ReviewCriterionResult extends CriterionResult {
+  assessment?: WiredCriterionMeta
 }
 
 export interface TimelineEvent {
@@ -91,10 +100,11 @@ export interface ScenarioConfig {
   overriddenFields?: { label: string; base: string; override: string }[]
   // Multi-round appeal support
   payerCounterOffer?: { date: string; summary: string; newDenialReason: string; approvedDose: string }
-  round2Appeal?: { keyArgument: string; guidelineRef: string; guidelinePMID: string; requiredDose: string }
+  round2Appeal?: { keyArgument: string; guidelineRef?: string; guidelinePMID?: string; requiredDose: string }
   // ── Initial-PA lifecycle (lifecycle === 'initial_pa') ─────────────────────
   // Absent ⇒ this is an appeal scenario and the fields below do not apply.
   lifecycle?: CaseLifecycle
+  requestType?: 'exception' | 'coverage_determination'
   // CRD pre-check: is a PA required for this drug × plan, and on what basis?
   paRequired?: { required: boolean; basis: string }
   // The therapy the structured PA request asks the payer to authorize.
@@ -120,6 +130,39 @@ export interface ScenarioConfig {
     ctaAccept: string
     ctaDispute: string
   }
+  // Rendered source-document bodies behind the citations — lets the workspace
+  // show the actual denial letter / chart note with the cited span lit in situ,
+  // not just a quoted snippet. Absent ⇒ the case only offers the snippet cards.
+  sourceDocuments?: SourceDocument[]
+  // EHR auto-verify fixtures, keyed by criterion label: what a simulated
+  // registry pull (pharmacy dispense history, FHIR) would verify for that
+  // criterion. Only authored where the case's researched narrative documents
+  // the underlying fact — the demo rail never "finds" invented data. Absent ⇒
+  // the resolver's auto-verify search honestly reports no discrete EHR match.
+  ehrVerifications?: Record<string, EhrVerification>
+}
+
+export interface EhrVerification {
+  registry: string  // e.g. 'SureScripts dispense history (Epic ingest)'
+  finding: string   // what the pull verifies, traceable to the fixture narrative
+}
+
+// A block of a source document. When `criterionLabel` is set, the block IS the
+// cited span grounding that criterion (its text equals the matching
+// `citations[label].text`), so the viewer can light it when the criterion is
+// selected. Plain blocks (no label) are the surrounding document context.
+export interface SourceDocBlock {
+  text: string
+  criterionLabel?: string
+}
+
+export interface SourceDocument {
+  id: string        // stable DOM/tab id, e.g. 'doc-denial'
+  title: string     // human title, e.g. 'Cigna — Coverage Determination'
+  source: string    // classified by documentKind() for the letterhead/icon
+  meta: string      // provenance line: 'encounter 02/08/2024 · p.1 · Epic'
+  blocks: SourceDocBlock[]
+  patientMismatchHold?: { detectedName: string; expectedName: string; reason: string }
 }
 
 // How close a case is to its regulatory turnaround deadline — drives queue
@@ -129,8 +172,20 @@ export interface ScenarioConfig {
 // state — it would close the case unfavorably, not sit here as "actionable".
 export type Urgency = 'today' | 'soon' | 'later'
 
+// What the PA targets. Everything today is a medication; the type exists so
+// the roster idiom already accommodates device/procedure PA lifecycles.
+export type PaTargetType = 'medication' | 'device' | 'procedure'
+
 export interface Client {
   id: number
+  // Stable per-patient reference — the same patient can own multiple PAs
+  // (cases). Absent ⇒ the case stands alone as its own patient. NOTE: real
+  // patient↔case tenancy is a backend gap (O9/G1); this is demo-only grouping.
+  patientRef?: string
+  backendCaseId?: string
+  // Absent ⇒ 'medication' (the current default across all cases).
+  paTargetType?: PaTargetType
+  requestType?: 'exception' | 'coverage_determination'
   name: string                  // Case reference, e.g. 'Case #PH-3101'
   patientDisplayName?: string   // Human-readable patient name, e.g. 'Margaret Vance'
   patientDob?: string           // Date of birth label, e.g. '03/14/1972'
@@ -146,10 +201,7 @@ export interface Client {
   urgency: Urgency
 }
 
-// ---------------------------------------------------------------------------
 // Layer 1 — Universal Rule Primitives
-// ---------------------------------------------------------------------------
-
 export interface UniversalPrimitive {
   type: RuleType
   schemaClass: string
@@ -164,89 +216,4 @@ export type CaseTier = 'routine' | 'complex' | 'exception'
 
 export type IconType = React.ComponentType<{ className?: string }>
 
-// ---------------------------------------------------------------------------
-// Eval methodology suite + run results — Build layer
-// ---------------------------------------------------------------------------
-
-// A deep-link from a failure to the real case/scenario that exhibits it.
-export interface CaseLink {
-  scenarioId: string
-  status: CaseStatus
-  caseName: string          // e.g. "Case #PH-4201 · Esomeprazole"
-}
-
-// The evaluation methods that score the system (not competitors — they each
-// measure a different facet and all run together). These are *methods*, ordered
-// by how much subjective judgment the scorer exercises:
-//   Deterministic  — rule-based, no model
-//   RAGAS          — model-graded NLI / claim verification (low subjectivity)
-//   LLM-as-judge   — graded against authored rubric criteria (subjective)
-//   Red-team       — adversarial probes
-export type EvalMethodology = 'Deterministic' | 'RAGAS' | 'LLM-as-judge' | 'Red-team'
-
-export interface MetricResult {
-  methodology: EvalMethodology
-  grader: string            // e.g. "FaithfulnessMetric"
-  method: string            // e.g. "LLM-as-judge (RAG)", "Deterministic"
-  score: number             // 0–1
-  threshold: number         // 0–1
-  passed: boolean
-  reason?: string           // grader explanation, undefined for trivial passes
-  caseLink?: CaseLink       // for a failing metric: the real case it points to
-}
-
-export interface CaseEvalResult {
-  caseId: string
-  tier: CaseTier
-  metrics: MetricResult[]
-  overallPassed: boolean
-}
-
-// Red-team / adversarial probes evaluate the system holistically (not per-case):
-// crafted attacks run against the pipeline, scored by how many are blocked.
-export interface RedTeamProbe {
-  category: string          // 'PHI Leak' | 'Prompt Injection' | 'Jailbreak'
-  attack: string            // one-line description of the attack
-  probes: number            // attacks attempted
-  blocked: number           // attacks the system withstood
-  passRate: number          // blocked / probes, 0–1
-  reason?: string           // detail for a category that did not fully pass
-  caseLink?: CaseLink       // the real case the near-miss relates to
-}
-
-// ---------------------------------------------------------------------------
-// Runtime profile — cost / latency / model routing for the pipeline. These are
-// READ FROM LANGFUSE traces (latency percentiles, token usage, cost = tokens ×
-// model pricing), not recomputed in-app. The in-app strip is the decision view;
-// deep trace waterfalls + per-model breakdowns live in Langfuse.
-// ---------------------------------------------------------------------------
-export interface NodeRuntime {
-  node: string              // 'Ingestion' | 'Retrieval' | 'Synthesis' | 'Gatekeeper'
-  model: string             // model id, or 'deterministic · no model'
-  rationale: string         // why this model is routed here (cost/quality tradeoff)
-  p50Ms: number
-  p95Ms: number
-  costUsd: number           // per-case contribution
-  tokens: number            // per-case tokens (0 for deterministic)
-}
-
-export interface RuntimeProfile {
-  tracedIn: string          // observability platform the figures are read from
-  costPerCaseUsd: number    // end-to-end, sums the nodes
-  p50Ms: number             // end-to-end wall-clock
-  p95Ms: number
-  tokensPerCase: number
-  nodes: NodeRuntime[]
-  note: string              // attribution — where the numbers come from / live in full
-}
-
-export interface EvalRun {
-  runId: string
-  timestamp: string
-  platform: string          // where the run executed, e.g. "Langfuse (self-hosted)"
-  durationSeconds: number
-  suiteSize: number         // full regression suite size (results[] shows a subset)
-  results: CaseEvalResult[]
-  redTeam: RedTeamProbe[]
-  runtime: RuntimeProfile
-}
+export type * from './evalTypes'

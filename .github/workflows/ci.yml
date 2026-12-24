@@ -8,7 +8,7 @@ on:
 
 jobs:
   frontend-check:
-    name: Frontend (tsc + build)
+    name: Frontend (vitest + tsc + build)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,7 +17,39 @@ jobs:
           node-version: "24"
           cache: "npm"
       - run: npm ci
+      # Vitest includes the anchor-join parity guard (scenarios_parity.test.ts)
+      # — drift gates must actually gate, not run only on developer machines.
+      - run: npm test
       - run: npm run build
+
+  wire-types-freshness:
+    name: Generated wire types are fresh (OpenAPI → TS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+      - run: npm ci
+      - uses: astral-sh/setup-uv@v3
+        with:
+          version: "latest"
+      - name: Install backend dependencies
+        working-directory: backend
+        run: uv sync --group dev
+      # Regenerate the OpenAPI dump (from the live Pydantic models) and the
+      # TypeScript wire types, then fail if the committed artifacts are stale.
+      # This replaces the hand-maintained src/types.ts parity guard for wire
+      # shapes — same drift-gate philosophy as scenarios_parity.test.ts, now
+      # applied to the backend↔frontend contract (ADR-0012). A stale generated
+      # file must fail CI, not linger.
+      - name: Regenerate OpenAPI dump + wire types
+        run: |
+          npm run api:dump
+          npm run api:types
+      - name: Fail if generated wire types are stale
+        run: git diff --exit-code -- openapi.json src/generated/api-types.d.ts
 
   backend-unit:
     name: Backend unit + contract tests
@@ -32,9 +64,18 @@ jobs:
       - name: Install dependencies
         working-directory: backend
         run: uv sync --group dev
+      # Supply-chain gate — a finding fails the build (no `|| true` escape
+      # hatch; CLAUDE.md Dependency Security).
+      # One accepted finding, ADR 0028 (2026-12-23): CVE-2026-137940 in Pillow
+      # 13.0.0 has no fixed release and needs an ImageMath divide/modulo, which
+      # ruff bans (TID251). Remove the ignore when Pillow ships a fix; review by
+      # 2027-01-23 at the latest.
       - name: Run pip-audit (supply chain check)
         working-directory: backend
-        run: uv run pip-audit --desc || true
+        run: uv run pip-audit --desc --ignore-vuln CVE-2026-137940
+      - name: Golden-set PHI + fixture-integrity scan
+        working-directory: backend
+        run: uv run pytest tests/unit/test_golden_compliance.py -v --tb=short
       - name: Run unit + contract tests
         working-directory: backend
         run: uv run pytest tests/unit tests/contract -v --tb=short
@@ -42,6 +83,21 @@ jobs:
   backend-integration:
     name: Backend integration tests (MockLLMBackend)
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18.7-bookworm@sha256:ece55f7868da684e400f82f1030a050718adbdd65c23aa500c486f6e2950dc0f
+        env:
+          POSTGRES_DB: clearauth_integration_test
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci_only
+        ports:
+          - "127.0.0.1:55432:5432"
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -p 5432 -U ci -d clearauth_integration_test"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql://ci:ci_only@127.0.0.1:55432/clearauth_integration_test
+      REQUIRE_POSTGRES_TESTS: "1"
     steps:
       - uses: actions/checkout@v4
       - name: Install Tesseract OCR (required by pytesseract)
@@ -74,6 +130,6 @@ jobs:
         working-directory: backend
         run: uv run mypy . --ignore-missing-imports
 
-# NOTE: evals/run_evals.py is NOT in CI — it requires a live LLM and costs tokens.
-# Run manually: uv run python -m evals.run_evals --scenario novo-ozempic --tier structural
-# Or trigger via workflow_dispatch once GROQ_API_KEY secret is configured.
+# NOTE: the live-LLM eval CLI (planned as evals/run_evals.py, Sprint 4) will not
+# run in CI — it needs a live LLM and costs tokens. Run manually, or via
+# workflow_dispatch once a provider is selected and its API key secret exists.

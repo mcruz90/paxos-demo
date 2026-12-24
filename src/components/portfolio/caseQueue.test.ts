@@ -5,11 +5,15 @@ import {
   type LocalCaseState,
   allExceptionsResolved,
   applyPayerDecision,
+  buildDispatchArtifact,
+  checklistProgress,
   countActionable,
   countLocallyResolved,
   filterClients,
   groupByAction,
+  logActivity,
   quickApproveClient,
+  resolveSidebarNav,
   statusAfterResolution,
   unresolvedCriteria,
 } from './caseQueue'
@@ -74,11 +78,10 @@ describe('countActionable', () => {
 })
 
 describe('exception resolution', () => {
-  // gilead-livdelzi carries a conflict criterion in the canonical fixtures
   const scenario = scenarios['gilead-livdelzi']
   const unresolved = unresolvedCriteria(scenario)
 
-  it('finds the unresolved criteria in a conflict scenario', () => {
+  it('finds the unresolved criteria in the Livdelzi scenario', () => {
     expect(unresolved.length).toBeGreaterThan(0)
     expect(unresolved.every(c => c.status !== 'found')).toBe(true)
   })
@@ -115,6 +118,63 @@ describe('exception resolution', () => {
   })
 })
 
+describe('checklistProgress — dispatched is pending, never satisfied', () => {
+  const scenario = scenarios['gilead-livdelzi']
+  const unresolved = unresolvedCriteria(scenario)
+  const total = scenario.criteriaResults.length
+
+  it('a dispatched workflow counts as awaiting docs, not satisfied', () => {
+    const local: LocalCaseState = {
+      ...EMPTY_LOCAL_CASE_STATE,
+      dispatched: [unresolved[0].rule.label],
+    }
+    const p = checklistProgress(scenario, local)
+    expect(p.total).toBe(total)
+    expect(p.awaitingDocs).toBe(1)
+    // Satisfied = criteria the AI found only; the dispatched one is NOT in it.
+    expect(p.satisfied).toBe(total - unresolved.length)
+  })
+
+  it('an override with clinical justification does count as satisfied', () => {
+    const local: LocalCaseState = {
+      ...EMPTY_LOCAL_CASE_STATE,
+      overrides: { [unresolved[0].rule.label]: 'reconciled with hepatologist' },
+    }
+    const p = checklistProgress(scenario, local)
+    expect(p.satisfied).toBe(total - unresolved.length + 1)
+    expect(p.awaitingDocs).toBe(0)
+  })
+
+  it('untouched exceptions are neither satisfied nor awaiting docs', () => {
+    const p = checklistProgress(scenario, EMPTY_LOCAL_CASE_STATE)
+    expect(p.satisfied).toBe(total - unresolved.length)
+    expect(p.awaitingDocs).toBe(0)
+  })
+})
+
+describe('activity log — every coordinator action leaves an audit trace', () => {
+  const scenario = scenarios['novo-ozempic']
+  const criterion = unresolvedCriteria(scenario)[0]
+
+  it('logActivity appends immutably in order', () => {
+    const e1 = { at: '10:01', action: 'Workflow dispatched', detail: 'fax to clinic' }
+    const e2 = { at: '10:05', action: 'Finding overridden', detail: 'rationale' }
+    const s1 = logActivity(EMPTY_LOCAL_CASE_STATE, e1)
+    const s2 = logActivity(s1, e2)
+    expect(EMPTY_LOCAL_CASE_STATE.activity).toHaveLength(0)
+    expect(s2.activity.map(e => e.action)).toEqual(['Workflow dispatched', 'Finding overridden'])
+  })
+
+  it('buildDispatchArtifact snapshots the outbound request from the workflow plan', () => {
+    const artifact = buildDispatchArtifact(scenario, criterion)
+    expect(artifact.title).toContain(criterion.workflowPlan!.recipient)
+    expect(artifact.body).toContain(criterion.workflowPlan!.action)
+    expect(artifact.body).toContain(criterion.workflowPlan!.channel)
+    expect(artifact.body).toContain(scenario.drug)
+    expect(artifact.body).toContain(criterion.rule.label)
+  })
+})
+
 describe('status transitions', () => {
   const reviewCase = clients.find(c => c.status === 'ready_for_review')!
   const payerCase  = clients.find(c => c.status === 'payer_response')!
@@ -137,5 +197,31 @@ describe('status transitions', () => {
     const before = clients.map(c => c.status)
     quickApproveClient(clients, reviewCase.scenarioId)
     expect(clients.map(c => c.status)).toEqual(before)
+  })
+})
+
+describe('resolveSidebarNav', () => {
+  it('resets selected case and uncollapses sidebar when Case Queue is clicked', () => {
+    expect(resolveSidebarNav('portfolio', 'novo-ozempic', 2)).toEqual({
+      override: null,
+      resetNonce: 3,
+      expandSidebar: true,
+    })
+  })
+
+  it('preserves queue override and nonce for non-queue views', () => {
+    expect(resolveSidebarNav('evals', 'novo-ozempic', 2)).toEqual({
+      override: 'novo-ozempic',
+      resetNonce: 2,
+      expandSidebar: true,
+    })
+  })
+
+  it('keeps collapsed sidebar state unchanged when navigating to poc', () => {
+    expect(resolveSidebarNav('poc', 'novo-ozempic', 2)).toEqual({
+      override: 'novo-ozempic',
+      resetNonce: 2,
+      expandSidebar: false,
+    })
   })
 })

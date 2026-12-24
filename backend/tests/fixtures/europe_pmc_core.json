@@ -1,0 +1,45 @@
+{
+  "version": "6.9",
+  "hitCount": 3,
+  "nextCursorMark": "AoIIQ2cursorNext",
+  "resultList": {
+    "result": [
+      {
+        "id": "41000001",
+        "source": "MED",
+        "pmid": "41000001",
+        "pmcid": "PMC14100001",
+        "title": "Randomized trial of esomeprazole suspension in pediatric erosive GERD (K21.0).",
+        "pubYear": "2025",
+        "isOpenAccess": "Y",
+        "pubTypeList": {
+          "pubType": ["Clinical Trial", "Journal Article"]
+        },
+        "abstractText": "Esomeprazole suspension achieved endoscopic healing in pediatric GERD (K21.0) patients with feeding or swallowing difficulty."
+      },
+      {
+        "id": "41000002",
+        "source": "MED",
+        "pmid": "41000002",
+        "title": "Clinical practice guideline for pediatric dysphagia and GERD (K21.0) management with esomeprazole.",
+        "pubYear": "2024",
+        "isOpenAccess": "N",
+        "pubTypeList": {
+          "pubType": ["Practice Guideline", "Review"]
+        },
+        "abstractText": "Esomeprazole oral suspension is recommended for documented dysphagia in pediatric K21.0 reflux disease."
+      },
+      {
+        "id": "41000003",
+        "source": "MED",
+        "pmid": "41000003",
+        "title": "Metadata-only review of PPI formulations for esomeprazole.",
+        "pubYear": "2023",
+        "isOpenAccess": "N",
+        "pubTypeList": {
+          "pubType": ["Review"]
+        }
+      }
+    ]
+  }
+}
