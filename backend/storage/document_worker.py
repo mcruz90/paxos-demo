@@ -10,7 +10,7 @@ from threading import BoundedSemaphore
 
 from etl.document_file import DocumentError
 from etl.document_reader.process import bounded_run
-from models.document_reading import ReadingResult
+from models.schemas import ReadingResult
 
 READ_SECONDS = 120
 OUTPUT_LIMIT = 4_100_000

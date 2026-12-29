@@ -331,6 +331,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/patients/{patient_ref}/cases/{case_id}/documents/{document_id}/reading": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Stored Reading
+         * @description Retrieve the stored reading only. Page offsets count Unicode code points.
+         */
+        get: operations["stored_reading_api_patients__patient_ref__cases__case_id__documents__document_id__reading_get"];
+        put?: never;
+        /**
+         * Read Document
+         * @description Read a stored synthetic file once per reader version. Send no body. Holds return 200.
+         */
+        post: operations["read_document_api_patients__patient_ref__cases__case_id__documents__document_id__reading_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/patients/{patient_ref}/cases/{case_id}/erasure": {
         parameters: {
             query?: never;
@@ -1342,6 +1366,14 @@ export interface components {
              */
             tenant_id: string;
         };
+        /** InvalidReadingRequest */
+        InvalidReadingRequest: {
+            /**
+             * Detail
+             * @constant
+             */
+            detail: "invalid_reading_request";
+        };
         /**
          * LoginRequest
          * @description Strict-validated request body for POST /api/auth/login.
@@ -1472,6 +1504,61 @@ export interface components {
             /** Reviews */
             reviews: components["schemas"]["PendingReviewItem"][];
         };
+        /** ReadingFailure */
+        ReadingFailure: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "document_reading_busy" | "document_read_timeout" | "document_read_unavailable";
+        };
+        /** ReadingNotFound */
+        ReadingNotFound: {
+            /**
+             * Detail
+             * @enum {string}
+             */
+            detail: "case_not_found" | "document_not_found" | "document_not_read";
+        };
+        /** ReadingPage */
+        ReadingPage: {
+            /** End */
+            end: number;
+            /** Mean Confidence */
+            mean_confidence?: number | null;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "text" | "pdf_text" | "ocr";
+            /** Number */
+            number: number;
+            /** Start */
+            start: number;
+        };
+        /** ReadingSummary */
+        ReadingSummary: {
+            /** Hold Code */
+            hold_code: ("no_text" | "hidden_text" | "unsafe_text" | "unstable_text" | "unreadable_page" | "too_many_scanned_pages" | "page_too_large" | "text_too_large") | null;
+            /** Methods */
+            methods: ("text" | "pdf_text" | "ocr")[];
+            /** Page Count */
+            page_count: number;
+            /** Reader Version */
+            reader_version: number;
+            /** Reading Number */
+            reading_number: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "read" | "held";
+        };
+        /** ReadingUnavailable */
+        ReadingUnavailable: {
+            /** Detail */
+            detail: components["schemas"]["ReadingFailure"] | "case_service_unavailable";
+        };
         /**
          * ResumeAppealRequest
          * @description Strict-validated HTTP request body for POST /api/appeal/resume (S3
@@ -1512,6 +1599,30 @@ export interface components {
             label: string;
             /** Step */
             step: string;
+        };
+        /** StoredReading */
+        StoredReading: {
+            /** Hold Code */
+            hold_code?: ("no_text" | "hidden_text" | "unsafe_text" | "unstable_text" | "unreadable_page" | "too_many_scanned_pages" | "page_too_large" | "text_too_large") | null;
+            /** Methods */
+            methods: ("text" | "pdf_text" | "ocr")[];
+            /** Ocr Version */
+            ocr_version?: string | null;
+            /** Page Count */
+            page_count: number;
+            /** Pages */
+            pages?: components["schemas"]["ReadingPage"][];
+            /** Reader Version */
+            reader_version: number;
+            /** Reading Number */
+            reading_number: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "read" | "held";
+            /** Text */
+            text?: string | null;
         };
         /** ValidationError */
         ValidationError: {
@@ -2322,6 +2433,111 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DocumentUnavailableResponse"];
+                };
+            };
+        };
+    };
+    stored_reading_api_patients__patient_ref__cases__case_id__documents__document_id__reading_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patient_ref: string;
+                case_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoredReading"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadingNotFound"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidReadingRequest"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadingUnavailable"];
+                };
+            };
+        };
+    };
+    read_document_api_patients__patient_ref__cases__case_id__documents__document_id__reading_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                patient_ref: string;
+                case_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadingSummary"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadingNotFound"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvalidReadingRequest"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    /** @description Seconds to wait when the reader is busy */
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadingUnavailable"];
                 };
             };
         };

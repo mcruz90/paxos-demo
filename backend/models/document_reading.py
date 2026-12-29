@@ -42,3 +42,28 @@ class StoredReading(ReadingResult):
     reading_number: int = Field(ge=1)
     reader_version: int = Field(ge=1)
     methods: list[ReadMethod]
+
+
+class ReadingSummary(BaseModel):
+    status: Literal["read", "held"]
+    hold_code: HoldCode | None
+    page_count: int
+    methods: list[ReadMethod]
+    reading_number: int
+    reader_version: int
+
+
+class ReadingNotFound(BaseModel):
+    detail: Literal["case_not_found", "document_not_found", "document_not_read"]
+
+
+class InvalidReadingRequest(BaseModel):
+    detail: Literal["invalid_reading_request"]
+
+
+class ReadingFailure(BaseModel):
+    code: Literal["document_reading_busy", "document_read_timeout", "document_read_unavailable"]
+
+
+class ReadingUnavailable(BaseModel):
+    detail: ReadingFailure | Literal["case_service_unavailable"]

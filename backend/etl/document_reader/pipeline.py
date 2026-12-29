@@ -8,7 +8,7 @@ from etl.document_file import DocumentError, validate_limits
 from etl.document_reader.join import Hold, Pages
 from etl.document_reader.ocr import read_images
 from etl.document_reader.pdf_pages import read_pdf
-from models.document_reading import ReadingResult
+from models.schemas import ReadingResult
 
 
 def read_document(raw: bytes) -> ReadingResult:

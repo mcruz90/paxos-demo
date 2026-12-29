@@ -36,6 +36,7 @@ pass. New decisions get new ADRs at decision time.
 | [0024](0024-programmatic-tool-calling-boundaries.md) | Programmatic Tool Calling (PTC) boundaries & Best-Practice Split | Accepted |
 | [0025](0025-human-holds-in-the-case-store.md) | Human holds live in the case store; the graph is stateless per request | Proposed |
 | [0028](0028-pillow-imagemath-accepted-risk.md) | Accept CVE-2026-137940 in Pillow while ImageMath is banned | Accepted |
+| [0029](0029-document-readings.md) | Immutable page text for synthetic case documents | Accepted |
 
 ## Statuses
 

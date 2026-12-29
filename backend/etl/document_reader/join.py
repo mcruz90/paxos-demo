@@ -3,7 +3,7 @@
 from dataclasses import dataclass, field
 
 from etl.text_rules import IntakeHeld, canonical_text
-from models.document_reading import HoldCode, ReadingPage, ReadingResult, ReadMethod
+from models.schemas import HoldCode, ReadingPage, ReadingResult, ReadMethod
 from security.sanitize import sanitize_extracted_text
 
 TEXT_LIMIT = 1_000_000

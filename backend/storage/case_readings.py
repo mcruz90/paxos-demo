@@ -9,7 +9,7 @@ from psycopg.types.json import Jsonb
 
 from cases.store_errors import CaseStoreError
 from etl.document_file import DocumentError
-from models.document_reading import ReadingResult, StoredReading
+from models.schemas import ReadingResult, StoredReading
 from storage.case_documents import lock_document_case
 from storage.case_service import CaseService
 from storage.document_worker import read_in_worker, validate_result
