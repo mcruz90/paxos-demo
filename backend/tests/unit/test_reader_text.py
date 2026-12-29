@@ -1,15 +1,22 @@
 import json
+import os
+from importlib import import_module
 
 import pymupdf
 import pytest
 
 from etl.document_reader.pipeline import read_document
-from golden_set import pa_packet_pdf as packets
 
 
 def packet_docs(mode):
+    try:
+        packets = import_module("golden_set.pa_packet_pdf")
+    except ModuleNotFoundError as exc:
+        if exc.name != "golden_set.pa_packet_pdf" or os.getenv("REQUIRE_OCR_TESTS") == "1":
+            raise
+        pytest.skip("T-39 fixtures required before integration")
     manifest = json.loads(packets.DEFAULT_MANIFEST.read_text(encoding="utf-8"))
-    return [
+    return packets, [
         doc
         for packet in manifest["packets"]
         for doc in packet["docs"]
@@ -18,7 +25,7 @@ def packet_docs(mode):
 
 
 def test_all_text_packets_match_lines_exactly():
-    docs = packet_docs("text")
+    packets, docs = packet_docs("text")
     assert len(docs) == 58
     for spec in docs:
         result = read_document(packets.render_document(spec))
@@ -106,3 +113,11 @@ def test_limits():
     text = b"a " * 500_000
     assert read_document(text).text == text.decode()
     assert read_document(text + b"x").hold_code == "text_too_large"
+
+
+def test_invisible_layer_is_held_even_when_glyphs_need_ocr(monkeypatch):
+    monkeypatch.setattr(pymupdf.Page, "get_text", lambda *a, **kw: "\ufffd")
+    with pymupdf.open() as doc:
+        page = doc.new_page()
+        page.insert_text((20, 30), "hidden", render_mode=3)
+        assert read_document(doc.tobytes()).hold_code == "hidden_text"

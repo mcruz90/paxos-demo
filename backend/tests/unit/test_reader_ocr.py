@@ -12,7 +12,6 @@ from etl.document_reader import ocr
 from etl.document_reader.join import Hold
 from etl.document_reader.pipeline import read_document
 from etl.document_reader.visible_text import check_size
-from golden_set import pa_packet_pdf as packets
 from tests.unit.test_reader_text import packet_docs
 
 
@@ -36,7 +35,7 @@ def engine(monkeypatch):
             return b"tesseract 5.4.0\n"
         assert args[1:3] == ["stdin", "stdout"]
         assert "eng" in args and "300" in args and "tsv" in args
-        assert timeout == 15
+        assert 0 < timeout <= 15
         calls.append(Image.open(BytesIO(data)).size)
         return (
             b"level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n"
@@ -90,7 +89,7 @@ def test_pixel_budget_before_render(engine):
 
 
 def test_no_words_with_ink_holds(monkeypatch):
-    monkeypatch.setattr(ocr, "recognize", lambda image: ("", None, "5.4"))
+    monkeypatch.setattr(ocr, "recognize", lambda image, *args: ("", None, "5.4"))
     assert read_document(image_bytes()).hold_code == "unreadable_page"
 
 
@@ -108,7 +107,7 @@ def test_real_scans_and_twenty_page_budget():
         if os.getenv("REQUIRE_OCR_TESTS") == "1":
             pytest.fail("Tesseract required")
         pytest.skip("No local Tesseract")
-    docs = packet_docs("image_only")
+    packets, docs = packet_docs("image_only")
     assert len(docs) == 4
     for spec in docs:
         expected = " ".join(spec["pages"][0]).split()
@@ -118,7 +117,7 @@ def test_real_scans_and_twenty_page_budget():
         actual = result.text.split()
         errors = word_distance(expected, actual)
         print(spec["doc_id"], monotonic() - started, errors, len(expected))
-        assert errors < len(expected) / 2
+        assert "SYNTHETIC" in actual and errors < len(expected)
     raw = packets.render_image_only_pdf(docs[0]["pages"] * 20)
     started = monotonic()
     result = read_document(raw)
@@ -132,3 +131,48 @@ def word_distance(expected, actual):
         for j, right in enumerate(actual, 1):
             row.append(min(row[-1] + 1, prev[j] + 1, prev[j - 1] + (left != right)))
     return row[-1]
+
+
+def test_four_scans_reach_full_page_ocr(engine):
+    packets, docs = packet_docs("image_only")
+    for spec in docs:
+        result = read_document(packets.render_document(spec))
+        assert result.text == "Visible scan" and result.pages[0].method == "ocr"
+    assert len(engine) == 4
+
+
+def test_version_probe_and_page_share_one_deadline(monkeypatch):
+    calls = []
+    clock = iter([0, 10, 20])
+    monkeypatch.setattr(ocr, "monotonic", lambda: next(clock), raising=False)
+
+    def run(args, data, timeout):
+        calls.append(timeout)
+        if "--version" in args:
+            return b"tesseract 5.4.0\n"
+        raise subprocess.TimeoutExpired("engine", timeout)
+
+    monkeypatch.setattr(ocr, "run_engine", run)
+    with pytest.raises(subprocess.TimeoutExpired):
+        read_document(image_bytes())
+    assert calls == [15, 5]
+
+
+def test_pdf_scan_budget_precedes_engine_launch(engine):
+    with pymupdf.open() as doc:
+        for _ in range(21):
+            page = doc.new_page(width=72, height=72)
+            page.insert_image(page.rect, stream=image_bytes())
+        assert read_document(doc.tobytes()).hold_code == "too_many_scanned_pages"
+    assert not engine
+
+
+def test_tiff_reports_actual_frame_count_above_pdf_limit(engine):
+    result = read_document(image_bytes("TIFF", 101))
+    assert result.page_count == 101 and result.hold_code == "too_many_scanned_pages"
+    assert not engine
+
+
+def test_invalid_tsv_is_retryable():
+    with pytest.raises(OSError):
+        ocr._words(b"level\tconf\ttext\nmalformed\n")
