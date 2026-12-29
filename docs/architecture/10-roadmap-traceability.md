@@ -24,7 +24,7 @@ flowchart TB
             gate2["gatekeeper"]
             tier["TierRouter<br/>routine / complex / exception<br/>(live — S3 Slice 3)"]
         end
-        ml2["ml/ — LLMBackend Protocol<br/>groq · mock · (+ future providers)"]
+        ml2["ml/ — LLMBackend Protocol<br/>mock · (+ future providers)"]
         subgraph etl2 ["ETL adapters"]
             dl["denial_letter (live)"]
             ehr2["ehr_extract — DSPy"]

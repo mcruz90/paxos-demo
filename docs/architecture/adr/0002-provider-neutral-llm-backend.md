@@ -1,6 +1,6 @@
 # ADR-0002: Provider-neutral LLM backend behind a Protocol; no default provider
 
-- **Status:** Accepted
+- **Status:** Accepted (amended 2026-12-18, see §Amendment)
 - **Date:** 2026-07-02 (backfilled; implemented as hard-8/hard-4 in the
   hardening pass)
 - **Decided by:** May
@@ -45,3 +45,14 @@ quietly make that decision.
 - Per-node model routing (the demo UI's premise: cheap/deterministic nodes vs
   synthesis-grade models) remains open; when it lands, it extends the factory
   and node config, not the Protocol.
+
+## Amendment: Groq removed (2026-12-18, T-52, May's decision)
+
+May said on 2026-12-13 that Groq is no longer used, so the Groq backend
+(`ml/groq_backend.py`), its factory branch, the `groq` dependency and the
+`GROQ_*` env vars were removed. The decision itself is unchanged: the
+Protocol, the no-default rule and the shared `CircuitBreaker` stay, and
+`LLM_BACKEND=mock` is the only implemented backend until the next remote
+provider (for example a Cohere adapter, T-45) lands through the pre-install
+check. The Groq figures above (30s timeout, 2 retries) describe the removed
+implementation and remain the expected resilience defaults for the next one.

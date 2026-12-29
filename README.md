@@ -23,14 +23,15 @@ FastAPI Backend  ──► LangGraph StateGraph pipeline (agents/graph.py, ADR-0
         │                              (retries up to 3×)
         │
         ├──► LLM Backend  (provider-neutral: ml.llm_backend.LLMBackend Protocol.
-        │                  Implemented today: mock, groq — with timeout, bounded
-        │                  retries, circuit breaker. Provider selection is open;
+        │                  Implemented today: mock only. Remote providers must
+        │                  use a timeout, bounded retries and the circuit
+        │                  breaker. Provider selection is open;
         │                  adding one = one module in ml/ + one factory branch.)
         └──► ETL          denial letter → AppealRequest  (Tesseract OCR + PyMuPDF;
                           sanitization + hidden-text scan set security_hold)
 ```
 
-LLM provider: `groq` is a placeholder (ADR-0002: the provider decision is open). The eval lab (clearauth-eval) measures candidates; its best so far is Qwen 3.5 0.8B via Ollama for flagged letter fields, with local token classifiers for de-identification. No Ollama provider exists here yet.
+LLM provider: none wired yet; the unused Groq placeholder was removed (T-52, ADR-0002 amendment). The provider decision is open. The eval lab (clearauth-eval) measures candidates; its best so far is Qwen 3.5 0.8B via Ollama for flagged letter fields, with local token classifiers for de-identification. No Ollama provider exists here yet.
 
 Planned (not yet wired): Langfuse tracing (PHI-redacted), DSPy EHR extraction,
 Qdrant policy store — see the Roadmap. System structure and settled decisions
@@ -63,9 +64,7 @@ Set `VITE_API_KEY` in the frontend `.env` to match `API_SECRET_KEY`.
 | Variable | Required | Default | Description |
 |---|---|---|---|
 | `API_SECRET_KEY` | Yes | — | Bearer token for all `/api/*` routes |
-| `LLM_BACKEND` | Yes | — (no default) | `mock` (deterministic, no network) or `groq`. The provider decision is deliberately open — unset fails fast listing the options |
-| `GROQ_API_KEY` | If `LLM_BACKEND=groq` | — | Groq API key |
-| `GROQ_MODEL` | No | `llama3-8b-8192` | Groq model name |
+| `LLM_BACKEND` | Yes | — (no default) | `mock` (deterministic, no network) is the only provider today. The provider decision is deliberately open — unset fails fast listing the options |
 | `LLM_TIMEOUT_SECONDS` | No | `30` | Per-request timeout for remote LLM providers |
 
 (Ollama and Langfuse variables will be documented when those integrations land

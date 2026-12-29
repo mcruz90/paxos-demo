@@ -391,9 +391,7 @@ Source of truth: [backend/.env.example](../../backend/.env.example).
 | `API_SECRET_KEY` | yes | Bearer token for `/api/*`, service/CI identity (cached on first read) |
 | `DEMO_USER` / `DEMO_PASSWORD` | for cookie login | Demo browser credentials checked by `POST /api/auth/login` (constant-time); pre-DB single-user store ([ADR-0013](adr/0013-fastapi-bff-session-cookie-auth.md)) |
 | `CORS_ORIGINS` | no | Comma-separated browser origin allowlist; default `http://localhost:5173`. `allow_credentials=True`, so `*` is not permitted |
-| `LLM_BACKEND` | yes | `mock` or `groq` — **no default**, unset fails loudly ([ADR-0002](adr/0002-provider-neutral-llm-backend.md)) |
-| `GROQ_API_KEY` | when `groq` | Provider key |
-| `GROQ_MODEL` | no | Default `llama3-8b-8192` |
+| `LLM_BACKEND` | yes | `mock` (the only provider today) — **no default**, unset fails loudly ([ADR-0002](adr/0002-provider-neutral-llm-backend.md)) |
 | `LLM_TIMEOUT_SECONDS` | no | Remote-provider request timeout, default 30 |
 | `VITE_API_BASE_URL` | frontend | **Opt-in live mode.** Set (e.g. `http://localhost:8000`) → the SPA calls the real backend via cookie/CSRF auth (Sprint FI Slice 4). Unset → the simulated demo runs fully offline. **No API key is ever put in the frontend bundle** — cookie/CSRF replaces the rejected `VITE_API_KEY`/Bearer-in-browser idea (ADR-0013) |
 | `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` / `LANGFUSE_HOST` | — | **Deferred** — langfuse is not installed ([ADR-0007](adr/0007-deferred-dependencies.md)) |

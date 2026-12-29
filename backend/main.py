@@ -19,7 +19,7 @@ Auth (ADR-0013): every /api/* route accepts EITHER Authorization: Bearer
 
 LLM backend selection: controlled by the LLM_BACKEND environment variable.
   "mock"  → ml.mock_backend.MockLLMBackend  (CI / local dev, no API key needed)
-  "groq"  → groq-based backend              (production, requires GROQ_API_KEY)
+  No remote provider is implemented yet (Groq was removed, T-52).
 """
 
 from __future__ import annotations
@@ -184,7 +184,7 @@ def _get_secret_key() -> str:
 # The provider decision is deliberately open, so there is no silent default.
 # ---------------------------------------------------------------------------
 
-_AVAILABLE_BACKENDS = ("mock", "groq")
+_AVAILABLE_BACKENDS = ("mock",)
 
 
 def _build_llm_backend() -> LLMBackend:
@@ -201,13 +201,6 @@ def _build_llm_backend() -> LLMBackend:
         from ml.mock_backend import MockLLMBackend
 
         return MockLLMBackend()
-
-    if backend_name == "groq":
-        # Lazy import so groq package errors only surface at runtime,
-        # not on import (allows CI lint to run without GROQ_API_KEY).
-        from ml.groq_backend import GroqBackend
-
-        return GroqBackend(api_key=os.environ["GROQ_API_KEY"])
 
     raise ValueError(
         f"Unknown LLM_BACKEND: {backend_name!r}. Available: {', '.join(_AVAILABLE_BACKENDS)}."

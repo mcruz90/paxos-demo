@@ -1,7 +1,7 @@
 """ml/llm_backend.py — provider-neutral LLM backend contract + shared resilience.
 
 The LLM provider is deliberately NOT decided. This Protocol is the contract
-the pipeline codes against; each provider (mock, groq, and future ollama /
+the pipeline codes against; each provider (mock today, and future cohere / ollama /
 openai / anthropic implementations) is one interchangeable file in ml/ behind
 it. Adding a provider = one new module + one factory entry in main.py — zero
 changes to agents/ (CLAUDE.md Strategy-pattern rule).
