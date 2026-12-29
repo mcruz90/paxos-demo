@@ -18,6 +18,7 @@ class Hold(Exception):
 @dataclass
 class Pages:
     count: int = 0
+    scans: int = 0
     version: str | None = None
     _parts: list[str] = field(default_factory=list, repr=False)
     _refs: list[ReadingPage] = field(default_factory=list)

@@ -35,5 +35,5 @@ def check_visible(page: pymupdf.Page) -> None:
         if box.is_empty:
             raise Hold("hidden_text")
         low, high = image.crop(tuple(box)).getextrema()
-        if high - low < 16:
+        if isinstance(high, tuple) or isinstance(low, tuple) or high - low < 16:
             raise Hold("hidden_text")
