@@ -69,7 +69,7 @@ travel through pipes without temporary page files. Word confidences are
 averaged per page and stored with the engine version. Confidence does not
 decide holds. The Pillow allowlist and [ImageMath guard](0028-pillow-imagemath-accepted-risk.md)
 cover this path. The synchronous budgets are 20 scans or TIFF frames
-(`too_many_scanned_pages`), 15 seconds per OCR call and 120 seconds total.
+(`too_many_scanned_pages`), 15 seconds per OCR page including the version probe and 120 seconds total.
 CI requires Tesseract via `REQUIRE_OCR_TESTS=1`. Measure the four synthetic
 scans and a 20-page run for word errors, time and peak memory before finalizing
 these limits. A missing engine, crash, invalid output, timeout or busy slot

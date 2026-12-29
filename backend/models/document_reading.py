@@ -32,7 +32,7 @@ class ReadingResult(BaseModel):
 
     status: Literal["read", "held"]
     hold_code: HoldCode | None = None
-    page_count: int = Field(ge=0, le=100)
+    page_count: int = Field(ge=0)
     pages: list[ReadingPage] = Field(default_factory=list, max_length=100)
     text: str | None = Field(default=None, max_length=1_000_000, repr=False)
     ocr_version: str | None = Field(default=None, pattern=r"^[0-9][0-9a-zA-Z.+_-]{0,63}$")

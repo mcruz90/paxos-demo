@@ -21,9 +21,14 @@ def render(page: pymupdf.Page, dpi: int) -> Image.Image:
     return Image.frombytes("L", (pix.width, pix.height), pix.samples)
 
 
+def reject_invisible(page: pymupdf.Page) -> None:
+    if any(span["type"] == 3 or span["opacity"] == 0 for span in page.get_texttrace()):
+        raise Hold("hidden_text")
+
+
 def check_visible(page: pymupdf.Page) -> None:
     words = page.get_text("words", sort=False)
-    if not words or any(span["type"] == 3 or span["opacity"] == 0 for span in page.get_texttrace()):
+    if not words:
         raise Hold("hidden_text")
     image = render(page, 100)
     matrix = page.rotation_matrix * pymupdf.Matrix(100 / 72, 100 / 72)

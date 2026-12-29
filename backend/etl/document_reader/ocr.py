@@ -2,7 +2,9 @@
 
 import os
 import re
+import subprocess
 from io import BytesIO
+from time import monotonic
 
 from PIL import Image
 
@@ -15,7 +17,7 @@ OCR_SECONDS = 15
 TSV_LIMIT = 16 * 1024**2
 
 
-def run_engine(args: list[str], data: bytes, timeout: int) -> bytes:
+def run_engine(args: list[str], data: bytes, timeout: float) -> bytes:
     env = {key: os.environ[key] for key in ("PATH", "SYSTEMROOT") if key in os.environ}
     env["OMP_THREAD_LIMIT"] = "1"
     code, output = bounded_run(args, data, timeout, TSV_LIMIT, environment=env)
@@ -33,7 +35,11 @@ def _words(tsv: bytes) -> tuple[str, float | None]:
         if not rows[0].rstrip().endswith("conf\ttext"):
             raise ValueError
         for row in rows[1:]:
+            if not row.strip():
+                continue
             cols = row.split("\t", 11)
+            if len(cols) != 12 or cols[0] not in {"1", "2", "3", "4", "5"}:
+                raise ValueError
             if cols[0] != "5":
                 continue
             word = cols[11].strip()
@@ -54,16 +60,25 @@ def _words(tsv: bytes) -> tuple[str, float | None]:
     return "\n".join(lines), sum(scores) / len(scores) if scores else None
 
 
-def recognize(image: Image.Image) -> tuple[str, float | None, str]:
+def _version() -> str:
     version = run_engine(["tesseract", "--version"], b"", OCR_SECONDS)
     match = re.match(rb"tesseract ([0-9][0-9a-zA-Z.+_-]{0,63})\s", version)
     if not match:
         raise OSError("unknown_ocr_version")
+    return match[1].decode("ascii")
+
+
+def recognize(image: Image.Image, version: str | None) -> tuple[str, float | None, str]:
+    deadline = monotonic() + OCR_SECONDS
+    version = version or _version()
     buf = BytesIO()
     image.save(buf, format="PNG")
     args = ["tesseract", "stdin", "stdout", "-l", "eng", "--dpi", "300", "tsv"]
-    text, confidence = _words(run_engine(args, buf.getvalue(), OCR_SECONDS))
-    return text, confidence, match[1].decode("ascii")
+    remaining = deadline - monotonic()
+    if remaining <= 0:
+        raise subprocess.TimeoutExpired("tesseract", OCR_SECONDS)
+    text, confidence = _words(run_engine(args, buf.getvalue(), remaining))
+    return text, confidence, version
 
 
 def scan(image: Image.Image, pages: Pages) -> None:
@@ -73,7 +88,7 @@ def scan(image: Image.Image, pages: Pages) -> None:
     if image.getextrema()[0] == 255:
         pages.add(b"", "ocr")
         return
-    text, confidence, pages.version = recognize(image)
+    text, confidence, pages.version = recognize(image, pages.version)
     if not text.strip():
         raise Hold("unreadable_page")
     pages.add(text.encode(), "ocr", confidence)
@@ -83,7 +98,7 @@ def read_images(raw: bytes, pages: Pages) -> None:
     try:
         with Image.open(BytesIO(raw), formats=["PNG", "JPEG", "TIFF"]) as image:
             count = getattr(image, "n_frames", 1) if image.format == "TIFF" else 1
-            pages.count = min(count, 100)
+            pages.count = count
             if count > OCR_LIMIT:
                 raise Hold("too_many_scanned_pages")
             for frame in range(count):
