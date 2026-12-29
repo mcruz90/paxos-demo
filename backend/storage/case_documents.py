@@ -1,10 +1,7 @@
 """Inspect before the write transaction, then serialize against case erasure."""
 
-import os
 import subprocess
-import sys
 from hashlib import sha256
-from pathlib import Path
 from threading import BoundedSemaphore
 from uuid import UUID, uuid4
 
@@ -15,6 +12,7 @@ from etl.document_file import CASE_LIMIT, DocumentError, inspect_file, validate_
 from models.document_file import DocumentReceipt
 from storage.case_authorization import CaseAccessDenied
 from storage.case_service import CaseService
+from storage.document_worker import BACKEND, worker_command, worker_environment, worker_slot
 
 PARSE_SECONDS = 8
 _WORKER_MEDIA_TYPES = frozenset({b"application/pdf", b"image/jpeg", b"image/png", b"image/tiff"})
@@ -38,26 +36,18 @@ def inspect_bounded(filename: str, raw: bytes, slots: BoundedSemaphore) -> str:
 
 
 def inspect_in_worker(raw: bytes, slots: BoundedSemaphore) -> str:
-    if not slots.acquire(blocking=False):
-        raise DocumentError(503, "document_inspection_busy")
-    try:
-        env = {key: os.environ[key] for key in ("PATH", "SYSTEMROOT") if key in os.environ}
-        env["PYMUPDF_MESSAGE"] = "fd:2"
+    with worker_slot(
+        slots, "document_inspection_busy", "document_parse_timeout", "document_inspection_unavailable"
+    ):
         result = subprocess.run(
-            [sys.executable, "-m", "etl.inspect_document"],
-            cwd=Path(__file__).resolve().parents[1],
-            env=env,
+            worker_command("etl.inspect_document"),
+            cwd=BACKEND,
+            env=worker_environment(),
             input=raw,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             timeout=PARSE_SECONDS,
         )
-    except subprocess.TimeoutExpired:
-        raise DocumentError(503, "document_parse_timeout") from None
-    except OSError:
-        raise DocumentError(503, "document_inspection_unavailable") from None
-    finally:
-        slots.release()
     return worker_media_type(result)
 
 
