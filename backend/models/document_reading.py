@@ -36,3 +36,9 @@ class ReadingResult(BaseModel):
     pages: list[ReadingPage] = Field(default_factory=list, max_length=100)
     text: str | None = Field(default=None, max_length=1_000_000, repr=False)
     ocr_version: str | None = Field(default=None, pattern=r"^[0-9][0-9a-zA-Z.+_-]{0,63}$")
+
+
+class StoredReading(ReadingResult):
+    reading_number: int = Field(ge=1)
+    reader_version: int = Field(ge=1)
+    methods: list[ReadMethod]

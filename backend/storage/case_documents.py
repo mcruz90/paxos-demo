@@ -37,7 +37,10 @@ def inspect_bounded(filename: str, raw: bytes, slots: BoundedSemaphore) -> str:
 
 def inspect_in_worker(raw: bytes, slots: BoundedSemaphore) -> str:
     with worker_slot(
-        slots, "document_inspection_busy", "document_parse_timeout", "document_inspection_unavailable"
+        slots,
+        "document_inspection_busy",
+        "document_parse_timeout",
+        "document_inspection_unavailable",
     ):
         result = subprocess.run(
             worker_command("etl.inspect_document"),
@@ -101,6 +104,26 @@ def insert_document(
     )
 
 
+def lock_document_case(
+    conn: psycopg.Connection,
+    case: tuple[str, str],
+    patient_ref: str,
+    *,
+    write: bool,
+) -> None:
+    from psycopg import sql
+
+    query = sql.SQL(
+        "SELECT data_origin FROM clearauth_cases WHERE tenant_id=%s AND case_id=%s "
+        "AND patient_ref=%s {}"
+    ).format(sql.SQL("FOR UPDATE" if write else "FOR SHARE"))
+    locked = conn.execute(query, (*case, patient_ref)).fetchone()
+    if locked is None:
+        raise CaseAccessDenied()
+    if locked != ("synthetic",):
+        raise DocumentError(422, "synthetic_origin_required")
+
+
 def save_document(
     service: CaseService,
     patient_ref: str,
@@ -124,15 +147,7 @@ def save_document(
     with service.authorized_case(patient_ref) as (repo, grant):
         conn = repo.connection
         case = (grant.tenant_id, case_id)
-        locked = conn.execute(
-            "SELECT data_origin FROM clearauth_cases WHERE tenant_id=%s AND case_id=%s "
-            "AND patient_ref=%s FOR UPDATE",
-            (*case, patient_ref),
-        ).fetchone()
-        if locked is None:
-            raise CaseAccessDenied()
-        if locked != ("synthetic",):
-            raise DocumentError(422, "synthetic_origin_required")
+        lock_document_case(conn, case, patient_ref, write=True)
         key = (*case, document_id)
         prior = conn.execute(
             "SELECT filename,sha256,payload FROM case_documents "
