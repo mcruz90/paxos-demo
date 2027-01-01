@@ -1,5 +1,12 @@
 # ClearAuth Development Standards
 
+## Product branches and portable development
+
+- **Start product work from current `origin/main`.** Verify the remote commit and prerequisites before branching. Use an isolated feature branch and target `main` for review. Leave `demo` and its deployment untouched unless May explicitly requests a demo change. Older handoffs may name `demo` as the base. See [ADR-0005](docs/architecture/adr/0005-dual-branch-strategy.md).
+- **Keep the developer machine unchanged on Windows, Linux and macOS.** Limit host operations to editing the assigned checkout, version control and invoking an existing container runtime. Never install or update host packages, use a host virtual environment for project tasks, change PATH, registry, shell profiles, services or system settings, or write project data outside the checkout. Leave other checkouts and running services alone.
+- **Run workloads in disposable containers or isolated CI runners.** This includes dependency setup, builds, tests, databases, PDF rendering, OCR, evaluations and security scans. Use project-scoped temporary storage and synthetic fixtures. Mount only required inputs read-only, export requested outputs to the assigned checkout, and remove task-owned temporary resources. Never reuse a live database. If isolation is unavailable, report the gap before running the workload.
+- **Keep commands and code portable.** Use repository-relative paths, platform-neutral APIs and documented container inputs. Avoid host-specific paths, shells and preinstalled binaries. The dependency approval and security checks below still apply inside containers.
+
 ## TDD — Tests Before Code
 - Write a failing test BEFORE writing production code. No exceptions for backend code.
 - Red → Green → Refactor. Commit each phase separately.
