@@ -2,7 +2,7 @@
 
 Prior authorization lifecycle platform for Account Managers — initial PA submissions, determination review, and multi-round appeal generation. The AI handles the structural work; the AM reviews, overrides, and transmits.
 
-> Branches: all current work lands on `demo` (the one product shell, ADR-0016); `main` has not moved since 2026-07-10 (`e699763`). Whether to retire `main` is open (ADR-0005, amendment 2026-12-03).
+> Branches: `main` holds the latest live code and is the target for feature branches; `demo` is the presentation branch (fixture/simulated mode, no live model calls by default) and syncs from `main` only on May's explicit presentation sync ([ADR-0005](docs/architecture/adr/0005-dual-branch-strategy.md), amended 2026-12-28).
 
 ## Architecture
 
