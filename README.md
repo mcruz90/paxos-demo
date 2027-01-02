@@ -37,13 +37,15 @@ Planned (not yet wired): Langfuse tracing (PHI-redacted), DSPy EHR extraction,
 Qdrant policy store — see the Roadmap. System structure and settled decisions
 live in [docs/architecture/](docs/architecture/README.md).
 
-The demo branch UI runs on 6 built-in fixture scenarios. Connect a local backend for live LLM generation in the POC view.
+The deployed demo runs on built-in fixture scenarios without a backend.
 
 ## Quick Start
 
+Run the setup and test commands below inside disposable development containers or isolated CI runners. Keep dependencies, services and caches off the developer host. See the [project rules](CLAUDE.md#product-branches-and-portable-development) before installing dependencies.
+
 **Frontend**
 ```bash
-npm install
+npm ci
 npm run dev          # http://localhost:5173
 ```
 
@@ -53,7 +55,7 @@ Tour and scenario walkthroughs work without a backend. Live appeal generation re
 ```bash
 cd backend
 cp .env.example .env   # set LLM_BACKEND and credentials
-uv sync
+uv sync --frozen
 uv run uvicorn main:app --reload   # http://localhost:8000
 ```
 
@@ -86,7 +88,7 @@ A live-LLM eval CLI (`evals/run_evals.py`) is planned for Sprint 4.
 | Milestone | Status |
 |---|---|
 | Demo UI — 6 fixture scenarios, full lifecycle UX, eval dashboard, guided tour | ✅ `demo` branch |
-| Live backend — LangGraph pipeline, FastAPI SSE, HITL overrides, eval harness | ✅ `demo` branch |
+| Live backend — LangGraph pipeline, FastAPI SSE, HITL overrides, eval harness | ✅ `main` branch |
 | Data layer — Qdrant policy store, DSPy EHR extractor, denial letter ETL | In progress |
 | Security & compliance — Presidio PHI redaction, PostgreSQL audit log | Planned |
 | PA transmission — ePA rails (NCPDP/Da Vinci), payer submissions, determination tracking | Planned |

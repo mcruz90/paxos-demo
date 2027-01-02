@@ -79,6 +79,7 @@ app = FastAPI(
 
 app.state.audit_store = AuditStore()
 app.state.document_inspection_slots = BoundedSemaphore(2)
+app.state.document_reading_slots = BoundedSemaphore(1)
 app.state.assessment_reader = PediatricFixtureReader(
     os.getenv("PEDIATRIC_FIXTURE_CASE_ID"), dose_case_id=os.getenv("DOSE_FIXTURE_CASE_ID")
 )

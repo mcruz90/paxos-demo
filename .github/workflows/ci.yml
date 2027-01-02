@@ -77,6 +77,8 @@ jobs:
         working-directory: backend
         run: uv run pytest tests/unit/test_golden_compliance.py -v --tb=short
       - name: Run unit + contract tests
+        env:
+          REQUIRE_OCR_TESTS: "1"
         working-directory: backend
         run: uv run pytest tests/unit tests/contract -v --tb=short
 

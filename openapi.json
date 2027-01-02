@@ -2189,6 +2189,20 @@
         "title": "InitialPaRequest",
         "type": "object"
       },
+      "InvalidReadingRequest": {
+        "properties": {
+          "detail": {
+            "const": "invalid_reading_request",
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "InvalidReadingRequest",
+        "type": "object"
+      },
       "LoginRequest": {
         "description": "Strict-validated request body for POST /api/auth/login.\n\nChecked with constant-time comparison against the ``DEMO_USER`` /\n``DEMO_PASSWORD`` env vars (the pre-DB demo credential store).",
         "properties": {
@@ -2440,6 +2454,183 @@
         "title": "PendingReviewsResponse",
         "type": "object"
       },
+      "ReadingFailure": {
+        "properties": {
+          "code": {
+            "enum": [
+              "document_reading_busy",
+              "document_read_timeout",
+              "document_read_unavailable"
+            ],
+            "title": "Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "title": "ReadingFailure",
+        "type": "object"
+      },
+      "ReadingNotFound": {
+        "properties": {
+          "detail": {
+            "enum": [
+              "case_not_found",
+              "document_not_found",
+              "document_not_read"
+            ],
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "ReadingNotFound",
+        "type": "object"
+      },
+      "ReadingPage": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "End",
+            "type": "integer"
+          },
+          "mean_confidence": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Confidence"
+          },
+          "method": {
+            "enum": [
+              "text",
+              "pdf_text",
+              "ocr"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "number": {
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Number",
+            "type": "integer"
+          },
+          "start": {
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Start",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "number",
+          "method",
+          "start",
+          "end"
+        ],
+        "title": "ReadingPage",
+        "type": "object"
+      },
+      "ReadingSummary": {
+        "properties": {
+          "hold_code": {
+            "anyOf": [
+              {
+                "enum": [
+                  "no_text",
+                  "hidden_text",
+                  "unsafe_text",
+                  "unstable_text",
+                  "unreadable_page",
+                  "too_many_scanned_pages",
+                  "page_too_large",
+                  "text_too_large"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hold Code"
+          },
+          "methods": {
+            "items": {
+              "enum": [
+                "text",
+                "pdf_text",
+                "ocr"
+              ],
+              "type": "string"
+            },
+            "title": "Methods",
+            "type": "array"
+          },
+          "page_count": {
+            "title": "Page Count",
+            "type": "integer"
+          },
+          "reader_version": {
+            "title": "Reader Version",
+            "type": "integer"
+          },
+          "reading_number": {
+            "title": "Reading Number",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "read",
+              "held"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "hold_code",
+          "page_count",
+          "methods",
+          "reading_number",
+          "reader_version"
+        ],
+        "title": "ReadingSummary",
+        "type": "object"
+      },
+      "ReadingUnavailable": {
+        "properties": {
+          "detail": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReadingFailure"
+              },
+              {
+                "const": "case_service_unavailable",
+                "type": "string"
+              }
+            ],
+            "title": "Detail"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "ReadingUnavailable",
+        "type": "object"
+      },
       "ResumeAppealRequest": {
         "description": "Strict-validated HTTP request body for POST /api/appeal/resume (S3\nSlice 4b): a human clears a parked exception-tier run for submission.\n\n``correlation_id`` is the parked run's handle \u2014 the value carried on that\nrun's terminal ``DoneEvent`` (its durable review reference). When\n``edited_text`` is present it replaces the drafted letter as the outbound\nartifact; the resume records ``provenance=human_edited`` when the text\nactually changed and ``human_approved`` when the draft was cleared as-is.",
         "properties": {
@@ -2520,6 +2711,108 @@
           "label"
         ],
         "title": "StepEvent",
+        "type": "object"
+      },
+      "StoredReading": {
+        "additionalProperties": false,
+        "properties": {
+          "hold_code": {
+            "anyOf": [
+              {
+                "enum": [
+                  "no_text",
+                  "hidden_text",
+                  "unsafe_text",
+                  "unstable_text",
+                  "unreadable_page",
+                  "too_many_scanned_pages",
+                  "page_too_large",
+                  "text_too_large"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hold Code"
+          },
+          "methods": {
+            "items": {
+              "enum": [
+                "text",
+                "pdf_text",
+                "ocr"
+              ],
+              "type": "string"
+            },
+            "title": "Methods",
+            "type": "array"
+          },
+          "ocr_version": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9][0-9a-zA-Z.+_-]{0,63}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ocr Version"
+          },
+          "page_count": {
+            "minimum": 0.0,
+            "title": "Page Count",
+            "type": "integer"
+          },
+          "pages": {
+            "items": {
+              "$ref": "#/components/schemas/ReadingPage"
+            },
+            "maxItems": 100,
+            "title": "Pages",
+            "type": "array"
+          },
+          "reader_version": {
+            "minimum": 1.0,
+            "title": "Reader Version",
+            "type": "integer"
+          },
+          "reading_number": {
+            "minimum": 1.0,
+            "title": "Reading Number",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "read",
+              "held"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "maxLength": 1000000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          }
+        },
+        "required": [
+          "status",
+          "page_count",
+          "reading_number",
+          "reader_version",
+          "methods"
+        ],
+        "title": "StoredReading",
         "type": "object"
       },
       "ValidationError": {
@@ -3772,6 +4065,195 @@
           }
         },
         "summary": "Upload Document",
+        "tags": [
+          "cases"
+        ]
+      }
+    },
+    "/api/patients/{patient_ref}/cases/{case_id}/documents/{document_id}/reading": {
+      "get": {
+        "description": "Retrieve the stored reading only. Page offsets count Unicode code points.",
+        "operationId": "stored_reading_api_patients__patient_ref__cases__case_id__documents__document_id__reading_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "patient_ref",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9\\-]+$",
+              "title": "Patient Ref",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "minLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoredReading"
+                }
+              }
+            },
+            "description": "Successful Response",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "const": "no-store",
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadingNotFound"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidReadingRequest"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadingUnavailable"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Stored Reading",
+        "tags": [
+          "cases"
+        ]
+      },
+      "post": {
+        "description": "Read a stored synthetic file once per reader version. Send no body. Holds return 200.",
+        "operationId": "read_document_api_patients__patient_ref__cases__case_id__documents__document_id__reading_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "patient_ref",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9\\-]+$",
+              "title": "Patient Ref",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "case_id",
+            "required": true,
+            "schema": {
+              "maxLength": 36,
+              "minLength": 36,
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+              "title": "Case Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "document_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Document Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadingSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadingNotFound"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidReadingRequest"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReadingUnavailable"
+                }
+              }
+            },
+            "description": "Service Unavailable",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait when the reader is busy",
+                "schema": {
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Read Document",
         "tags": [
           "cases"
         ]

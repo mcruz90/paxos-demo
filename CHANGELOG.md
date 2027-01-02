@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+T-41 adds session-only POST and GET reading routes for stored synthetic documents. POST returns a summary. GET returns stable page offsets and text for successful readings. A held document carries a reason. Erasure and retention remove all readings. Apply migration 0011 and provide local English Tesseract for scanned pages. See ADR 0029.
+
 CI accepts one Pillow advisory, CVE-2026-137940, which has no fixed release (ADR 0028). The bug needs Pillow's ImageMath module, so ruff now bans `PIL.ImageMath`, and a test fails if the image paths load it. Denial-letter OCR now opens only JPEG, PNG and TIFF; a GIF or BMP letter fails with `ValueError` ("unsupported image format").
 
 The Groq provider is removed (T-52). `LLM_BACKEND=groq` is rejected with the same "Unknown LLM_BACKEND" error as any unknown provider, when an appeal request builds the backend. If your `.env` sets `LLM_BACKEND=groq`, set `LLM_BACKEND=mock` instead.

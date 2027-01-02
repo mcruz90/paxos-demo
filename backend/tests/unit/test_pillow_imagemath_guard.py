@@ -45,6 +45,10 @@ img.save(raw, format="TIFF")
 pytesseract.image_to_string = lambda image: "SYNTHETIC"
 assert inspect_file("letter.tiff", raw.getvalue()) == "image/tiff"
 assert _extract_text_from_bytes(raw.getvalue(), FileType.image) == "SYNTHETIC"
+from etl.document_reader import ocr
+from etl.document_reader.pipeline import read_document
+ocr.recognize = lambda image, *args: ("SYNTHETIC", 90, "5.4")
+assert read_document(raw.getvalue()).text == "SYNTHETIC"
 print("PIL.ImageMath" in sys.modules)
 """
 
