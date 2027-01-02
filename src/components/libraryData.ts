@@ -31,7 +31,7 @@ export const PACK_REGISTRY_V1: PackRegistryData = {
 }
 
 export const PACK_REGISTRY_HISTORY: VersionEntry<PackRegistryData>[] = [
-  { version: 1, actor: ARTIFACT_ACTOR, timestamp: 'Jun 6, 2026', note: 'Initial policy-pack registry', deltas: ['Initial version'], snapshot: PACK_REGISTRY_V1 },
+  { version: 1, actor: ARTIFACT_ACTOR, timestamp: 'Dec 1, 2026', note: 'Initial policy-pack registry', deltas: ['Initial version'], snapshot: PACK_REGISTRY_V1 },
 ]
 
 export function computePackDeltas(prev: PackRegistryData, next: PackRegistryData): string[] {
@@ -51,7 +51,7 @@ export interface PackDrift {
 export const PACK_DRIFT: PackDrift[] = [
   {
     pack: 'esomeprazole_uhc_pediatric.json',
-    detected: 'Jun 16, 2026',
+    detected: 'Dec 16, 2026',
     source: 'NASPGHAN/ESPGHAN pediatric GERD dosing guidance revision',
     summary: 'The pediatric esomeprazole dosing range this pack encodes was superseded by an updated guideline. Packs citing the prior version are flagged until re-validated against current guidance.',
     affectedDeployments: 14,
@@ -62,5 +62,5 @@ export const PACK_DRIFT: PackDrift[] = [
 export const PACK_PROVENANCE: Record<string, { channel: string; version: string; status: 'resolved' | 'synthesized'; detail: string }> = {
   'ozempic_cigna_base.json': { channel: 'Pharmacy', version: 'v3', status: 'resolved', detail: 'reused across 214 cases' },
   'esomeprazole_uhc_pediatric.json': { channel: 'Pharmacy', version: 'v2', status: 'resolved', detail: 'reused across 38 cases' },
-  'livdelzi_cigna_hepatology.json': { channel: 'Pharmacy', version: 'v1', status: 'synthesized', detail: 'synthesized on demand · Jun 9, 2026' },
+  'livdelzi_cigna_hepatology.json': { channel: 'Pharmacy', version: 'v1', status: 'synthesized', detail: 'synthesized on demand · Nov 3, 2026' },
 }

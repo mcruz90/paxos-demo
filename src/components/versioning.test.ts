@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { diffList, dimStatus, dimFails, verdictOf, type DimResult } from './versioning'
+import { ARTIFACT_TODAY, BLOCKED_EXPERIMENT, diffList, dimStatus, dimFails, verdictOf, type DimResult } from './versioning'
 import { thresholdLabel } from '../data/evalRubric'
+import { normalizeDateToIso } from '../data/parityDates'
 
 describe('diffList', () => {
   const fmt = (x: { k: string }) => x.k
@@ -45,5 +46,21 @@ describe('dimStatus / dimFails / verdictOf', () => {
   it('blocks the verdict if any dimension fails, else clean', () => {
     expect(verdictOf([dim({}), dim({ candidate: 95 })])).toBe('clean')
     expect(verdictOf([dim({}), dim({ candidate: 80, threshold: 90 })])).toBe('blocked')
+  })
+})
+
+describe('versioning date stamps (NC-139)', () => {
+  const utcMs = (raw: string) => Date.parse(`${normalizeDateToIso(raw)}T00:00:00Z`)
+
+  it('anchors ARTIFACT_TODAY to December 2026 instead of stale Jun 12, 2026', () => {
+    expect(ARTIFACT_TODAY).toBe('Dec 28, 2026')
+    expect(ARTIFACT_TODAY).not.toMatch(/\bJun(?:e)?\b/i)
+  })
+
+  it('anchors BLOCKED_EXPERIMENT timestamp to December 2026 before ARTIFACT_TODAY', () => {
+    expect(BLOCKED_EXPERIMENT.timestamp).toBe('Dec 10, 2026')
+    expect(BLOCKED_EXPERIMENT.timestamp).not.toMatch(/\bJun(?:e)?\b/i)
+    expect(utcMs(BLOCKED_EXPERIMENT.timestamp)).toBeGreaterThanOrEqual(utcMs('2026-12-01'))
+    expect(utcMs(BLOCKED_EXPERIMENT.timestamp)).toBeLessThan(utcMs(ARTIFACT_TODAY))
   })
 })

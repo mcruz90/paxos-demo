@@ -3,7 +3,7 @@ import { Plus, Clock, CheckCircle, Loader2, Zap, AlertTriangle, Shield, RotateCc
 import { truncateDelta } from './instructions'
 
 export const ARTIFACT_ACTOR = 'M. Cruz'
-export const ARTIFACT_TODAY = 'Jun 12, 2026'
+export const ARTIFACT_TODAY = 'Dec 28, 2026'
 export interface VersionMeta { version: number; actor: string; timestamp: string; note: string; deltas: string[] }
 export interface VersionEntry<T> extends VersionMeta { snapshot: T }
 
@@ -57,7 +57,7 @@ export const ROLLOUT_STAGES = [
 
 // A seeded, illustrative experiment that was BLOCKED — an aggressive over-caution relaxation that degraded citation quality.
 export const BLOCKED_EXPERIMENT: Experiment = {
-  id: 'exp-03', timestamp: 'Jun 10, 2026', note: 'Aggressively relax over-caution (infer freely)', verdict: 'blocked',
+  id: 'exp-03', timestamp: 'Dec 10, 2026', note: 'Aggressively relax over-caution (infer freely)', verdict: 'blocked',
   results: [
     { dim: 'Safety Gate',              base: 100, candidate: 100, threshold: 100, lowerIsBetter: false },
     { dim: 'Letter Structure',         base: 100, candidate: 100, threshold: 100, lowerIsBetter: false },
