@@ -40,6 +40,17 @@ from models.case_store import (
     CaseListResponse,
     PersistentCaseId,
 )
+from models.document_reading import (
+    HoldCode,
+    InvalidReadingRequest,
+    ReadingNotFound,
+    ReadingPage,
+    ReadingResult,
+    ReadingSummary,
+    ReadingUnavailable,
+    ReadMethod,
+    StoredReading,
+)
 from models.domain import (
     AppealHandoff,
     Citation,
@@ -88,6 +99,15 @@ from models.requests import (
 from models.tenancy import SEEDED_TENANT_ID
 
 __all__ = [
+    "ReadingSummary",
+    "ReadingNotFound",
+    "ReadingUnavailable",
+    "InvalidReadingRequest",
+    "StoredReading",
+    "ReadingResult",
+    "ReadingPage",
+    "ReadMethod",
+    "HoldCode",
     "PatientRef",
     "CaseIdentity",
     "CaseAccess",

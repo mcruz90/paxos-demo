@@ -1,6 +1,6 @@
 # ADR-0005: Dual-branch strategy — `demo` (mock UI) vs `main` (real build)
 
-- **Status:** Accepted (amended 2026-07-17 by [ADR-0016](0016-single-shell-capability-manifest.md) — see §Amendment)
+- **Status:** Accepted (amended 2026-07-17 by [ADR-0016](0016-single-shell-capability-manifest.md); amended 2026-12-28 — see §Amendment 2026-12-28)
 - **Date:** 2026-07-02 (backfilled; strategy set at project inception)
 - **Decided by:** May
 
@@ -44,3 +44,12 @@ backend breaking the deployed demo).
   it — the demo branch is *supposed* to be a mock. This ADR is the pointer.
 
 **Amendment (2026-12-03, fact check, no decision):** all current work lands on `demo` (the one product shell, ADR-0016); `main` has not moved since 2026-07-10 (`e699763`) — 410 commits ahead of `main` on 2026-12-02. The two-branch table above no longer describes the repo. Retiring `main`, or syncing it, is for the owner to decide.
+
+## Amendment 2026-12-28
+
+**Status: Accepted** (confirmed by May on 2026-12-28 23:03 EST, resolving the 2026-12-19 draft amendment's open questions after PR #44 synced `main` with `demo` at `159777c`).
+
+- **The Decision section above stands.** `main` is the real build holding the latest live code. `demo` is the presentation branch running on fixture data (simulated mode, [ADR-0016](0016-single-shell-capability-manifest.md)).
+- **Target branch:** Feature branches target `main`.
+- **Sync policy:** `demo` syncs from `main` only on May's explicit presentation sync (not automatically on every merge).
+- **Live model calls on `demo`:** `demo` never makes live model calls by default (it runs off fixtures so LLM API costs do not run up).

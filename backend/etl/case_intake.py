@@ -1,27 +1,20 @@
 """Prepare case documents at the deterministic text intake boundary."""
 
-import re
 from dataclasses import dataclass, field, replace
 from hashlib import sha256
 
 from etl.denial_letter.document_type import classify
 from etl.denial_letter.fields import DenialFields, extract_fields
-from etl.denial_letter.file_detector import FileType, detect
+from etl.text_rules import IntakeHeld, canonical_text
 from security.case_tokens.combine import combine
 from security.case_tokens.deidentify import MAX_INPUT
 from security.case_tokens.fields import cued
 from security.case_tokens.known_identity import KnownIdentity
 from security.case_tokens.npi import OfflineRegistry
 from security.case_tokens.tokens import TOKEN_LIKE, literals, rehydrate
-from security.sanitize import sanitize_extracted_text
 
 MAX_DOCUMENT_CHARS = MAX_INPUT
 MAX_DOCUMENT_BYTES = 4 * MAX_DOCUMENT_CHARS
-_UNSUPPORTED_CONTROL = re.compile(r"[\x01-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]")
-
-
-class IntakeHeld(ValueError):
-    """Intake or restoration stopped with a reason that can be logged."""
 
 
 @dataclass(frozen=True)
@@ -40,26 +33,7 @@ class IntakeResult:
 
 
 def _canonical_text(raw: bytes) -> str:
-    if len(raw) > MAX_DOCUMENT_BYTES:
-        raise IntakeHeld("document_too_large")
-    try:
-        if detect(raw) != FileType.text:
-            raise ValueError
-        text = raw.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
-    except ValueError:
-        raise IntakeHeld("unsupported_document") from None
-    if len(text) > MAX_DOCUMENT_CHARS:
-        raise IntakeHeld("document_too_large")
-    if _UNSUPPORTED_CONTROL.search(text):
-        raise IntakeHeld("unsupported_document")
-    sanitized = sanitize_extracted_text(text)
-    if sanitized.suspicious:
-        raise IntakeHeld("unsafe_document")
-    if len(sanitized.clean_text) > MAX_DOCUMENT_CHARS:
-        raise IntakeHeld("document_too_large")
-    if not sanitized.clean_text.strip():
-        raise IntakeHeld("empty_document")
-    return sanitized.clean_text
+    return canonical_text(raw, MAX_DOCUMENT_CHARS)
 
 
 @dataclass(frozen=True)

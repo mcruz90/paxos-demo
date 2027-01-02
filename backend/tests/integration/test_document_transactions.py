@@ -51,10 +51,13 @@ def test_tombstone_guards_expiry_and_tenant_scope(browser):
             "VALUES ('foreign',%s,'expiry',now())",
             (case,),
         )
+        # The readings FK rejects non-cascading TRUNCATE before statement triggers.
+        with pytest.raises(psycopg.errors.FeatureNotSupported), conn.transaction():
+            conn.execute("TRUNCATE case_documents")
         for stmt in [
             "DELETE FROM case_documents",
             "UPDATE case_documents SET filename='x'",
-            "TRUNCATE case_documents",
+            "TRUNCATE case_documents CASCADE",
         ]:
             with pytest.raises(psycopg.errors.CheckViolation), conn.transaction():
                 conn.execute(stmt)

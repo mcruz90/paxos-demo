@@ -152,6 +152,6 @@ See the *Client consumption* section of [06-api-contract.md](06-api-contract.md)
 
 | Branch | Purpose |
 | --- | --- |
-| `demo` | The one product shell (ADR-0016): backend, frontend, CI gates; live mode off when deployed via `app.yaml` (DigitalOcean static site). All current work lands here. |
-| `main` | Not moved since 2026-07-10 (`e699763`); whether to retire it is open (ADR-0005, amendment 2026-12-03). |
-| feature branches | TDD vertical slices; merged to `demo` by pull request. |
+| `main` | The real build holding the latest live code (backend, frontend, CI gates). All feature branches target `main` ([ADR-0005](adr/0005-dual-branch-strategy.md), amended 2026-12-28). |
+| `demo` | Presentation branch running the single product shell ([ADR-0016](adr/0016-single-shell-capability-manifest.md)) on fixtures (`app.yaml`, DigitalOcean static site); never makes live model calls by default. Syncs from `main` only on May's explicit presentation sync. |
+| feature branches | TDD vertical slices; target `main` by pull request. |

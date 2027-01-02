@@ -2,7 +2,7 @@
 
 Prior authorization lifecycle platform for Account Managers — initial PA submissions, determination review, and multi-round appeal generation. The AI handles the structural work; the AM reviews, overrides, and transmits.
 
-> Branches: all current work lands on `demo` (the one product shell, ADR-0016); `main` has not moved since 2026-07-10 (`e699763`). Whether to retire `main` is open (ADR-0005, amendment 2026-12-03).
+> Branches: `main` holds the latest live code and is the target for feature branches; `demo` is the presentation branch (fixture/simulated mode, no live model calls by default) and syncs from `main` only on May's explicit presentation sync ([ADR-0005](docs/architecture/adr/0005-dual-branch-strategy.md), amended 2026-12-28).
 
 ## Architecture
 
@@ -37,13 +37,15 @@ Planned (not yet wired): Langfuse tracing (PHI-redacted), DSPy EHR extraction,
 Qdrant policy store — see the Roadmap. System structure and settled decisions
 live in [docs/architecture/](docs/architecture/README.md).
 
-The demo branch UI runs on 6 built-in fixture scenarios. Connect a local backend for live LLM generation in the POC view.
+The deployed demo runs on built-in fixture scenarios without a backend.
 
 ## Quick Start
 
+Run the setup and test commands below inside disposable development containers or isolated CI runners. Keep dependencies, services and caches off the developer host. See the [project rules](CLAUDE.md#product-branches-and-portable-development) before installing dependencies.
+
 **Frontend**
 ```bash
-npm install
+npm ci
 npm run dev          # http://localhost:5173
 ```
 
@@ -53,7 +55,7 @@ Tour and scenario walkthroughs work without a backend. Live appeal generation re
 ```bash
 cd backend
 cp .env.example .env   # set LLM_BACKEND and credentials
-uv sync
+uv sync --frozen
 uv run uvicorn main:app --reload   # http://localhost:8000
 ```
 
@@ -86,7 +88,7 @@ A live-LLM eval CLI (`evals/run_evals.py`) is planned for Sprint 4.
 | Milestone | Status |
 |---|---|
 | Demo UI — 6 fixture scenarios, full lifecycle UX, eval dashboard, guided tour | ✅ `demo` branch |
-| Live backend — LangGraph pipeline, FastAPI SSE, HITL overrides, eval harness | ✅ `demo` branch |
+| Live backend — LangGraph pipeline, FastAPI SSE, HITL overrides, eval harness | ✅ `main` branch |
 | Data layer — Qdrant policy store, DSPy EHR extractor, denial letter ETL | In progress |
 | Security & compliance — Presidio PHI redaction, PostgreSQL audit log | Planned |
 | PA transmission — ePA rails (NCPDP/Da Vinci), payer submissions, determination tracking | Planned |
